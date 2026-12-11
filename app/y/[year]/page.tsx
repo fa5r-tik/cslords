@@ -5,7 +5,7 @@ import { getContent, getYears } from "@/lib/content";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 
-export const revalidate = 30;
+export const dynamic = "force-dynamic";
 
 export default async function YearPage({ params }: { params: { year: string } }) {
   const lang = getLang();

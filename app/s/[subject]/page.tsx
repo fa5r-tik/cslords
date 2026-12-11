@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getContent, getYear, getYears } from "@/lib/content";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
-export const revalidate = 30;
+export const dynamic = "force-dynamic";
 export default async function SubjectPage({ params }: { params: { subject: string } }) {
   const lang = getLang();
   const content = await getContent();

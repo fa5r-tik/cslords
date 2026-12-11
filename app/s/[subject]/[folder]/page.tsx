@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getContent, getYear, getYears } from "@/lib/content";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
-export const revalidate = 30;
+export const dynamic = "force-dynamic";
 const ICON: Record<string, string> = { pdf: "📕", docx: "📘", pptx: "📙", zip: "🗜️", video: "🎬", other: "📄" };
 export default async function FolderPage({ params }: { params: { subject: string; folder: string } }) {
   const lang = getLang();
