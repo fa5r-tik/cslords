@@ -68,10 +68,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </a>
           </div>
         </footer>
-        <a
-          href="https://wa.me/"
-          target="_blank"
-          rel="noopener noreferrer"
+        <Link
+          href="/whatsapp"
           className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2 transition hover:scale-105 sm:bottom-6 sm:right-6"
           dir="ltr"
         >
@@ -88,7 +86,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               className="relative h-14 w-14 rounded-full border-2 border-emerald-400/60 object-cover shadow-2xl sm:h-16 sm:w-16"
             />
           </span>
-        </a>
+        </Link>
       </body>
     </html>
   );
