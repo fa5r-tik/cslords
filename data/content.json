@@ -910,6 +910,15 @@
               "type": "other",
               "description": "",
               "createdAt": "2026-12-11T20:27:18.138Z"
+            },
+            {
+              "id": "9cf305c4-87e9-42b6-a433-4b395f887e1c",
+              "name": "lec 2",
+              "url": "https://drive.google.com/file/d/1r0Ir4gHhlZ-q9l1MsnR_PV283ni1kFVN/view",
+              "download": "https://drive.google.com/uc?export=download&id=1r0Ir4gHhlZ-q9l1MsnR_PV283ni1kFVN",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-11T20:27:50.987Z"
             }
           ]
         },
