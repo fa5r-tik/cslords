@@ -1,0 +1,12 @@
+{
+  "admins": [
+    {
+      "id": "0bfabe89-6ff2-44ee-bf53-848d17478dd1",
+      "username": "owner",
+      "passwordHash": "$2a$12$pev42u7XjhXsvoZXStO8QOFSj/XUIsDXqfMzSDY0QG9fm38icNXRu",
+      "role": "owner",
+      "createdAt": "2026-12-11T15:54:08.415Z",
+      "disabled": false
+    }
+  ]
+}

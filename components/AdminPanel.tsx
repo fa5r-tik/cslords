@@ -1,0 +1,565 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import type { Subject, YearItem } from "@/lib/years";
+
+export default function AdminPanel({ years, subjects }: { years: YearItem[]; subjects: Subject[] }) {
+  const router = useRouter();
+  const [yearSlug, setYearSlug] = useState<string>(years[0]?.slug || "year-1");
+  const yearSubjects = subjects.filter((s) => (s.year || "year-1") === yearSlug);
+
+  const [subjectSlug, setSubjectSlug] = useState<string>(yearSubjects[0]?.slug || "");
+  const currentSubject = yearSubjects.find((s) => s.slug === subjectSlug) || yearSubjects[0];
+  const folders = currentSubject ? [...currentSubject.folders].sort((a, b) => a.order - b.order) : [];
+
+  const [folderSlug, setFolderSlug] = useState<string>(folders[0]?.slug || "");
+  const currentFolder = folders.find((f) => f.slug === folderSlug) || folders[0];
+
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    const y = p.get("year");
+    const s = p.get("subject");
+    const f = p.get("folder");
+    if (y && years.some((x) => x.slug === y)) setYearSlug(y);
+    if (s) setSubjectSlug(s);
+    if (f) setFolderSlug(f);
+    setHydrated(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const params = new URLSearchParams(window.location.search);
+    if (yearSlug) params.set("year", yearSlug);
+    if (currentSubject?.slug) params.set("subject", currentSubject.slug);
+    else params.delete("subject");
+    if (currentFolder?.slug) params.set("folder", currentFolder.slug);
+    else params.delete("folder");
+    window.history.replaceState(null, "", `?${params.toString()}`);
+  }, [hydrated, yearSlug, currentSubject?.slug, currentFolder?.slug]);
+
+  const [newYearName, setNewYearName] = useState("");
+  const [newYearAr, setNewYearAr] = useState("");
+  const [newSubjectName, setNewSubjectName] = useState("");
+  const [newSubjectAr, setNewSubjectAr] = useState("");
+  const [subjectBanner, setSubjectBanner] = useState(currentSubject?.image || "");
+
+  useEffect(() => {
+    setSubjectBanner(currentSubject?.image || "");
+  }, [currentSubject?.slug, currentSubject?.image]);
+
+  const [mode, setMode] = useState<"single" | "bulk">("single");
+  const [fileName, setFileName] = useState("");
+  const [fileLink, setFileLink] = useState("");
+  const [fileDesc, setFileDesc] = useState("");
+  const [lines, setLines] = useState("");
+  const [newCategory, setNewCategory] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  function onYearChange(nextYear: string) {
+    setYearSlug(nextYear);
+    const nextSubs = subjects.filter((s) => (s.year || "year-1") === nextYear);
+    const firstSub = nextSubs[0];
+    setSubjectSlug(firstSub?.slug || "");
+    const nextFolders = firstSub ? [...firstSub.folders].sort((a, b) => a.order - b.order) : [];
+    setFolderSlug(nextFolders[0]?.slug || "");
+    setMsg("");
+  }
+
+  function onSubjectChange(slug: string) {
+    setSubjectSlug(slug);
+    const nextSub = yearSubjects.find((s) => s.slug === slug);
+    const nextFolders = nextSub ? [...nextSub.folders].sort((a, b) => a.order - b.order) : [];
+    setFolderSlug(nextFolders[0]?.slug || "");
+    setMsg("");
+  }
+
+  async function addSubject(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newSubjectName.trim()) return;
+    setBusy(true);
+    setMsg("");
+    const r = await fetch("/api/admin/subjects", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ year: yearSlug, name: newSubjectName.trim(), nameAr: newSubjectAr.trim() || undefined }),
+    });
+    const d = await r.json();
+    setBusy(false);
+    if (r.ok) {
+      setMsg(`Added subject "${d.subject.name}" to ${years.find((y) => y.slug === yearSlug)?.nameAr || yearSlug}.`);
+      setNewSubjectName("");
+      setNewSubjectAr("");
+      setSubjectSlug(d.subject.slug);
+      setFolderSlug(d.subject.folders[0]?.slug || "");
+      router.refresh();
+    } else {
+      setMsg(d.error || "Failed to add subject.");
+    }
+  }
+
+  async function addYear(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newYearName.trim()) return;
+    setBusy(true);
+    setMsg("");
+    const r = await fetch("/api/admin/years", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: newYearName.trim(), nameAr: newYearAr.trim() || undefined }),
+    });
+    const d = await r.json();
+    setBusy(false);
+    if (r.ok) {
+      setMsg(`Added year "${d.year.nameAr || d.year.name}".`);
+      setNewYearName("");
+      setNewYearAr("");
+      setYearSlug(d.year.slug);
+      setSubjectSlug("");
+      setFolderSlug("");
+      router.refresh();
+    } else {
+      setMsg(d.error || "Failed to add year.");
+    }
+  }
+
+  async function deleteYear(slug: string, label: string) {
+    setBusy(true);
+    const r = await fetch("/api/admin/years", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ year: slug }),
+    });
+    setBusy(false);
+    if (r.ok) {
+      setMsg(`Deleted year "${label}".`);
+      if (yearSlug === slug) {
+        const remaining = years.filter((y) => y.slug !== slug);
+        onYearChange(remaining[0]?.slug || "");
+      }
+      router.refresh();
+    } else {
+      const d = await r.json();
+      setMsg(d.error || "Failed to delete year.");
+    }
+  }
+
+  async function saveBanner(e: React.FormEvent) {
+    e.preventDefault();
+    if (!currentSubject) return;
+    setBusy(true);
+    setMsg("");
+    const r = await fetch("/api/admin/subjects", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ subject: currentSubject.slug, image: subjectBanner.trim() }),
+    });
+    const d = await r.json();
+    setBusy(false);
+    if (r.ok) {
+      setMsg(`Updated banner for "${currentSubject.name}".`);
+      router.refresh();
+    } else {
+      setMsg(d.error || "Failed to update banner.");
+    }
+  }
+
+  async function addSingleFile(e: React.FormEvent) {
+    e.preventDefault();
+    if (!currentSubject || !currentFolder) return;
+    setBusy(true);
+    setMsg("");
+    const r = await fetch("/api/admin/files", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        subject: currentSubject.slug,
+        folder: currentFolder.slug,
+        name: fileName,
+        link: fileLink,
+        description: fileDesc,
+      }),
+    });
+    const d = await r.json();
+    setBusy(false);
+    if (r.ok) {
+      setMsg(`Added "${fileName}" to ${currentSubject.name} / ${currentFolder.name}.`);
+      setFileName("");
+      setFileLink("");
+      setFileDesc("");
+      router.refresh();
+    } else {
+      setMsg(d.error || "Failed to add file.");
+    }
+  }
+
+  async function addBulkFiles() {
+    if (!currentSubject || !currentFolder) return;
+    setBusy(true);
+    setMsg("");
+    const r = await fetch("/api/admin/files", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        subject: currentSubject.slug,
+        folder: currentFolder.slug,
+        lines,
+      }),
+    });
+    const d = await r.json();
+    setBusy(false);
+    setMsg(r.ok ? `Added ${d.added.length}. Rejected ${d.rejected.length}.` : d.error);
+    if (r.ok) {
+      if (!d.rejected.length) setLines("");
+      router.refresh();
+    }
+  }
+
+  async function deleteFile(fileId: string, name: string) {
+    if (!currentSubject || !currentFolder) return;
+    setBusy(true);
+    const r = await fetch("/api/admin/files", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ subject: currentSubject.slug, folder: currentFolder.slug, fileId }),
+    });
+    setBusy(false);
+    if (r.ok) {
+      setMsg(`Deleted "${name}".`);
+      router.refresh();
+    } else {
+      const d = await r.json();
+      setMsg(d.error || "Failed to delete file.");
+    }
+  }
+
+  async function addCategory(e: React.FormEvent) {
+    e.preventDefault();
+    if (!currentSubject || !newCategory.trim()) return;
+    setBusy(true);
+    setMsg("");
+    const r = await fetch("/api/admin/folders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ subject: currentSubject.slug, name: newCategory.trim() }),
+    });
+    const d = await r.json();
+    setBusy(false);
+    if (r.ok) {
+      setMsg(`Added category "${d.folder.name}" to ${currentSubject.name}.`);
+      setNewCategory("");
+      setFolderSlug(d.folder.slug);
+      router.refresh();
+    } else {
+      setMsg(d.error || "Failed to add category.");
+    }
+  }
+
+  async function deleteCategory(slug: string, name: string) {
+    if (!currentSubject) return;
+    setBusy(true);
+    const r = await fetch("/api/admin/folders", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ subject: currentSubject.slug, folder: slug }),
+    });
+    setBusy(false);
+    if (r.ok) {
+      setMsg(`Deleted category "${name}" from ${currentSubject.name}.`);
+      if (folderSlug === slug) {
+        const remaining = folders.filter((f) => f.slug !== slug);
+        setFolderSlug(remaining[0]?.slug || "");
+      }
+      router.refresh();
+    } else {
+      const d = await r.json();
+      setMsg(d.error || "Failed to delete category.");
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Year, Subject & Category Selectors */}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="opacity-70">Academic Year</span>
+          <select
+            value={yearSlug}
+            onChange={(e) => onYearChange(e.target.value)}
+            className="rounded-lg bg-black/60 p-3"
+          >
+            {years.map((y) => (
+              <option key={y.slug} value={y.slug}>
+                {y.nameAr ? `${y.nameAr} (${y.name})` : y.name}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="opacity-70">Subject</span>
+          <select
+            value={currentSubject?.slug || ""}
+            onChange={(e) => onSubjectChange(e.target.value)}
+            disabled={!yearSubjects.length}
+            className="rounded-lg bg-black/60 p-3"
+          >
+            {yearSubjects.length ? (
+              yearSubjects.map((s) => (
+                <option key={s.id} value={s.slug}>
+                  {s.name} {s.nameAr ? `(${s.nameAr})` : ""}
+                </option>
+              ))
+            ) : (
+              <option value="">No subjects in this year</option>
+            )}
+          </select>
+        </label>
+
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="opacity-70">Category</span>
+          <select
+            value={currentFolder?.slug || ""}
+            onChange={(e) => setFolderSlug(e.target.value)}
+            disabled={!folders.length}
+            className="rounded-lg bg-black/60 p-3"
+          >
+            {folders.length ? (
+              folders.map((f) => (
+                <option key={f.id} value={f.slug}>
+                  {f.name} ({f.files.length})
+                </option>
+              ))
+            ) : (
+              <option value="">No categories yet</option>
+            )}
+          </select>
+        </label>
+      </div>
+
+      {/* Manage Academic Years */}
+      <div className="rounded-xl border border-white/10 bg-black/30 p-4">
+        <h2 className="mb-3 font-semibold">Academic Years</h2>
+        <div className="mb-3 flex flex-wrap gap-2">
+          {years.map((y) => (
+            <div key={y.slug} className="flex items-center gap-2 rounded-lg bg-black/50 px-3 py-1.5 text-sm">
+              <span>{y.nameAr || y.name}</span>
+              <button
+                type="button"
+                onClick={() => deleteYear(y.slug, y.nameAr || y.name)}
+                disabled={busy || years.length <= 1}
+                title={`Delete ${y.name}`}
+                className="ml-1 text-xs text-red-400 hover:text-red-300 disabled:opacity-30"
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+        </div>
+        <form onSubmit={addYear} className="flex flex-wrap items-center gap-2">
+          <input
+            type="text"
+            value={newYearName}
+            onChange={(e) => setNewYearName(e.target.value)}
+            placeholder="Year English name (e.g. Second Year)"
+            className="min-w-[180px] flex-1 rounded-lg bg-black/60 p-2.5 text-sm"
+          />
+          <input
+            type="text"
+            value={newYearAr}
+            onChange={(e) => setNewYearAr(e.target.value)}
+            placeholder="الاسم بالعربي (مثلاً: سنة تانية)"
+            className="min-w-[180px] flex-1 rounded-lg bg-black/60 p-2.5 text-sm"
+          />
+          <button type="submit" disabled={busy || !newYearName.trim()} className="glass px-4 py-2.5 text-sm font-semibold disabled:opacity-50">
+            Add Year
+          </button>
+        </form>
+      </div>
+
+      {/* Add Subject to Selected Year */}
+      <form onSubmit={addSubject} className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-black/30 p-4">
+        <span className="mr-2 text-sm font-semibold">Add Subject to {years.find((y) => y.slug === yearSlug)?.nameAr || yearSlug}:</span>
+        <input
+          type="text"
+          value={newSubjectName}
+          onChange={(e) => setNewSubjectName(e.target.value)}
+          placeholder="Subject English name"
+          className="min-w-[180px] flex-1 rounded-lg bg-black/60 p-2.5 text-sm"
+        />
+        <input
+          type="text"
+          value={newSubjectAr}
+          onChange={(e) => setNewSubjectAr(e.target.value)}
+          placeholder="الاسم بالعربي (اختياري)"
+          className="min-w-[180px] flex-1 rounded-lg bg-black/60 p-2.5 text-sm"
+        />
+        <button type="submit" disabled={busy || !newSubjectName.trim()} className="glass px-4 py-2.5 text-sm font-semibold disabled:opacity-50">
+          Add Subject
+        </button>
+      </form>
+
+      {/* Subject Banner Image */}
+      {currentSubject && (
+        <form onSubmit={saveBanner} className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-black/30 p-4">
+          <span className="mr-2 text-sm font-semibold">Banner for {currentSubject.name}:</span>
+          <input
+            type="url"
+            dir="ltr"
+            value={subjectBanner}
+            onChange={(e) => setSubjectBanner(e.target.value)}
+            placeholder="https://... (direct image link for subject banner)"
+            className="min-w-[220px] flex-1 rounded-lg bg-black/60 p-2.5 text-sm"
+          />
+          <button type="submit" disabled={busy} className="glass px-4 py-2.5 text-sm font-semibold disabled:opacity-50">
+            Save Banner
+          </button>
+        </form>
+      )}
+
+      {/* Add File Section */}
+      <div className="rounded-xl border border-white/10 bg-black/30 p-4">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-semibold">Add File</h2>
+          <div className="flex gap-2 text-xs">
+            <button
+              type="button"
+              onClick={() => setMode("single")}
+              className={`rounded-md px-3 py-1 ${mode === "single" ? "bg-white/20 font-semibold" : "bg-black/40 opacity-70"}`}
+            >
+              Single
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("bulk")}
+              className={`rounded-md px-3 py-1 ${mode === "bulk" ? "bg-white/20 font-semibold" : "bg-black/40 opacity-70"}`}
+            >
+              Bulk
+            </button>
+          </div>
+        </div>
+
+        {mode === "single" ? (
+          <form onSubmit={addSingleFile} className="flex flex-col gap-3">
+            <input
+              type="text"
+              required
+              value={fileName}
+              onChange={(e) => setFileName(e.target.value)}
+              placeholder="File name (shown to students, e.g. Lecture 1.pdf)"
+              className="rounded-lg bg-black/60 p-3"
+            />
+            <input
+              type="url"
+              required
+              dir="ltr"
+              value={fileLink}
+              onChange={(e) => setFileLink(e.target.value)}
+              placeholder="https://... (link opened when student clicks the card)"
+              className="rounded-lg bg-black/60 p-3"
+            />
+            <input
+              type="text"
+              value={fileDesc}
+              onChange={(e) => setFileDesc(e.target.value)}
+              placeholder="Description (optional)"
+              className="rounded-lg bg-black/60 p-3"
+            />
+            <button type="submit" disabled={busy || !currentFolder} className="glass p-3 font-semibold disabled:opacity-50">
+              Add File
+            </button>
+          </form>
+        ) : (
+          <div className="flex flex-col gap-3">
+            <textarea
+              value={lines}
+              onChange={(e) => setLines(e.target.value)}
+              rows={6}
+              dir="ltr"
+              placeholder="Lec5Cal2.pdf | https://drive.google.com/file/d/…/view"
+              className="rounded-lg bg-black/60 p-3"
+            />
+            <button type="button" onClick={addBulkFiles} disabled={busy || !currentFolder} className="glass p-3 font-semibold disabled:opacity-50">
+              Add Files
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Manage Categories for Selected Subject */}
+      <div className="rounded-xl border border-white/10 bg-black/30 p-4">
+        <h2 className="mb-3 font-semibold">Categories in {currentSubject?.name}</h2>
+        <div className="mb-3 flex flex-wrap gap-2">
+          {folders.map((f) => (
+            <div key={f.id} className="flex items-center gap-2 rounded-lg bg-black/50 px-3 py-1.5 text-sm">
+              <span>{f.name}</span>
+              <span className="text-xs opacity-50">({f.files.length})</span>
+              <button
+                type="button"
+                onClick={() => deleteCategory(f.slug, f.name)}
+                disabled={busy}
+                title={`Delete ${f.name}`}
+                className="ml-1 text-xs text-red-400 hover:text-red-300"
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+          {!folders.length && <p className="text-sm opacity-60">No categories in this subject.</p>}
+        </div>
+        <form onSubmit={addCategory} className="flex gap-2">
+          <input
+            type="text"
+            value={newCategory}
+            onChange={(e) => setNewCategory(e.target.value)}
+            placeholder="New category name (e.g. Lecture, Tutorial, Lab)"
+            className="flex-1 rounded-lg bg-black/60 p-2.5 text-sm"
+          />
+          <button type="submit" disabled={busy || !newCategory.trim()} className="glass px-4 py-2 text-sm font-semibold disabled:opacity-50">
+            Add Category
+          </button>
+        </form>
+      </div>
+
+      {/* Files in Selected Category */}
+      {currentFolder && (
+        <div className="rounded-xl border border-white/10 bg-black/30 p-4">
+          <h2 className="mb-3 font-semibold">
+            Files in {currentSubject?.name} / {currentFolder.name}
+          </h2>
+          {!currentFolder.files.length ? (
+            <p className="text-sm opacity-60">No files in this category yet.</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {currentFolder.files.map((file) => (
+                <li key={file.id} className="flex items-center justify-between gap-3 rounded-lg bg-black/50 p-2.5 text-sm">
+                  <div className="min-w-0">
+                    <div className="truncate font-medium" dir="ltr">{file.name}</div>
+                    <div className="truncate text-xs opacity-50" dir="ltr">{file.url}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => deleteFile(file.id, file.name)}
+                    disabled={busy}
+                    className="shrink-0 rounded px-2 py-1 text-xs text-red-400 hover:bg-red-500/20"
+                  >
+                    Delete
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {msg && (
+        <p role="status" className="rounded-lg bg-white/10 p-3 text-sm">
+          {msg}
+        </p>
+      )}
+    </div>
+  );
+}

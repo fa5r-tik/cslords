@@ -1,0 +1,14 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+html { background: #000; color: #e8eefc; }
+body { min-height: 100vh; font-family: var(--font-cairo), var(--font-inter), sans-serif; }
+html[lang="en"] body { font-family: var(--font-inter), var(--font-cairo), sans-serif; }
+.glass { background: rgba(8,10,20,.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(59,130,246,.35); border-radius: 1rem; transition: transform .2s, box-shadow .2s, border-color .2s; }
+a.glass:hover, button.glass:hover { transform: scale(1.03); border-color: #3b82f6; box-shadow: 0 0 22px rgba(59,130,246,.55), 0 0 6px rgba(255,26,26,.35); }
+.smoke { position: fixed; inset: -20%; z-index: -1; pointer-events: none; opacity: .14; filter: blur(70px);
+  background: radial-gradient(40% 35% at 30% 40%, #1f4fff, transparent 70%), radial-gradient(35% 30% at 70% 60%, #3b82f6, transparent 70%);
+  animation: drift 26s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translate3d(8%, -6%, 0) scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .smoke { animation: none; } }
+.skel { background: linear-gradient(90deg, #0d1226 25%, #1a2248 50%, #0d1226 75%); background-size: 200% 100%; animation: sh 1.4s infinite; border-radius: 1rem; }
+@keyframes sh { to { background-position: -200% 0; } }

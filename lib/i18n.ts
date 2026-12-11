@@ -1,0 +1,6 @@
+export type Lang = "ar" | "en";
+const d = {
+  ar: { search: "ابحث عن مادة أو ملف…", files: "ملف", subjects: "مادة", chooseYear: "اختر السنة الدراسية", empty: "لا يوجد شيء هنا بعد.", home: "الرئيسية", privacy: "", none: "لا توجد نتائج", notfound: "الصفحة غير موجودة" },
+  en: { search: "Search subjects or files…", files: "files", subjects: "subjects", chooseYear: "Choose Academic Year", empty: "Nothing here yet.", home: "Home", privacy: "", none: "No results", notfound: "Page not found" },
+};
+export const t = (l: Lang) => d[l];
