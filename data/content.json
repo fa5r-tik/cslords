@@ -999,7 +999,17 @@
           "slug": "lab",
           "name": "Lab",
           "order": 2,
-          "files": []
+          "files": [
+            {
+              "id": "c6ff11a8-d45b-486b-bcec-3cf4bfaf554a",
+              "name": "All Circuits",
+              "url": "https://drive.google.com/file/d/1jkG285ajm-3eVeXLw1uUEQswFonr5KJj/view",
+              "download": "https://drive.google.com/uc?export=download&id=1jkG285ajm-3eVeXLw1uUEQswFonr5KJj",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-11T20:33:32.516Z"
+            }
+          ]
         }
       ]
     }
