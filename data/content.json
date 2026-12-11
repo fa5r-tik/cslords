@@ -1110,6 +1110,31 @@
           ]
         }
       ]
+    },
+    {
+      "id": "dfd9ffbe-fba1-4d27-8aa9-4412e759ad55",
+      "slug": "linear-algebra",
+      "name": "Linear Algebra",
+      "nameAr": "الجبر الخطي",
+      "year": "year-1",
+      "image": "",
+      "order": 9,
+      "folders": [
+        {
+          "id": "44993a63-a713-4ea0-9531-f50f499ddd7d",
+          "slug": "lecture",
+          "name": "Lecture",
+          "order": 1,
+          "files": []
+        },
+        {
+          "id": "a766483a-4752-47ff-87ad-3de555eb1e1b",
+          "slug": "lab",
+          "name": "Lab",
+          "order": 2,
+          "files": []
+        }
+      ]
     }
   ],
   "years": [
