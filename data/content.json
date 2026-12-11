@@ -937,6 +937,15 @@
               "type": "other",
               "description": "",
               "createdAt": "2026-12-11T20:29:19.864Z"
+            },
+            {
+              "id": "5fb6837c-6357-477b-ab21-d0c0fd05d99d",
+              "name": "lec 5",
+              "url": "https://drive.google.com/file/d/1cSuvEe2YRH3up5VTpzdpYAyolVRjShTf/view",
+              "download": "https://drive.google.com/uc?export=download&id=1cSuvEe2YRH3up5VTpzdpYAyolVRjShTf",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-11T20:29:32.378Z"
             }
           ]
         },
