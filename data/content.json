@@ -886,6 +886,31 @@
         }
       ],
       "year": "year-2"
+    },
+    {
+      "id": "d5a8d6d9-dda3-4945-a53a-e3e35d6971de",
+      "slug": "physics",
+      "name": "Physics",
+      "nameAr": "فزياء",
+      "year": "year-1",
+      "image": "",
+      "order": 7,
+      "folders": [
+        {
+          "id": "04fab94c-4a50-4c67-ba87-d9861ec3d527",
+          "slug": "lecture",
+          "name": "Lecture",
+          "order": 1,
+          "files": []
+        },
+        {
+          "id": "3ec63491-c821-4dae-9c78-6af0d87bf95c",
+          "slug": "lab",
+          "name": "Lab",
+          "order": 2,
+          "files": []
+        }
+      ]
     }
   ],
   "years": [
