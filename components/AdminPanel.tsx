@@ -87,7 +87,7 @@ export default function AdminPanel({ years, subjects }: { years: YearItem[]; sub
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ year: yearSlug, name: newSubjectName.trim(), nameAr: newSubjectAr.trim() || undefined }),
     });
-    const d = await r.json();
+    const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (r.ok) {
       setMsg(`Added subject "${d.subject.name}" to ${years.find((y) => y.slug === yearSlug)?.nameAr || yearSlug}.`);
@@ -111,7 +111,7 @@ export default function AdminPanel({ years, subjects }: { years: YearItem[]; sub
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: newYearName.trim(), nameAr: newYearAr.trim() || undefined }),
     });
-    const d = await r.json();
+    const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (r.ok) {
       setMsg(`Added year "${d.year.nameAr || d.year.name}".`);
@@ -142,7 +142,7 @@ export default function AdminPanel({ years, subjects }: { years: YearItem[]; sub
       }
       router.refresh();
     } else {
-      const d = await r.json();
+      const d = await r.json().catch(() => ({}));
       setMsg(d.error || "Failed to delete year.");
     }
   }
@@ -157,7 +157,7 @@ export default function AdminPanel({ years, subjects }: { years: YearItem[]; sub
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ subject: currentSubject.slug, image: subjectBanner.trim() }),
     });
-    const d = await r.json();
+    const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (r.ok) {
       setMsg(`Updated banner for "${currentSubject.name}".`);
@@ -183,7 +183,7 @@ export default function AdminPanel({ years, subjects }: { years: YearItem[]; sub
         description: fileDesc,
       }),
     });
-    const d = await r.json();
+    const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (r.ok) {
       setMsg(`Added "${fileName}" to ${currentSubject.name} / ${currentFolder.name}.`);
@@ -209,7 +209,7 @@ export default function AdminPanel({ years, subjects }: { years: YearItem[]; sub
         lines,
       }),
     });
-    const d = await r.json();
+    const d = await r.json().catch(() => ({}));
     setBusy(false);
     setMsg(r.ok ? `Added ${d.added.length}. Rejected ${d.rejected.length}.` : d.error);
     if (r.ok) {
@@ -231,7 +231,7 @@ export default function AdminPanel({ years, subjects }: { years: YearItem[]; sub
       setMsg(`Deleted "${name}".`);
       router.refresh();
     } else {
-      const d = await r.json();
+      const d = await r.json().catch(() => ({}));
       setMsg(d.error || "Failed to delete file.");
     }
   }
@@ -246,7 +246,7 @@ export default function AdminPanel({ years, subjects }: { years: YearItem[]; sub
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ subject: currentSubject.slug, name: newCategory.trim() }),
     });
-    const d = await r.json();
+    const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (r.ok) {
       setMsg(`Added category "${d.folder.name}" to ${currentSubject.name}.`);
@@ -275,7 +275,7 @@ export default function AdminPanel({ years, subjects }: { years: YearItem[]; sub
       }
       router.refresh();
     } else {
-      const d = await r.json();
+      const d = await r.json().catch(() => ({}));
       setMsg(d.error || "Failed to delete category.");
     }
   }

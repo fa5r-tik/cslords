@@ -47,8 +47,12 @@ export async function login(username: string, password: string, ip: string) {
 }
 
 export async function audit(entry: Record<string, unknown>) {
-  const log = await storage.read<unknown[]>("audit-log.json", []);
-  log.push({ ts: new Date().toISOString(), ...entry });
-  await storage.write("audit-log.json", log.slice(-5000));
+  try {
+    const log = await storage.read<unknown[]>("audit-log.json", []);
+    log.push({ ts: new Date().toISOString(), ...entry });
+    await storage.write("audit-log.json", log.slice(-5000));
+  } catch {
+    // Ignore audit write failures on read-only filesystems
+  }
 }
 export const clientIp = (h: Headers) => h.get("x-forwarded-for")?.split(",")[0].trim() || h.get("x-real-ip") || "unknown";
