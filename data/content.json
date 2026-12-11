@@ -1014,7 +1014,7 @@
       ]
     },
     {
-      "id": "3b607463-51b2-4526-ba6b-6ab199707071",
+      "id": "98b718ef-1973-4c16-8209-620350845c15",
       "slug": "structure-programming",
       "name": "structure programming",
       "nameAr": "البرمجة الهيكلية",
@@ -1023,14 +1023,14 @@
       "order": 8,
       "folders": [
         {
-          "id": "fad6648d-d60c-4445-8ede-9aceac8be18f",
+          "id": "11fb2a4e-db59-433a-b5d5-2a69141aa198",
           "slug": "lecture",
           "name": "Lecture",
           "order": 1,
           "files": []
         },
         {
-          "id": "fe3ba5d7-bfca-4e0e-af66-e4589e2dd923",
+          "id": "a3b54be4-33af-47fb-b5cd-1abbf9aa4506",
           "slug": "lab",
           "name": "Lab",
           "order": 2,
