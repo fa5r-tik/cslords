@@ -886,6 +886,31 @@
         }
       ],
       "year": "year-2"
+    },
+    {
+      "id": "f84326e1-e568-42e6-8810-5264bfe235fc",
+      "slug": "asd",
+      "name": "asd",
+      "nameAr": "asd",
+      "year": "year-1",
+      "image": "",
+      "order": 7,
+      "folders": [
+        {
+          "id": "bab045b6-ae96-40bb-929b-843ef9d2a1e4",
+          "slug": "lecture",
+          "name": "Lecture",
+          "order": 1,
+          "files": []
+        },
+        {
+          "id": "76a83bce-3abd-40ee-bbab-0c32964fc523",
+          "slug": "lab",
+          "name": "Lab",
+          "order": 2,
+          "files": []
+        }
+      ]
     }
   ],
   "years": [
