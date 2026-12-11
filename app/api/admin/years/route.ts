@@ -37,7 +37,11 @@ export async function POST(req: Request) {
     order: maxOrder + 1,
   };
   c.years.push(year);
-  await saveContent(c);
+  try {
+    await saveContent(c);
+  } catch (err) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to save" }, { status: 500 });
+  }
   await audit({
     action: "years.add",
     username: s.username,
@@ -63,7 +67,11 @@ export async function DELETE(req: Request) {
   if (idx === -1) return NextResponse.json({ error: "Year not found" }, { status: 404 });
 
   const [removed] = c.years.splice(idx, 1);
-  await saveContent(c);
+  try {
+    await saveContent(c);
+  } catch (err) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to save" }, { status: 500 });
+  }
   await audit({
     action: "years.delete",
     username: s.username,
