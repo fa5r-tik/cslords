@@ -901,7 +901,17 @@
           "slug": "lecture",
           "name": "Lecture",
           "order": 1,
-          "files": []
+          "files": [
+            {
+              "id": "f532ce05-8076-49ef-9419-7cd33d68e613",
+              "name": "lec 1",
+              "url": "https://drive.google.com/file/d/1D1ZRBIrJ2MM_XqXEoQiqpvRQILzRRfJH/view",
+              "download": "https://drive.google.com/uc?export=download&id=1D1ZRBIrJ2MM_XqXEoQiqpvRQILzRRfJH",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-11T20:27:18.138Z"
+            }
+          ]
         },
         {
           "id": "3ec63491-c821-4dae-9c78-6af0d87bf95c",
