@@ -928,6 +928,15 @@
               "type": "other",
               "description": "",
               "createdAt": "2026-12-11T20:29:00.914Z"
+            },
+            {
+              "id": "dc3986df-0b5d-4661-a2cf-eb257115be8e",
+              "name": "lec 4",
+              "url": "https://drive.google.com/file/d/1lHIR8dOT1vwx073rhaGwADyhS4OOthVc/view",
+              "download": "https://drive.google.com/uc?export=download&id=1lHIR8dOT1vwx073rhaGwADyhS4OOthVc",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-11T20:29:19.864Z"
             }
           ]
         },
