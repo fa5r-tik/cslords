@@ -24,6 +24,14 @@ const deleteSchema = z.object({
   fileId: z.string(),
 });
 
+const patchSchema = z.object({
+  subject: z.string(),
+  folder: z.string(),
+  fileId: z.string(),
+  name: z.string().trim().min(1).max(200).optional(),
+  direction: z.enum(["up", "down"]).optional(),
+});
+
 export async function POST(req: Request) {
   const s = await getSession();
   if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -134,4 +142,37 @@ export async function DELETE(req: Request) {
   });
   revalidatePath("/", "layout");
   return NextResponse.json({ deleted: removed.id });
+}
+
+export async function PATCH(req: Request) {
+  const s = await getSession();
+  if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const b = patchSchema.safeParse(await req.json().catch(() => null));
+  if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+
+  const c = await getContent();
+  const folder = c.subjects
+    .find((x) => x.slug === b.data.subject)
+    ?.folders.find((x) => x.slug === b.data.folder);
+  if (!folder) return NextResponse.json({ error: "Category not found" }, { status: 404 });
+
+  const idx = folder.files.findIndex((f) => f.id === b.data.fileId);
+  if (idx === -1) return NextResponse.json({ error: "File not found" }, { status: 404 });
+
+  if (b.data.name !== undefined) {
+    folder.files[idx].name = b.data.name;
+    folder.files[idx].type = fileType(b.data.name);
+  }
+
+  if (b.data.direction) {
+    const swapIdx = b.data.direction === "up" ? idx - 1 : idx + 1;
+    if (swapIdx >= 0 && swapIdx < folder.files.length) {
+      [folder.files[idx], folder.files[swapIdx]] = [folder.files[swapIdx], folder.files[idx]];
+    }
+  }
+
+  await saveContent(c);
+  await audit({ action: "files.update", username: s.username, target: `${b.data.subject}/${b.data.folder}`, ip: clientIp(req.headers), ua: req.headers.get("user-agent") });
+  revalidatePath("/", "layout");
+  return NextResponse.json({ file: folder.files[idx] });
 }

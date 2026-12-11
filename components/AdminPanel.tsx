@@ -147,6 +147,48 @@ export default function AdminPanel({ years, subjects }: { years: YearItem[]; sub
     }
   }
 
+  async function patchApi(url: string, body: Record<string, unknown>, successMsg: string) {
+    setBusy(true);
+    setMsg("");
+    const r = await fetch(url, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const d = await r.json().catch(() => ({}));
+    setBusy(false);
+    if (r.ok) {
+      setMsg(successMsg);
+      router.refresh();
+    } else {
+      setMsg(d.error || "Update failed.");
+    }
+  }
+
+  async function deleteSubject(slug: string, name: string) {
+    if (!confirm(`Delete subject "${name}" and all its files?`)) return;
+    setBusy(true);
+    setMsg("");
+    const r = await fetch("/api/admin/subjects", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ subject: slug }),
+    });
+    const d = await r.json().catch(() => ({}));
+    setBusy(false);
+    if (r.ok) {
+      setMsg(`Deleted subject "${name}".`);
+      if (subjectSlug === slug) {
+        const remaining = yearSubjects.filter((s) => s.slug !== slug);
+        setSubjectSlug(remaining[0]?.slug || "");
+        setFolderSlug(remaining[0]?.folders[0]?.slug || "");
+      }
+      router.refresh();
+    } else {
+      setMsg(d.error || "Failed to delete subject.");
+    }
+  }
+
   async function saveBanner(e: React.FormEvent) {
     e.preventDefault();
     if (!currentSubject) return;
@@ -344,9 +386,25 @@ export default function AdminPanel({ years, subjects }: { years: YearItem[]; sub
       <div className="rounded-xl border border-white/10 bg-black/30 p-4">
         <h2 className="mb-3 font-semibold">Academic Years</h2>
         <div className="mb-3 flex flex-wrap gap-2">
-          {years.map((y) => (
-            <div key={y.slug} className="flex items-center gap-2 rounded-lg bg-black/50 px-3 py-1.5 text-sm">
+          {years.map((y, idx) => (
+            <div key={y.slug} className="flex items-center gap-1.5 rounded-lg bg-black/50 px-3 py-1.5 text-sm">
               <span>{y.nameAr || y.name}</span>
+              <button type="button" disabled={busy || idx === 0} onClick={() => patchApi("/api/admin/years", { year: y.slug, direction: "up" }, "Reordered year.")} className="text-xs opacity-60 hover:opacity-100 disabled:opacity-20" title="Move up">↑</button>
+              <button type="button" disabled={busy || idx === years.length - 1} onClick={() => patchApi("/api/admin/years", { year: y.slug, direction: "down" }, "Reordered year.")} className="text-xs opacity-60 hover:opacity-100 disabled:opacity-20" title="Move down">↓</button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  const name = prompt("New English name:", y.name);
+                  if (!name?.trim()) return;
+                  const nameAr = prompt("New Arabic name (optional):", y.nameAr || "") ?? "";
+                  patchApi("/api/admin/years", { year: y.slug, name: name.trim(), nameAr: nameAr.trim() }, `Renamed "${name.trim()}".`);
+                }}
+                className="text-xs opacity-70 hover:opacity-100"
+                title="Rename"
+              >
+                ✏️
+              </button>
               <button
                 type="button"
                 onClick={() => deleteYear(y.slug, y.nameAr || y.name)}
@@ -380,27 +438,62 @@ export default function AdminPanel({ years, subjects }: { years: YearItem[]; sub
         </form>
       </div>
 
-      {/* Add Subject to Selected Year */}
-      <form onSubmit={addSubject} className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-black/30 p-4">
-        <span className="mr-2 text-sm font-semibold">Add Subject to {years.find((y) => y.slug === yearSlug)?.nameAr || yearSlug}:</span>
-        <input
-          type="text"
-          value={newSubjectName}
-          onChange={(e) => setNewSubjectName(e.target.value)}
-          placeholder="Subject English name"
-          className="min-w-[180px] flex-1 rounded-lg bg-black/60 p-2.5 text-sm"
-        />
-        <input
-          type="text"
-          value={newSubjectAr}
-          onChange={(e) => setNewSubjectAr(e.target.value)}
-          placeholder="الاسم بالعربي (اختياري)"
-          className="min-w-[180px] flex-1 rounded-lg bg-black/60 p-2.5 text-sm"
-        />
-        <button type="submit" disabled={busy || !newSubjectName.trim()} className="glass px-4 py-2.5 text-sm font-semibold disabled:opacity-50">
-          Add Subject
-        </button>
-      </form>
+      {/* Manage Subjects in Selected Year */}
+      <div className="rounded-xl border border-white/10 bg-black/30 p-4">
+        <h2 className="mb-3 font-semibold">Subjects in {years.find((y) => y.slug === yearSlug)?.nameAr || yearSlug}</h2>
+        <div className="mb-3 flex flex-wrap gap-2">
+          {yearSubjects.map((s, idx) => (
+            <div key={s.id} className="flex items-center gap-1.5 rounded-lg bg-black/50 px-3 py-1.5 text-sm">
+              <span>{s.name}</span>
+              <button type="button" disabled={busy || idx === 0} onClick={() => patchApi("/api/admin/subjects", { subject: s.slug, direction: "up" }, "Reordered subject.")} className="text-xs opacity-60 hover:opacity-100 disabled:opacity-20" title="Move up">↑</button>
+              <button type="button" disabled={busy || idx === yearSubjects.length - 1} onClick={() => patchApi("/api/admin/subjects", { subject: s.slug, direction: "down" }, "Reordered subject.")} className="text-xs opacity-60 hover:opacity-100 disabled:opacity-20" title="Move down">↓</button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  const name = prompt("New English name:", s.name);
+                  if (!name?.trim()) return;
+                  const nameAr = prompt("New Arabic name (optional):", s.nameAr || "") ?? "";
+                  patchApi("/api/admin/subjects", { subject: s.slug, name: name.trim(), nameAr: nameAr.trim() }, `Renamed "${name.trim()}".`);
+                }}
+                className="text-xs opacity-70 hover:opacity-100"
+                title="Rename"
+              >
+                ✏️
+              </button>
+              <button
+                type="button"
+                onClick={() => deleteSubject(s.slug, s.name)}
+                disabled={busy}
+                title={`Delete ${s.name}`}
+                className="ml-1 text-xs text-red-400 hover:text-red-300"
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+          {!yearSubjects.length && <p className="text-sm opacity-60">No subjects in this year.</p>}
+        </div>
+        <form onSubmit={addSubject} className="flex flex-wrap items-center gap-2">
+          <input
+            type="text"
+            value={newSubjectName}
+            onChange={(e) => setNewSubjectName(e.target.value)}
+            placeholder="Subject English name"
+            className="min-w-[180px] flex-1 rounded-lg bg-black/60 p-2.5 text-sm"
+          />
+          <input
+            type="text"
+            value={newSubjectAr}
+            onChange={(e) => setNewSubjectAr(e.target.value)}
+            placeholder="الاسم بالعربي (اختياري)"
+            className="min-w-[180px] flex-1 rounded-lg bg-black/60 p-2.5 text-sm"
+          />
+          <button type="submit" disabled={busy || !newSubjectName.trim()} className="glass px-4 py-2.5 text-sm font-semibold disabled:opacity-50">
+            Add Subject
+          </button>
+        </form>
+      </div>
 
       {/* Subject Banner Image */}
       {currentSubject && (
@@ -493,10 +586,25 @@ export default function AdminPanel({ years, subjects }: { years: YearItem[]; sub
       <div className="rounded-xl border border-white/10 bg-black/30 p-4">
         <h2 className="mb-3 font-semibold">Categories in {currentSubject?.name}</h2>
         <div className="mb-3 flex flex-wrap gap-2">
-          {folders.map((f) => (
-            <div key={f.id} className="flex items-center gap-2 rounded-lg bg-black/50 px-3 py-1.5 text-sm">
+          {folders.map((f, idx) => (
+            <div key={f.id} className="flex items-center gap-1.5 rounded-lg bg-black/50 px-3 py-1.5 text-sm">
               <span>{f.name}</span>
               <span className="text-xs opacity-50">({f.files.length})</span>
+              <button type="button" disabled={busy || idx === 0} onClick={() => patchApi("/api/admin/folders", { subject: currentSubject.slug, folder: f.slug, direction: "up" }, "Reordered category.")} className="text-xs opacity-60 hover:opacity-100 disabled:opacity-20" title="Move up">↑</button>
+              <button type="button" disabled={busy || idx === folders.length - 1} onClick={() => patchApi("/api/admin/folders", { subject: currentSubject.slug, folder: f.slug, direction: "down" }, "Reordered category.")} className="text-xs opacity-60 hover:opacity-100 disabled:opacity-20" title="Move down">↓</button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  const name = prompt("New category name:", f.name);
+                  if (!name?.trim()) return;
+                  patchApi("/api/admin/folders", { subject: currentSubject.slug, folder: f.slug, name: name.trim() }, `Renamed "${name.trim()}".`);
+                }}
+                className="text-xs opacity-70 hover:opacity-100"
+                title="Rename"
+              >
+                ✏️
+              </button>
               <button
                 type="button"
                 onClick={() => deleteCategory(f.slug, f.name)}
@@ -534,20 +642,37 @@ export default function AdminPanel({ years, subjects }: { years: YearItem[]; sub
             <p className="text-sm opacity-60">No files in this category yet.</p>
           ) : (
             <ul className="flex flex-col gap-2">
-              {currentFolder.files.map((file) => (
+              {currentFolder.files.map((file, idx) => (
                 <li key={file.id} className="flex items-center justify-between gap-3 rounded-lg bg-black/50 p-2.5 text-sm">
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="truncate font-medium" dir="ltr">{file.name}</div>
                     <div className="truncate text-xs opacity-50" dir="ltr">{file.url}</div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => deleteFile(file.id, file.name)}
-                    disabled={busy}
-                    className="shrink-0 rounded px-2 py-1 text-xs text-red-400 hover:bg-red-500/20"
-                  >
-                    Delete
-                  </button>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button type="button" disabled={busy || idx === 0} onClick={() => patchApi("/api/admin/files", { subject: currentSubject.slug, folder: currentFolder.slug, fileId: file.id, direction: "up" }, "Reordered file.")} className="px-1 text-xs opacity-60 hover:opacity-100 disabled:opacity-20" title="Move up">↑</button>
+                    <button type="button" disabled={busy || idx === currentFolder.files.length - 1} onClick={() => patchApi("/api/admin/files", { subject: currentSubject.slug, folder: currentFolder.slug, fileId: file.id, direction: "down" }, "Reordered file.")} className="px-1 text-xs opacity-60 hover:opacity-100 disabled:opacity-20" title="Move down">↓</button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        const name = prompt("New file name:", file.name);
+                        if (!name?.trim()) return;
+                        patchApi("/api/admin/files", { subject: currentSubject.slug, folder: currentFolder.slug, fileId: file.id, name: name.trim() }, `Renamed "${name.trim()}".`);
+                      }}
+                      className="px-1 text-xs opacity-70 hover:opacity-100"
+                      title="Rename"
+                    >
+                      ✏️
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteFile(file.id, file.name)}
+                      disabled={busy}
+                      className="rounded px-2 py-1 text-xs text-red-400 hover:bg-red-500/20"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>

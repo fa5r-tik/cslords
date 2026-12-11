@@ -16,7 +16,10 @@ const deleteSchema = z.object({
 
 const patchSchema = z.object({
   subject: z.string().min(1),
-  image: z.string().trim().max(2000),
+  image: z.string().trim().max(2000).optional(),
+  name: z.string().trim().min(1).max(120).optional(),
+  nameAr: z.string().trim().max(120).optional(),
+  direction: z.enum(["up", "down"]).optional(),
 });
 
 export async function POST(req: Request) {
@@ -107,16 +110,35 @@ export async function PATCH(req: Request) {
   }
 
   const c = await getContent();
-  const subject = c.subjects.find((x) => x.slug === b.data.subject);
-  if (!subject) return NextResponse.json({ error: "Subject not found" }, { status: 404 });
+  c.subjects.sort((a, b) => a.order - b.order);
+  const idx = c.subjects.findIndex((x) => x.slug === b.data.subject);
+  if (idx === -1) return NextResponse.json({ error: "Subject not found" }, { status: 404 });
 
-  subject.image = b.data.image;
+  const subject = c.subjects[idx];
+  if (b.data.image !== undefined) subject.image = b.data.image;
+  if (b.data.name !== undefined) subject.name = b.data.name;
+  if (b.data.nameAr !== undefined) subject.nameAr = b.data.nameAr || undefined;
+
+  if (b.data.direction) {
+    const yearSubs = c.subjects.filter((x) => (x.year || "year-1") === (subject.year || "year-1"));
+    const yIdx = yearSubs.findIndex((x) => x.slug === subject.slug);
+    const swapYIdx = b.data.direction === "up" ? yIdx - 1 : yIdx + 1;
+    if (swapYIdx >= 0 && swapYIdx < yearSubs.length) {
+      const other = yearSubs[swapYIdx];
+      const tmp = subject.order;
+      subject.order = other.order;
+      other.order = tmp;
+      if (subject.order === other.order) {
+        subject.order = b.data.direction === "up" ? tmp - 1 : tmp + 1;
+      }
+    }
+  }
+
   await saveContent(c);
   await audit({
-    action: "subjects.banner",
+    action: "subjects.update",
     username: s.username,
     target: subject.slug,
-    after: [subject.image || "(cleared)"],
     ip: clientIp(req.headers),
     ua: req.headers.get("user-agent"),
   });

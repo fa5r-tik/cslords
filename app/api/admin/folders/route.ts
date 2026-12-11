@@ -14,6 +14,13 @@ const deleteSchema = z.object({
   folder: z.string().min(1),
 });
 
+const patchSchema = z.object({
+  subject: z.string().min(1),
+  folder: z.string().min(1),
+  name: z.string().trim().min(1).max(100).optional(),
+  direction: z.enum(["up", "down"]).optional(),
+});
+
 export async function POST(req: Request) {
   const s = await getSession();
   if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -78,4 +85,34 @@ export async function DELETE(req: Request) {
   });
   revalidatePath("/", "layout");
   return NextResponse.json({ deleted: removed.slug });
+}
+
+export async function PATCH(req: Request) {
+  const s = await getSession();
+  if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const b = patchSchema.safeParse(await req.json().catch(() => null));
+  if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+
+  const c = await getContent();
+  const subject = c.subjects.find((x) => x.slug === b.data.subject);
+  if (!subject) return NextResponse.json({ error: "Subject not found" }, { status: 404 });
+
+  subject.folders.sort((a, b) => a.order - b.order);
+  const idx = subject.folders.findIndex((f) => f.slug === b.data.folder);
+  if (idx === -1) return NextResponse.json({ error: "Category not found" }, { status: 404 });
+
+  if (b.data.name !== undefined) subject.folders[idx].name = b.data.name;
+
+  if (b.data.direction) {
+    const swapIdx = b.data.direction === "up" ? idx - 1 : idx + 1;
+    if (swapIdx >= 0 && swapIdx < subject.folders.length) {
+      [subject.folders[idx], subject.folders[swapIdx]] = [subject.folders[swapIdx], subject.folders[idx]];
+      subject.folders.forEach((f, i) => { f.order = i + 1; });
+    }
+  }
+
+  await saveContent(c);
+  await audit({ action: "folders.update", username: s.username, target: `${b.data.subject}/${b.data.folder}`, ip: clientIp(req.headers), ua: req.headers.get("user-agent") });
+  revalidatePath("/", "layout");
+  return NextResponse.json({ folder: subject.folders[idx] });
 }

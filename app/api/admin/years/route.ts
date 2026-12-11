@@ -13,6 +13,13 @@ const deleteSchema = z.object({
   year: z.string().min(1),
 });
 
+const patchSchema = z.object({
+  year: z.string().min(1),
+  name: z.string().trim().min(1).max(100).optional(),
+  nameAr: z.string().trim().max(100).optional(),
+  direction: z.enum(["up", "down"]).optional(),
+});
+
 export async function POST(req: Request) {
   const s = await getSession();
   if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -82,4 +89,38 @@ export async function DELETE(req: Request) {
   });
   revalidatePath("/", "layout");
   return NextResponse.json({ deleted: removed.slug });
+}
+
+export async function PATCH(req: Request) {
+  const s = await getSession();
+  if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const b = patchSchema.safeParse(await req.json().catch(() => null));
+  if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+
+  const c = await getContent();
+  if (!c.years?.length) c.years = [...DEFAULT_YEARS];
+  c.years.sort((a, b) => a.order - b.order);
+
+  const idx = c.years.findIndex((y) => y.slug === b.data.year);
+  if (idx === -1) return NextResponse.json({ error: "Year not found" }, { status: 404 });
+
+  if (b.data.name !== undefined) c.years[idx].name = b.data.name;
+  if (b.data.nameAr !== undefined) c.years[idx].nameAr = b.data.nameAr || undefined;
+
+  if (b.data.direction) {
+    const swapIdx = b.data.direction === "up" ? idx - 1 : idx + 1;
+    if (swapIdx >= 0 && swapIdx < c.years.length) {
+      [c.years[idx], c.years[swapIdx]] = [c.years[swapIdx], c.years[idx]];
+      c.years.forEach((y, i) => { y.order = i + 1; });
+    }
+  }
+
+  try {
+    await saveContent(c);
+  } catch (err) {
+    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to save" }, { status: 500 });
+  }
+  await audit({ action: "years.update", username: s.username, target: b.data.year, ip: clientIp(req.headers), ua: req.headers.get("user-agent") });
+  revalidatePath("/", "layout");
+  return NextResponse.json({ year: c.years[idx] });
 }
