@@ -900,12 +900,6 @@
       "name": "Second Year",
       "nameAr": "سنة تانية",
       "order": 2
-    },
-    {
-      "slug": "year-3",
-      "name": "Thir Year",
-      "nameAr": "سنة ثالثة",
-      "order": 3
     }
   ]
 }
