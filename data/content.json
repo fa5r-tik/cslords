@@ -1012,6 +1012,31 @@
           ]
         }
       ]
+    },
+    {
+      "id": "3b607463-51b2-4526-ba6b-6ab199707071",
+      "slug": "structure-programming",
+      "name": "structure programming",
+      "nameAr": "البرمجة الهيكلية",
+      "year": "year-1",
+      "image": "",
+      "order": 8,
+      "folders": [
+        {
+          "id": "fad6648d-d60c-4445-8ede-9aceac8be18f",
+          "slug": "lecture",
+          "name": "Lecture",
+          "order": 1,
+          "files": []
+        },
+        {
+          "id": "fe3ba5d7-bfca-4e0e-af66-e4589e2dd923",
+          "slug": "lab",
+          "name": "Lab",
+          "order": 2,
+          "files": []
+        }
+      ]
     }
   ],
   "years": [
