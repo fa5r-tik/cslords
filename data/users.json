@@ -1,1 +1,12 @@
-{"admins":[]}
+{
+  "admins": [
+    {
+      "id": "183edee2-7349-4156-baa9-65443065380d",
+      "username": "owner",
+      "passwordHash": "$2a$12$YDFwyRszstiGBVD9lfyVpeR108SKO/41IlNUerY7RcnRgTsTH52Ii",
+      "role": "owner",
+      "createdAt": "2026-12-12T17:05:22.536Z",
+      "disabled": false
+    }
+  ]
+}
