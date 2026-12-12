@@ -4979,5 +4979,39 @@
     "os": "iOS",
     "device": "mobile",
     "lang": "ar"
+  },
+  {
+    "ts": "2026-12-12T18:29:13.690Z",
+    "type": "folder_view",
+    "path": "/s/physics/lab",
+    "referrer": "",
+    "screen": "1920x1080",
+    "tz": "Africa/Cairo",
+    "visitorId": "0b326c96-6f20-49b4-af45-e4f403620232",
+    "sessionId": "4aa75068-5dfd-4da1-841a-a817e21b9652",
+    "ip": "41.44.51.190",
+    "country": "EG",
+    "city": "Giza",
+    "browser": "Chrome",
+    "os": "Windows",
+    "device": "desktop",
+    "lang": "en-GB"
+  },
+  {
+    "ts": "2026-12-12T18:30:07.440Z",
+    "type": "page_view",
+    "path": "/s/structure-programming",
+    "referrer": "https://cslords.it/y/year-1",
+    "screen": "360x800",
+    "tz": "Africa/Cairo",
+    "visitorId": "8a2b7ef7-8799-4b2e-821a-e2c1765de5a9",
+    "sessionId": "f24de7e0-27c6-431f-97fc-a89ae6290c2c",
+    "ip": "156.199.31.190",
+    "country": "EG",
+    "city": "Shib%C4%ABn%20al%20Kawm",
+    "browser": "Chrome",
+    "os": "Android",
+    "device": "mobile",
+    "lang": "en-EG"
   }
 ]
