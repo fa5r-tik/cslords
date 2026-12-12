@@ -13258,5 +13258,22 @@
     "os": "Android",
     "device": "mobile",
     "lang": "ar-EG"
+  },
+  {
+    "ts": "2026-12-12T22:21:23.158Z",
+    "type": "file_click",
+    "path": "/s/linear-algebra-2/lecture",
+    "subject": "Linear Algebra 2",
+    "folder": "lecture",
+    "file": "lec 3",
+    "visitorId": "9907ae83-e29f-43c7-a827-fe4485dbf153",
+    "sessionId": "9cacdd10-1cd2-477c-8cf9-4a35c6866c85",
+    "ip": "156.214.7.50",
+    "country": "EG",
+    "city": "Giza",
+    "browser": "Chrome",
+    "os": "Windows",
+    "device": "desktop",
+    "lang": "ar-EG"
   }
 ]
