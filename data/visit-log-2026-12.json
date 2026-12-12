@@ -7886,5 +7886,39 @@
     "os": "Windows",
     "device": "desktop",
     "lang": "en-US"
+  },
+  {
+    "ts": "2026-12-12T20:15:45.563Z",
+    "type": "page_view",
+    "path": "/",
+    "referrer": "",
+    "screen": "1536x960",
+    "tz": "Africa/Cairo",
+    "visitorId": "4b0702af-5a5d-40aa-b0d2-dc2fa1dc25c7",
+    "sessionId": "4320fb28-f61e-478d-a4d6-a187c2f0bb57",
+    "ip": "217.55.14.81",
+    "country": "EG",
+    "city": "Cairo",
+    "browser": "Chrome",
+    "os": "Windows",
+    "device": "desktop",
+    "lang": "en-US"
+  },
+  {
+    "ts": "2026-12-12T20:15:50.297Z",
+    "type": "page_view",
+    "path": "/y/year-1",
+    "referrer": "",
+    "screen": "1536x960",
+    "tz": "Africa/Cairo",
+    "visitorId": "4b0702af-5a5d-40aa-b0d2-dc2fa1dc25c7",
+    "sessionId": "4320fb28-f61e-478d-a4d6-a187c2f0bb57",
+    "ip": "217.55.14.81",
+    "country": "EG",
+    "city": "Cairo",
+    "browser": "Chrome",
+    "os": "Windows",
+    "device": "desktop",
+    "lang": "en-US"
   }
 ]
