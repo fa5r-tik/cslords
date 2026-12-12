@@ -1957,5 +1957,13 @@
     "target": "structure-programming",
     "ip": "41.37.161.69",
     "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  },
+  {
+    "ts": "2026-12-12T20:11:35.211Z",
+    "action": "subjects.update",
+    "username": "owner",
+    "target": "physics",
+    "ip": "41.37.161.69",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
   }
 ]
