@@ -11116,5 +11116,22 @@
     "os": "Android",
     "device": "mobile",
     "lang": "en-GB"
+  },
+  {
+    "ts": "2026-12-12T21:13:36.074Z",
+    "type": "page_view",
+    "path": "/s/structure-programming",
+    "referrer": "",
+    "screen": "412x918",
+    "tz": "Africa/Cairo",
+    "visitorId": "0273cba4-32a6-4a84-936e-62fe3732c35e",
+    "sessionId": "a5ee405b-b8b8-4e57-ac00-e73a5dc5a34f",
+    "ip": "41.42.148.61",
+    "country": "EG",
+    "city": "Giza",
+    "browser": "Chrome",
+    "os": "Android",
+    "device": "mobile",
+    "lang": "en-US"
   }
 ]
