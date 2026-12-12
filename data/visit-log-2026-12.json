@@ -12068,5 +12068,22 @@
     "os": "Android",
     "device": "mobile",
     "lang": "ar-DZ"
+  },
+  {
+    "ts": "2026-12-12T21:50:27.967Z",
+    "type": "page_view",
+    "path": "/s/structure-programming",
+    "referrer": "",
+    "screen": "360x800",
+    "tz": "Africa/Cairo",
+    "visitorId": "2c175e78-4e32-47db-bcd8-0c39568cf508",
+    "sessionId": "e53d1ce7-3f44-49d9-b662-60dbcded3e3b",
+    "ip": "102.184.133.96",
+    "country": "EG",
+    "city": "Cairo",
+    "browser": "Chrome",
+    "os": "Android",
+    "device": "mobile",
+    "lang": "ar-EG"
   }
 ]
