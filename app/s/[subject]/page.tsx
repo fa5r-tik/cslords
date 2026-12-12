@@ -12,7 +12,22 @@ export default async function SubjectPage({ params }: { params: { subject: strin
   const y = getYear(s.year, getYears(content));
   return (
     <>
-      <nav className="mb-6 text-sm opacity-80"><Link href="/">{t(lang).home}</Link> / <Link href={`/y/${y.slug}`}>{lang === "ar" ? y.nameAr : y.name}</Link> / {lang === "ar" && s.nameAr ? s.nameAr : s.name}</nav>
+      <nav className="glass mb-6 flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
+        <Link
+          href={`/y/${y.slug}`}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 font-semibold transition hover:bg-white/20"
+        >
+          <span>{lang === "ar" ? "→" : "←"}</span>
+          <span>{lang === "ar" ? "رجوع" : "Back"}</span>
+        </Link>
+        <div className="flex flex-wrap items-center gap-2 opacity-90">
+          <Link href="/" className="hover:underline">{t(lang).home}</Link>
+          <span className="opacity-50">/</span>
+          <Link href={`/y/${y.slug}`} className="hover:underline">{lang === "ar" ? y.nameAr : y.name}</Link>
+          <span className="opacity-50">/</span>
+          <span className="font-semibold text-white">{lang === "ar" && s.nameAr ? s.nameAr : s.name}</span>
+        </div>
+      </nav>
       <div className="grid gap-5 sm:grid-cols-2">
         {[...s.folders].sort((a, b) => a.order - b.order).map((f) => (
           <Link key={f.id} href={`/s/${s.slug}/${f.slug}`} className="glass p-8 text-center">
