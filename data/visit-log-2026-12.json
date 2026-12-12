@@ -4945,5 +4945,22 @@
     "os": "iOS",
     "device": "mobile",
     "lang": "en-GB"
+  },
+  {
+    "ts": "2026-12-12T18:14:32.234Z",
+    "type": "page_view",
+    "path": "/y/year-1",
+    "referrer": "",
+    "screen": "362x780",
+    "tz": "Africa/Cairo",
+    "visitorId": "a41d4bbd-d5b9-4cf4-aac2-98820ad48876",
+    "sessionId": "d256d50b-9f9b-42f1-8ec9-3ec0d21a04e0",
+    "ip": "156.217.237.62",
+    "country": "EG",
+    "city": "%C4%AAt%C4%81y%20al%20B%C4%81r%C5%ABd",
+    "browser": "Chrome",
+    "os": "Android",
+    "device": "mobile",
+    "lang": "ar-EG"
   }
 ]
