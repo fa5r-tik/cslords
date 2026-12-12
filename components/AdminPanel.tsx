@@ -67,7 +67,24 @@ export default function AdminPanel({
   const [lines, setLines] = useState("");
   const [newCategory, setNewCategory] = useState("");
   const [logTab, setLogTab] = useState<"by_ip" | "visits" | "audit">("by_ip");
+  const [liveVisits, setLiveVisits] = useState<Record<string, unknown>[]>(visitLogs);
+  const [liveAudit, setLiveAudit] = useState<Record<string, unknown>[]>(auditLogs);
   const [msg, setMsg] = useState("");
+
+  useEffect(() => {
+    const id = setInterval(async () => {
+      try {
+        const r = await fetch("/api/admin/logs", { cache: "no-store" });
+        if (!r.ok) return;
+        const d = await r.json();
+        if (Array.isArray(d.visitLogs)) setLiveVisits(d.visitLogs);
+        if (Array.isArray(d.auditLogs)) setLiveAudit(d.auditLogs);
+      } catch {
+        // ignore polling errors
+      }
+    }, 2000);
+    return () => clearInterval(id);
+  }, []);
   const [busy, setBusy] = useState(false);
 
   function onYearChange(nextYear: string) {
@@ -694,7 +711,13 @@ export default function AdminPanel({
       {/* Site Logs */}
       <div className="rounded-xl border border-white/10 bg-black/30 p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-semibold">Site Logs</h2>
+          <h2 className="flex items-center gap-2 font-semibold">
+            <span>Site Logs</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] text-emerald-300">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+              Live
+            </span>
+          </h2>
           <div className="flex gap-2 text-xs">
             <button
               type="button"
@@ -708,14 +731,14 @@ export default function AdminPanel({
               onClick={() => setLogTab("visits")}
               className={`rounded-md px-3 py-1 ${logTab === "visits" ? "bg-white/20 font-semibold" : "bg-black/40 opacity-70"}`}
             >
-              Visits ({visitLogs.length})
+              Visits ({liveVisits.length})
             </button>
             <button
               type="button"
               onClick={() => setLogTab("audit")}
               className={`rounded-md px-3 py-1 ${logTab === "audit" ? "bg-white/20 font-semibold" : "bg-black/40 opacity-70"}`}
             >
-              Admin Audit ({auditLogs.length})
+              Admin Audit ({liveAudit.length})
             </button>
           </div>
         </div>
@@ -723,7 +746,7 @@ export default function AdminPanel({
           {logTab === "by_ip" ? (
             (() => {
               const grouped = new Map<string, Record<string, unknown>[]>();
-              for (const entry of visitLogs) {
+              for (const entry of liveVisits) {
                 const ip = String(entry.ip || "unknown");
                 const list = grouped.get(ip) || [];
                 list.push(entry);
@@ -770,11 +793,11 @@ export default function AdminPanel({
                 </div>
               );
             })()
-          ) : (logTab === "visits" ? visitLogs : auditLogs).length === 0 ? (
+          ) : (logTab === "visits" ? liveVisits : liveAudit).length === 0 ? (
             <p className="p-3 text-center opacity-60">No logs recorded yet.</p>
           ) : (
             <ul className="flex flex-col gap-2">
-              {(logTab === "visits" ? visitLogs : auditLogs).map((entry, idx) => {
+              {(logTab === "visits" ? liveVisits : liveAudit).map((entry, idx) => {
                 const ts = entry.ts ? new Date(String(entry.ts)).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" }) : "—";
                 const label = String(logTab === "visits" ? entry.type || "visit" : entry.action || "action");
                 const isAlert = label.includes("failed") || label.includes("delete");
