@@ -5642,5 +5642,39 @@
     "os": "iOS",
     "device": "mobile",
     "lang": "en-GB"
+  },
+  {
+    "ts": "2026-12-12T19:39:57.750Z",
+    "type": "file_click",
+    "path": "/s/structure-programming/lab",
+    "subject": "structure programming",
+    "folder": "Lab",
+    "file": "lab 6",
+    "visitorId": "0f1353ba-f129-4884-ab0a-fb0570a05c63",
+    "sessionId": "1e390b5f-9493-435e-b7ff-6dbcebda3239",
+    "ip": "196.129.88.104",
+    "country": "EG",
+    "city": "Cairo",
+    "browser": "Chrome",
+    "os": "Android",
+    "device": "mobile",
+    "lang": "ar-EG"
+  },
+  {
+    "ts": "2026-12-12T19:40:00.517Z",
+    "type": "file_click",
+    "path": "/s/structure-programming/lab",
+    "subject": "structure programming",
+    "folder": "Lab",
+    "file": "lab 7",
+    "visitorId": "0f1353ba-f129-4884-ab0a-fb0570a05c63",
+    "sessionId": "1e390b5f-9493-435e-b7ff-6dbcebda3239",
+    "ip": "196.129.88.104",
+    "country": "EG",
+    "city": "Cairo",
+    "browser": "Chrome",
+    "os": "Android",
+    "device": "mobile",
+    "lang": "ar-EG"
   }
 ]
