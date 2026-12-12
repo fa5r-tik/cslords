@@ -11048,5 +11048,22 @@
     "os": "Windows",
     "device": "desktop",
     "lang": "en-US"
+  },
+  {
+    "ts": "2026-12-12T21:04:31.807Z",
+    "type": "page_view",
+    "path": "/s/structure-programming",
+    "referrer": "",
+    "screen": "362x780",
+    "tz": "Africa/Cairo",
+    "visitorId": "a41d4bbd-d5b9-4cf4-aac2-98820ad48876",
+    "sessionId": "293611f6-099b-421c-9825-0ce29274b073",
+    "ip": "156.217.237.62",
+    "country": "EG",
+    "city": "%C4%AAt%C4%81y%20al%20B%C4%81r%C5%ABd",
+    "browser": "Chrome",
+    "os": "Android",
+    "device": "mobile",
+    "lang": "ar-EG"
   }
 ]
