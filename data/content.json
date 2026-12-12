@@ -1036,6 +1036,15 @@
               "type": "other",
               "description": "",
               "createdAt": "2026-12-12T19:50:04.963Z"
+            },
+            {
+              "id": "4db9d754-4575-48f9-a199-ee8ed2860675",
+              "name": "Lecture 4, 5",
+              "url": "https://drive.google.com/file/d/1tC5iE95iYMi2syAuyZHcsChMMuO1IFce/view",
+              "download": "https://drive.google.com/uc?export=download&id=1tC5iE95iYMi2syAuyZHcsChMMuO1IFce",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-12T19:50:26.377Z"
             }
           ]
         },
