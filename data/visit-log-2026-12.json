@@ -5098,5 +5098,22 @@
     "os": "iOS",
     "device": "mobile",
     "lang": "en-GB"
+  },
+  {
+    "ts": "2026-12-12T18:48:42.439Z",
+    "type": "folder_view",
+    "path": "/s/structure-programming/lab",
+    "referrer": "",
+    "screen": "360x800",
+    "tz": "Africa/Cairo",
+    "visitorId": "55978495-652c-4961-8025-e9b5c3ee0435",
+    "sessionId": "3d2db444-f991-45d4-b786-cd706f3f1992",
+    "ip": "102.40.248.205",
+    "country": "EG",
+    "city": "Giza",
+    "browser": "Samsung Internet",
+    "os": "Android",
+    "device": "mobile",
+    "lang": "en-GB"
   }
 ]
