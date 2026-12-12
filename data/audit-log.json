@@ -1897,5 +1897,16 @@
     ],
     "ip": "41.37.161.69",
     "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  },
+  {
+    "ts": "2026-12-12T19:54:37.992Z",
+    "action": "files.add",
+    "username": "owner",
+    "target": "structure-programming/lab-slove",
+    "after": [
+      "Solved problems of Lab  #4 and #5"
+    ],
+    "ip": "41.37.161.69",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
   }
 ]
