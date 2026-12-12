@@ -5523,5 +5523,39 @@
     "os": "Android",
     "device": "mobile",
     "lang": "ar-EG"
+  },
+  {
+    "ts": "2026-12-12T19:25:53.319Z",
+    "type": "page_view",
+    "path": "/s/structure-programming",
+    "referrer": "https://cslords.it/y/year-1",
+    "screen": "360x791",
+    "tz": "Africa/Cairo",
+    "visitorId": "0f1353ba-f129-4884-ab0a-fb0570a05c63",
+    "sessionId": "1e390b5f-9493-435e-b7ff-6dbcebda3239",
+    "ip": "196.128.245.24",
+    "country": "EG",
+    "city": "Giza",
+    "browser": "Chrome",
+    "os": "Android",
+    "device": "mobile",
+    "lang": "ar-EG"
+  },
+  {
+    "ts": "2026-12-12T19:26:21.776Z",
+    "type": "page_view",
+    "path": "/y/year-1",
+    "referrer": "https://cslords.it/y/year-1",
+    "screen": "360x791",
+    "tz": "Africa/Cairo",
+    "visitorId": "0f1353ba-f129-4884-ab0a-fb0570a05c63",
+    "sessionId": "1e390b5f-9493-435e-b7ff-6dbcebda3239",
+    "ip": "196.128.245.24",
+    "country": "EG",
+    "city": "Giza",
+    "browser": "Chrome",
+    "os": "Android",
+    "device": "mobile",
+    "lang": "ar-EG"
   }
 ]
