@@ -5506,5 +5506,22 @@
     "os": "Android",
     "device": "mobile",
     "lang": "ar-MA"
+  },
+  {
+    "ts": "2026-12-12T19:21:13.346Z",
+    "type": "page_view",
+    "path": "/y/year-1",
+    "referrer": "",
+    "screen": "360x791",
+    "tz": "Africa/Cairo",
+    "visitorId": "0f1353ba-f129-4884-ab0a-fb0570a05c63",
+    "sessionId": "1e390b5f-9493-435e-b7ff-6dbcebda3239",
+    "ip": "196.128.245.24",
+    "country": "EG",
+    "city": "Giza",
+    "browser": "Chrome",
+    "os": "Android",
+    "device": "mobile",
+    "lang": "ar-EG"
   }
 ]
