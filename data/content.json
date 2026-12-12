@@ -1160,7 +1160,17 @@
           "slug": "lab-slove",
           "name": "lab Slove",
           "order": 3,
-          "files": []
+          "files": [
+            {
+              "id": "762824bf-51c6-4891-b601-7c82c8bdd53f",
+              "name": "Solved problems lab 2",
+              "url": "https://drive.google.com/file/d/17w5Haup4L9IPHM-g_r54B3KrTnbRxSlC/view",
+              "download": "https://drive.google.com/uc?export=download&id=17w5Haup4L9IPHM-g_r54B3KrTnbRxSlC",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-12T19:54:21.118Z"
+            }
+          ]
         }
       ]
     },
