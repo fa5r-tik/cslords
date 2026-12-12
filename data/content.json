@@ -1027,7 +1027,17 @@
           "slug": "lecture",
           "name": "Lecture",
           "order": 1,
-          "files": []
+          "files": [
+            {
+              "id": "77fccbc1-c4c0-4807-8287-350d0772d685",
+              "name": "Lecture 1, 2 and 3",
+              "url": "https://drive.google.com/file/d/1Rhk7_5oti1PE3nK7QOJYd8GH5QK9SN2Y/view",
+              "download": "https://drive.google.com/uc?export=download&id=1Rhk7_5oti1PE3nK7QOJYd8GH5QK9SN2Y",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-12T19:50:04.963Z"
+            }
+          ]
         },
         {
           "id": "a3b54be4-33af-47fb-b5cd-1abbf9aa4506",
