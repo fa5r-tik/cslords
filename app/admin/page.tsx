@@ -25,8 +25,8 @@ export default async function Admin() {
       <AdminPanel
         years={years}
         subjects={[...content.subjects].sort((a, b) => a.order - b.order)}
-        auditLogs={auditLogs.slice(-50).reverse()}
-        visitLogs={visitLogs.slice(-50).reverse()}
+        auditLogs={auditLogs.slice(-100).reverse()}
+        visitLogs={visitLogs.slice(-200).reverse()}
       />
     </div>
   );

@@ -66,7 +66,7 @@ export default function AdminPanel({
   const [fileDesc, setFileDesc] = useState("");
   const [lines, setLines] = useState("");
   const [newCategory, setNewCategory] = useState("");
-  const [logTab, setLogTab] = useState<"visits" | "audit">("visits");
+  const [logTab, setLogTab] = useState<"by_ip" | "visits" | "audit">("by_ip");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -693,9 +693,16 @@ export default function AdminPanel({
 
       {/* Site Logs */}
       <div className="rounded-xl border border-white/10 bg-black/30 p-4">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-semibold">Site Logs (Latest 50)</h2>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold">Site Logs</h2>
           <div className="flex gap-2 text-xs">
+            <button
+              type="button"
+              onClick={() => setLogTab("by_ip")}
+              className={`rounded-md px-3 py-1 ${logTab === "by_ip" ? "bg-white/20 font-semibold" : "bg-black/40 opacity-70"}`}
+            >
+              By IP (Users)
+            </button>
             <button
               type="button"
               onClick={() => setLogTab("visits")}
@@ -712,8 +719,58 @@ export default function AdminPanel({
             </button>
           </div>
         </div>
-        <div className="max-h-80 overflow-y-auto rounded-lg bg-black/50 p-2 text-xs" dir="ltr">
-          {(logTab === "visits" ? visitLogs : auditLogs).length === 0 ? (
+        <div className="max-h-96 overflow-y-auto rounded-lg bg-black/50 p-2 text-xs" dir="ltr">
+          {logTab === "by_ip" ? (
+            (() => {
+              const grouped = new Map<string, Record<string, unknown>[]>();
+              for (const entry of visitLogs) {
+                const ip = String(entry.ip || "unknown");
+                const list = grouped.get(ip) || [];
+                list.push(entry);
+                grouped.set(ip, list);
+              }
+              const entries = Array.from(grouped.entries());
+              if (!entries.length) return <p className="p-3 text-center opacity-60">No visits recorded yet.</p>;
+              return (
+                <div className="flex flex-col gap-3">
+                  {entries.map(([ip, items]) => {
+                    const lastTs = items[0]?.ts
+                      ? new Date(String(items[0].ts)).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })
+                      : "—";
+                    const clicks = items.filter((i) => i.type === "file_click").length;
+                    return (
+                      <details key={ip} className="rounded-lg border border-white/10 bg-black/40 p-3">
+                        <summary className="flex cursor-pointer items-center justify-between gap-2 font-semibold">
+                          <span className="text-emerald-300">{ip}</span>
+                          <span className="text-[11px] font-normal opacity-75">
+                            {items.length} events ({clicks} clicks) • Last: {lastTs}
+                          </span>
+                        </summary>
+                        <ul className="mt-2.5 flex flex-col gap-1.5 border-t border-white/10 pt-2">
+                          {items.map((item, idx) => {
+                            const ts = item.ts
+                              ? new Date(String(item.ts)).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })
+                              : "—";
+                            return (
+                              <li key={idx} className="flex items-center justify-between gap-2 rounded bg-black/40 px-2 py-1">
+                                <span className="truncate">
+                                  <span className="mr-2 font-semibold text-sky-300">{String(item.type || "visit")}</span>
+                                  {item.file
+                                    ? `${item.subject || ""} / ${item.folder || ""} / ${item.file}`
+                                    : String(item.path || "")}
+                                </span>
+                                <span className="shrink-0 text-[10px] opacity-60">{ts}</span>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </details>
+                    );
+                  })}
+                </div>
+              );
+            })()
+          ) : (logTab === "visits" ? visitLogs : auditLogs).length === 0 ? (
             <p className="p-3 text-center opacity-60">No logs recorded yet.</p>
           ) : (
             <ul className="flex flex-col gap-2">
