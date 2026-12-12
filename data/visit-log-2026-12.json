@@ -13632,5 +13632,22 @@
     "os": "iOS",
     "device": "mobile",
     "lang": "ar"
+  },
+  {
+    "ts": "2026-12-12T22:47:11.118Z",
+    "type": "folder_view",
+    "path": "/s/physics/lab",
+    "referrer": "",
+    "screen": "412x915",
+    "tz": "Africa/Cairo",
+    "visitorId": "875171c2-2434-458b-bae4-b1be48de7b51",
+    "sessionId": "6d2fb6b5-c6de-47ee-9056-d49344e7c859",
+    "ip": "154.236.132.153",
+    "country": "EG",
+    "city": "Cairo",
+    "browser": "Chrome",
+    "os": "Android",
+    "device": "mobile",
+    "lang": "en-GB"
   }
 ]
