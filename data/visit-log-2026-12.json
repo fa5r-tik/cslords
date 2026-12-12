@@ -5013,5 +5013,22 @@
     "os": "Android",
     "device": "mobile",
     "lang": "en-EG"
+  },
+  {
+    "ts": "2026-12-12T18:32:04.723Z",
+    "type": "page_view",
+    "path": "/y/year-1",
+    "referrer": "",
+    "screen": "393x852",
+    "tz": "Africa/Cairo",
+    "visitorId": "b2d43110-6009-4b0b-9d80-db4fca66e1c8",
+    "sessionId": "7b648328-4c1d-41b9-8f39-450471d627e4",
+    "ip": "197.36.211.62",
+    "country": "EG",
+    "city": "Cairo",
+    "browser": "Chrome",
+    "os": "iOS",
+    "device": "mobile",
+    "lang": "en-US"
   }
 ]
