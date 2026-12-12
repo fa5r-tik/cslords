@@ -3,7 +3,17 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Subject, YearItem } from "@/lib/years";
 
-export default function AdminPanel({ years, subjects }: { years: YearItem[]; subjects: Subject[] }) {
+export default function AdminPanel({
+  years,
+  subjects,
+  auditLogs = [],
+  visitLogs = [],
+}: {
+  years: YearItem[];
+  subjects: Subject[];
+  auditLogs?: Record<string, unknown>[];
+  visitLogs?: Record<string, unknown>[];
+}) {
   const router = useRouter();
   const [yearSlug, setYearSlug] = useState<string>(years[0]?.slug || "year-1");
   const yearSubjects = subjects.filter((s) => (s.year || "year-1") === yearSlug);
@@ -56,6 +66,7 @@ export default function AdminPanel({ years, subjects }: { years: YearItem[]; sub
   const [fileDesc, setFileDesc] = useState("");
   const [lines, setLines] = useState("");
   const [newCategory, setNewCategory] = useState("");
+  const [logTab, setLogTab] = useState<"visits" | "audit">("visits");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -679,6 +690,78 @@ export default function AdminPanel({ years, subjects }: { years: YearItem[]; sub
           )}
         </div>
       )}
+
+      {/* Site Logs */}
+      <div className="rounded-xl border border-white/10 bg-black/30 p-4">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-semibold">Site Logs (Latest 50)</h2>
+          <div className="flex gap-2 text-xs">
+            <button
+              type="button"
+              onClick={() => setLogTab("visits")}
+              className={`rounded-md px-3 py-1 ${logTab === "visits" ? "bg-white/20 font-semibold" : "bg-black/40 opacity-70"}`}
+            >
+              Visits ({visitLogs.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setLogTab("audit")}
+              className={`rounded-md px-3 py-1 ${logTab === "audit" ? "bg-white/20 font-semibold" : "bg-black/40 opacity-70"}`}
+            >
+              Admin Audit ({auditLogs.length})
+            </button>
+          </div>
+        </div>
+        <div className="max-h-80 overflow-y-auto rounded-lg bg-black/50 p-2 text-xs" dir="ltr">
+          {(logTab === "visits" ? visitLogs : auditLogs).length === 0 ? (
+            <p className="p-3 text-center opacity-60">No logs recorded yet.</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {(logTab === "visits" ? visitLogs : auditLogs).map((entry, idx) => {
+                const ts = entry.ts ? new Date(String(entry.ts)).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" }) : "—";
+                const label = String(logTab === "visits" ? entry.type || "visit" : entry.action || "action");
+                const isAlert = label.includes("failed") || label.includes("delete");
+                const isSuccess = label.includes("file_click") || label.includes("add") || label.includes("login");
+                const badgeClass = isAlert
+                  ? "bg-red-500/20 text-red-300 border-red-500/30"
+                  : isSuccess
+                  ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+                  : "bg-sky-500/20 text-sky-300 border-sky-500/30";
+
+                const details =
+                  logTab === "visits"
+                    ? [
+                        entry.path && `Path: ${entry.path}`,
+                        entry.file && `File: ${entry.subject || ""} / ${entry.folder || ""} / ${entry.file}`,
+                        entry.ip && `IP: ${entry.ip}`,
+                      ]
+                        .filter(Boolean)
+                        .join("  •  ")
+                    : [
+                        entry.username && `User: ${entry.username}`,
+                        entry.target && `Target: ${entry.target}`,
+                        Array.isArray(entry.after) && entry.after.length ? `Items: ${entry.after.join(", ")}` : "",
+                        entry.ip && `IP: ${entry.ip}`,
+                      ]
+                        .filter(Boolean)
+                        .join("  •  ");
+
+                return (
+                  <li key={idx} className="flex flex-col gap-1 rounded-lg border border-white/5 bg-black/40 p-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${badgeClass}`}>
+                        {label}
+                      </span>
+                      <span className="text-[11px] opacity-60">{ts}</span>
+                    </div>
+                    {details && <div className="truncate text-white/80">{details}</div>}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </div>
 
       {msg && (
         <p role="status" className="rounded-lg bg-white/10 p-3 text-sm">
