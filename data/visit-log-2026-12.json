@@ -5778,5 +5778,22 @@
     "os": "Windows",
     "device": "desktop",
     "lang": "en-US"
+  },
+  {
+    "ts": "2026-12-12T19:46:19.865Z",
+    "type": "page_view",
+    "path": "/whatsapp",
+    "referrer": "",
+    "screen": "400x870",
+    "tz": "Africa/Cairo",
+    "visitorId": "dae4a0f8-79f5-4152-a217-fe512338d79e",
+    "sessionId": "255899ed-465a-4d69-aac9-95154021c9f1",
+    "ip": "102.40.248.205",
+    "country": "EG",
+    "city": "Giza",
+    "browser": "MIUI Browser",
+    "os": "Android",
+    "device": "mobile",
+    "lang": "en-US"
   }
 ]
