@@ -8651,5 +8651,22 @@
     "os": "Android",
     "device": "mobile",
     "lang": "en-EG"
+  },
+  {
+    "ts": "2026-12-12T20:24:40.420Z",
+    "type": "file_click",
+    "path": "/s/physics/lab",
+    "subject": "Physics",
+    "folder": "Lab",
+    "file": "All Circuits",
+    "visitorId": "682ff436-d94d-40b7-b5a6-1a6702c8a8a8",
+    "sessionId": "d6faab02-097a-456c-a4e7-9aada446a138",
+    "ip": "156.216.84.212",
+    "country": "EG",
+    "city": "Giza",
+    "browser": "Chrome",
+    "os": "Android",
+    "device": "mobile",
+    "lang": "en-EG"
   }
 ]
