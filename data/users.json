@@ -1,11 +1,11 @@
 {
   "admins": [
     {
-      "id": "183edee2-7349-4156-baa9-65443065380d",
+      "id": "7161e424-133a-4cd5-93bb-140c6951ce20",
       "username": "owner",
-      "passwordHash": "$2a$12$YDFwyRszstiGBVD9lfyVpeR108SKO/41IlNUerY7RcnRgTsTH52Ii",
+      "passwordHash": "$2a$12$XM/2ynqBfauEn7kjRo5JLe/fi4LJwgTroycqCrZ9nS9RQrGlZmkU2",
       "role": "owner",
-      "createdAt": "2026-12-12T17:05:22.536Z",
+      "createdAt": "2026-12-12T17:05:32.552Z",
       "disabled": false
     }
   ]
