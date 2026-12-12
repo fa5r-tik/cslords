@@ -5625,5 +5625,22 @@
     "os": "Android",
     "device": "mobile",
     "lang": "ar-EG"
+  },
+  {
+    "ts": "2026-12-12T19:28:41.716Z",
+    "type": "page_view",
+    "path": "/s/structure-programming",
+    "referrer": "",
+    "screen": "428x926",
+    "tz": "Africa/Cairo",
+    "visitorId": "f814a562-b336-4dc5-baca-c1f0bbb066d8",
+    "sessionId": "ab462092-4ac7-4771-9fd4-4259d721eae8",
+    "ip": "196.134.191.94",
+    "country": "EG",
+    "city": "Badr",
+    "browser": "Chrome",
+    "os": "iOS",
+    "device": "mobile",
+    "lang": "en-GB"
   }
 ]
