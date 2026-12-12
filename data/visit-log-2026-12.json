@@ -10470,5 +10470,39 @@
     "os": "iOS",
     "device": "mobile",
     "lang": "en-GB"
+  },
+  {
+    "ts": "2026-12-12T20:46:16.326Z",
+    "type": "page_view",
+    "path": "/s/structure-programming",
+    "referrer": "",
+    "screen": "393x851",
+    "tz": "Africa/Cairo",
+    "visitorId": "c68e84d2-fd02-471d-9e75-9a1e6095ba7d",
+    "sessionId": "ea68d92e-6ce0-4e18-a3f7-030c9e087793",
+    "ip": "41.37.89.177",
+    "country": "EG",
+    "city": "Giza",
+    "browser": "Chrome",
+    "os": "Android",
+    "device": "mobile",
+    "lang": "ar-EG"
+  },
+  {
+    "ts": "2026-12-12T20:47:01.821Z",
+    "type": "page_view",
+    "path": "/s/structure-programming",
+    "referrer": "",
+    "screen": "414x896",
+    "tz": "Africa/Cairo",
+    "visitorId": "1159ee9a-be67-4ddc-b9a8-ee622d797a3a",
+    "sessionId": "fc150e19-1f75-4108-aacb-dea029e192e7",
+    "ip": "41.43.25.95",
+    "country": "EG",
+    "city": "Giza",
+    "browser": "Mobile Safari",
+    "os": "iOS",
+    "device": "mobile",
+    "lang": "en-GB"
   }
 ]
