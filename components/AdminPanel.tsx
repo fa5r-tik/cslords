@@ -758,7 +758,7 @@ export default function AdminPanel({
                 <div className="flex flex-col gap-3">
                   {entries.map(([ip, items]) => {
                     const lastTs = items[0]?.ts
-                      ? new Date(String(items[0].ts)).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })
+                      ? new Date(String(items[0].ts)).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short", hour12: true })
                       : "—";
                     const clicks = items.filter((i) => i.type === "file_click").length;
                     return (
@@ -772,7 +772,7 @@ export default function AdminPanel({
                         <ul className="mt-2.5 flex flex-col gap-1.5 border-t border-white/10 pt-2">
                           {items.map((item, idx) => {
                             const ts = item.ts
-                              ? new Date(String(item.ts)).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })
+                              ? new Date(String(item.ts)).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short", hour12: true })
                               : "—";
                             return (
                               <li key={idx} className="flex items-center justify-between gap-2 rounded bg-black/40 px-2 py-1">
@@ -798,7 +798,7 @@ export default function AdminPanel({
           ) : (
             <ul className="flex flex-col gap-2">
               {(logTab === "visits" ? liveVisits : liveAudit).map((entry, idx) => {
-                const ts = entry.ts ? new Date(String(entry.ts)).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" }) : "—";
+                const ts = entry.ts ? new Date(String(entry.ts)).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short", hour12: true }) : "—";
                 const label = String(logTab === "visits" ? entry.type || "visit" : entry.action || "action");
                 const isAlert = label.includes("failed") || label.includes("delete");
                 const isSuccess = label.includes("file_click") || label.includes("add") || label.includes("login");
