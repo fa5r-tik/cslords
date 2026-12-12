@@ -7580,5 +7580,39 @@
     "os": "iOS",
     "device": "mobile",
     "lang": "en-GB"
+  },
+  {
+    "ts": "2026-12-12T20:14:02.461Z",
+    "type": "page_view",
+    "path": "/s/structure-programming",
+    "referrer": "",
+    "screen": "408x907",
+    "tz": "Africa/Cairo",
+    "visitorId": "16b47324-44b1-4c40-9902-722e15a71104",
+    "sessionId": "cd5ccf81-a9a0-49ad-8c1a-df0532323fb9",
+    "ip": "156.216.219.108",
+    "country": "EG",
+    "city": "Giza",
+    "browser": "Chrome",
+    "os": "Android",
+    "device": "mobile",
+    "lang": "en-US"
+  },
+  {
+    "ts": "2026-12-12T20:14:04.403Z",
+    "type": "file_click",
+    "path": "/s/structure-programming/question-bank",
+    "subject": "structure programming",
+    "folder": "Question Bank",
+    "file": "Question Bank",
+    "visitorId": "06353d5e-7846-479a-a906-13015b7f0f6d",
+    "sessionId": "ee145a25-7368-40a5-80bc-88276fbbac41",
+    "ip": "102.43.76.112",
+    "country": "EG",
+    "city": "Cairo",
+    "browser": "Mobile Safari",
+    "os": "iOS",
+    "device": "mobile",
+    "lang": "en-GB"
   }
 ]
