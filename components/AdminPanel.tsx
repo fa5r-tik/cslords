@@ -8,11 +8,13 @@ export default function AdminPanel({
   subjects,
   auditLogs = [],
   visitLogs = [],
+  stats = { uniqueIps: 0, totalVisits: 0, totalClicks: 0 },
 }: {
   years: YearItem[];
   subjects: Subject[];
   auditLogs?: Record<string, unknown>[];
   visitLogs?: Record<string, unknown>[];
+  stats?: { uniqueIps: number; totalVisits: number; totalClicks: number };
 }) {
   const router = useRouter();
   const [yearSlug, setYearSlug] = useState<string>(years[0]?.slug || "year-1");
@@ -69,6 +71,7 @@ export default function AdminPanel({
   const [logTab, setLogTab] = useState<"by_ip" | "visits" | "audit">("by_ip");
   const [liveVisits, setLiveVisits] = useState<Record<string, unknown>[]>(visitLogs);
   const [liveAudit, setLiveAudit] = useState<Record<string, unknown>[]>(auditLogs);
+  const [liveStats, setLiveStats] = useState(stats);
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
@@ -79,6 +82,7 @@ export default function AdminPanel({
         const d = await r.json();
         if (Array.isArray(d.visitLogs)) setLiveVisits(d.visitLogs);
         if (Array.isArray(d.auditLogs)) setLiveAudit(d.auditLogs);
+        if (d.stats) setLiveStats(d.stats);
       } catch {
         // ignore polling errors
       }
@@ -740,6 +744,20 @@ export default function AdminPanel({
             >
               Admin Audit ({liveAudit.length})
             </button>
+          </div>
+        </div>
+        <div className="mb-3 grid grid-cols-3 gap-2 text-center text-xs">
+          <div className="rounded-lg bg-black/40 p-2.5">
+            <div className="text-lg font-bold text-emerald-400">{liveStats.uniqueIps}</div>
+            <div className="opacity-70">Unique Users (IPs)</div>
+          </div>
+          <div className="rounded-lg bg-black/40 p-2.5">
+            <div className="text-lg font-bold text-sky-400">{liveStats.totalVisits}</div>
+            <div className="opacity-70">Total Visits</div>
+          </div>
+          <div className="rounded-lg bg-black/40 p-2.5">
+            <div className="text-lg font-bold text-amber-400">{liveStats.totalClicks}</div>
+            <div className="opacity-70">File Clicks</div>
           </div>
         </div>
         <div className="max-h-96 overflow-y-auto rounded-lg bg-black/50 p-2 text-xs" dir="ltr">

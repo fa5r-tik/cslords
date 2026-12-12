@@ -18,6 +18,8 @@ export default async function Admin() {
     storage.read<LogEntry[]>("audit-log.json", []),
     storage.read<LogEntry[]>(monthKey, []),
   ]);
+  const uniqueIps = new Set(visitLogs.map((v) => String(v.ip || "unknown"))).size;
+  const totalClicks = visitLogs.filter((v) => v.type === "file_click").length;
   return (
     <div className="glass p-6">
       <h1 className="mb-1 text-xl font-bold">Admin — {s.username} ({s.role})</h1>
@@ -27,6 +29,7 @@ export default async function Admin() {
         subjects={[...content.subjects].sort((a, b) => a.order - b.order)}
         auditLogs={auditLogs.slice(-100).reverse()}
         visitLogs={visitLogs.slice(-200).reverse()}
+        stats={{ uniqueIps, totalVisits: visitLogs.length, totalClicks }}
       />
     </div>
   );

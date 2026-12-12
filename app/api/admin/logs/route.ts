@@ -14,8 +14,12 @@ export async function GET() {
     storage.read<Record<string, unknown>[]>(monthKey, []),
   ]);
 
+  const uniqueIps = new Set(visitLogs.map((v) => String(v.ip || "unknown"))).size;
+  const totalClicks = visitLogs.filter((v) => v.type === "file_click").length;
+
   return NextResponse.json({
     auditLogs: auditLogs.slice(-100).reverse(),
     visitLogs: visitLogs.slice(-200).reverse(),
+    stats: { uniqueIps, totalVisits: visitLogs.length, totalClicks },
   });
 }
