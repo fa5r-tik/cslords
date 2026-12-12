@@ -13428,5 +13428,22 @@
     "os": "iOS",
     "device": "mobile",
     "lang": "ar"
+  },
+  {
+    "ts": "2026-12-12T22:38:04.647Z",
+    "type": "file_click",
+    "path": "/s/structure-programming/question-bank",
+    "subject": "structure programming",
+    "folder": "Question Bank",
+    "file": "Question Bank",
+    "visitorId": "b67684fe-294e-42ff-ac04-5e01b5d80c72",
+    "sessionId": "622331a7-159c-4386-95c0-765d4e068488",
+    "ip": "156.198.255.63",
+    "country": "EG",
+    "city": "Mun%C5%ABf",
+    "browser": "Mobile Safari",
+    "os": "iOS",
+    "device": "mobile",
+    "lang": "ar"
   }
 ]
