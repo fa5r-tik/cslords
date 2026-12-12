@@ -13241,5 +13241,22 @@
     "os": "iOS",
     "device": "mobile",
     "lang": "ar"
+  },
+  {
+    "ts": "2026-12-12T22:20:06.617Z",
+    "type": "page_view",
+    "path": "/whatsapp",
+    "referrer": "",
+    "screen": "360x804",
+    "tz": "Africa/Cairo",
+    "visitorId": "8cabda4a-ac1e-4f27-a0e1-b9300b6a20dd",
+    "sessionId": "226d2b5a-5425-47ba-908c-18aa1cd3e0c3",
+    "ip": "197.50.104.89",
+    "country": "EG",
+    "city": "Cairo",
+    "browser": "Chrome",
+    "os": "Android",
+    "device": "mobile",
+    "lang": "ar-EG"
   }
 ]
