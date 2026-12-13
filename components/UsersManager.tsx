@@ -98,6 +98,11 @@ export default function UsersManager({ allYears, allSubjects }: { allYears: Year
                     const subActive = !value.subjects.includes("*") && value.subjects.includes(s.slug);
                     return (
                       <div key={s.id} className="rounded bg-black/40 p-2">
+                        {s.section && (
+                          <div className="mb-1 text-[10px] text-amber-300/80">
+                            📁 {y.sections?.find((x) => x.slug === s.section)?.nameAr || s.section}
+                          </div>
+                        )}
                         <button
                           type="button"
                           onClick={() => onChange({ ...value, subjects: toggleScope(value.subjects, s.slug) })}
