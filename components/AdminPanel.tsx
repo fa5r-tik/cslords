@@ -1079,6 +1079,10 @@ export default function AdminPanel({
               );
             })()
           ) : liveVisits.length === 0 ? (
+            <p className="p-3 text-center opacity-60">No visits recorded yet.</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {liveVisits.map((entry, idx) => {
                 const ts = entry.ts ? new Date(String(entry.ts)).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short", hour12: true }) : "—";
                 const label = String(logTab === "visits" ? entry.type || "visit" : entry.action || "action");
                 const isAlert = label.includes("failed") || label.includes("delete");
