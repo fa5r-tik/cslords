@@ -46,7 +46,7 @@ function getGpaColor(gpa: number) {
 
 export default function GpaCalculator() {
   const [prevCgpa, setPrevCgpa] = useState("");
-  const [prevAttemptedHours, setPrevAttemptedHours] = useState("0");
+  const [prevAttemptedHours, setPrevAttemptedHours] = useState("");
   const [prevPassedHours, setPrevPassedHours] = useState("");
   const [courses, setCourses] = useState<Course[]>([]);
   const [savedToast, setSavedToast] = useState(false);
@@ -141,6 +141,7 @@ export default function GpaCalculator() {
               onChange={(e) => setPrevAttemptedHours(e.target.value)}
               className="rounded-lg bg-black/60 p-2.5 text-sm"
             >
+              <option value="">-- Select Completed Term --</option>
               <option value="0">Year 1 - Starting S1 (0 Hours)</option>
               <option value="17">Completed Semester 1 (17 Hours)</option>
               <option value="34">Completed Year 1 / S2 (34 Hours)</option>
@@ -188,7 +189,7 @@ export default function GpaCalculator() {
               onClick={() => {
                 localStorage.removeItem("acu_gpa_data");
                 setPrevCgpa("");
-                setPrevAttemptedHours("34");
+                setPrevAttemptedHours("");
                 setPrevPassedHours("");
                 setCourses([]);
               }}
