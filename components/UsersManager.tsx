@@ -227,75 +227,7 @@ export default function UsersManager({ allYears, allSubjects }: { allYears: Year
           />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-lg bg-black/40 p-3">
-            <div className="mb-2 text-xs font-semibold opacity-75">Allowed Years</div>
-            <div className="flex flex-wrap gap-2 text-xs">
-              <button
-                type="button"
-                onClick={() => setPerms({ ...perms, years: ["*"] })}
-                className={`rounded-md px-2.5 py-1 ${perms.years.includes("*") ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}
-              >
-                All Years
-              </button>
-              {allYears.map((y) => (
-                <button
-                  key={y.slug}
-                  type="button"
-                  onClick={() => setPerms({ ...perms, years: toggleScope(perms.years, y.slug) })}
-                  className={`rounded-md px-2.5 py-1 ${!perms.years.includes("*") && perms.years.includes(y.slug) ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}
-                >
-                  {y.nameAr || y.name}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-lg bg-black/40 p-3">
-            <div className="mb-2 text-xs font-semibold opacity-75">Allowed Subjects</div>
-            <div className="flex max-h-28 flex-wrap gap-1.5 overflow-y-auto text-xs">
-              <button
-                type="button"
-                onClick={() => setPerms({ ...perms, subjects: ["*"] })}
-                className={`rounded-md px-2.5 py-1 ${perms.subjects.includes("*") ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}
-              >
-                All Subjects
-              </button>
-              {allSubjects.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setPerms({ ...perms, subjects: toggleScope(perms.subjects, s.slug) })}
-                  className={`rounded-md px-2.5 py-1 ${!perms.subjects.includes("*") && perms.subjects.includes(s.slug) ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}
-                >
-                  {s.name}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="rounded-lg bg-black/40 p-3 sm:col-span-2">
-            <div className="mb-2 text-xs font-semibold opacity-75">Allowed Categories</div>
-            <div className="flex flex-wrap gap-1.5 text-xs">
-              <button
-                type="button"
-                onClick={() => setPerms({ ...perms, folders: ["*"] })}
-                className={`rounded-md px-2.5 py-1 ${(perms.folders || ["*"]).includes("*") ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}
-              >
-                All Categories
-              </button>
-              {allCategoryOptions.map((opt) => (
-                <button
-                  key={opt.key}
-                  type="button"
-                  onClick={() => setPerms({ ...perms, folders: toggleScope(perms.folders || ["*"], opt.key) })}
-                  className={`rounded-md px-2.5 py-1 ${!(perms.folders || ["*"]).includes("*") && (perms.folders || []).includes(opt.key) ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
+        <ScopePicker value={perms} onChange={setPerms} />
 
         <div className="flex flex-wrap gap-4 rounded-lg bg-black/40 p-3 text-xs">
           {(
