@@ -57,6 +57,89 @@ export default function UsersManager({ allYears, allSubjects }: { allYears: Year
     return next.length ? next : ["*"];
   }
 
+  function ScopePicker({ value, onChange }: { value: Permissions; onChange: (p: Permissions) => void }) {
+    const folders = value.folders || ["*"];
+    return (
+      <div className="flex flex-col gap-3 rounded-xl border border-white/10 bg-black/40 p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+          <span className="text-xs font-semibold opacity-80">Scope (Years → Subjects → Categories)</span>
+          <button
+            type="button"
+            onClick={() => onChange({ ...value, years: ["*"], subjects: ["*"], folders: ["*"] })}
+            className={`rounded-md px-2.5 py-1 text-xs ${
+              value.years.includes("*") && value.subjects.includes("*") && folders.includes("*")
+                ? "bg-emerald-500/30 font-semibold text-emerald-200"
+                : "bg-black/50 opacity-70 hover:opacity-100"
+            }`}
+          >
+            All Access (*)
+          </button>
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          {allYears.map((y) => {
+            const yearSubs = allSubjects.filter((s) => (s.year || "year-1") === y.slug);
+            const yearActive = !value.years.includes("*") && value.years.includes(y.slug);
+            return (
+              <div key={y.slug} className="rounded-lg border border-white/10 bg-black/40 p-3">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onChange({ ...value, years: toggleScope(value.years, y.slug) })}
+                    className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
+                      yearActive ? "bg-emerald-500/30 text-emerald-200" : "bg-white/10 opacity-80 hover:opacity-100"
+                    }`}
+                  >
+                    🎓 {y.nameAr || y.name}
+                  </button>
+                  <span className="text-[10px] opacity-50">{yearSubs.length} subjects</span>
+                </div>
+                <div className="flex flex-col gap-2 pl-2 border-l border-white/10">
+                  {yearSubs.map((s) => {
+                    const subActive = !value.subjects.includes("*") && value.subjects.includes(s.slug);
+                    return (
+                      <div key={s.id} className="rounded bg-black/40 p-2">
+                        <button
+                          type="button"
+                          onClick={() => onChange({ ...value, subjects: toggleScope(value.subjects, s.slug) })}
+                          className={`mb-1.5 rounded px-2 py-0.5 text-xs font-medium ${
+                            subActive ? "bg-sky-500/30 text-sky-200" : "bg-white/10 opacity-80 hover:opacity-100"
+                          }`}
+                        >
+                          📘 {s.name}
+                        </button>
+                        {s.folders.length > 0 && (
+                          <div className="flex flex-wrap gap-1 pl-2">
+                            {s.folders.map((f) => {
+                              const key = `${s.slug}:${f.slug}`;
+                              const fActive = !folders.includes("*") && folders.includes(key);
+                              return (
+                                <button
+                                  key={f.id}
+                                  type="button"
+                                  onClick={() => onChange({ ...value, folders: toggleScope(folders, key) })}
+                                  className={`rounded px-2 py-0.5 text-[11px] ${
+                                    fActive ? "bg-amber-500/30 text-amber-200" : "bg-black/50 opacity-65 hover:opacity-100"
+                                  }`}
+                                >
+                                  📁 {f.name}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                  {!yearSubs.length && <span className="text-[11px] opacity-50">No subjects</span>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
   async function createUser(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -304,35 +387,7 @@ export default function UsersManager({ allYears, allSubjects }: { allYears: Year
               )}
               {editingId === u.id && (
                 <div className="mt-3 w-full space-y-3 border-t border-white/10 pt-3">
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-lg bg-black/40 p-2.5">
-                      <div className="mb-1.5 text-[11px] font-semibold opacity-75">Allowed Years</div>
-                      <div className="flex flex-wrap gap-1.5">
-                        <button type="button" onClick={() => setEditPerms({ ...editPerms, years: ["*"] })} className={`rounded px-2 py-0.5 ${editPerms.years.includes("*") ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}>All</button>
-                        {allYears.map((y) => (
-                          <button key={y.slug} type="button" onClick={() => setEditPerms({ ...editPerms, years: toggleScope(editPerms.years, y.slug) })} className={`rounded px-2 py-0.5 ${!editPerms.years.includes("*") && editPerms.years.includes(y.slug) ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}>{y.nameAr || y.name}</button>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="rounded-lg bg-black/40 p-2.5">
-                      <div className="mb-1.5 text-[11px] font-semibold opacity-75">Allowed Subjects</div>
-                      <div className="flex max-h-24 flex-wrap gap-1 overflow-y-auto">
-                        <button type="button" onClick={() => setEditPerms({ ...editPerms, subjects: ["*"] })} className={`rounded px-2 py-0.5 ${editPerms.subjects.includes("*") ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}>All</button>
-                        {allSubjects.map((s) => (
-                          <button key={s.id} type="button" onClick={() => setEditPerms({ ...editPerms, subjects: toggleScope(editPerms.subjects, s.slug) })} className={`rounded px-2 py-0.5 ${!editPerms.subjects.includes("*") && editPerms.subjects.includes(s.slug) ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}>{s.name}</button>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="rounded-lg bg-black/40 p-2.5 sm:col-span-2">
-                      <div className="mb-1.5 text-[11px] font-semibold opacity-75">Allowed Categories</div>
-                      <div className="flex flex-wrap gap-1">
-                        <button type="button" onClick={() => setEditPerms({ ...editPerms, folders: ["*"] })} className={`rounded px-2 py-0.5 ${(editPerms.folders || ["*"]).includes("*") ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}>All</button>
-                        {allCategoryOptions.map((opt) => (
-                          <button key={opt.key} type="button" onClick={() => setEditPerms({ ...editPerms, folders: toggleScope(editPerms.folders || ["*"], opt.key) })} className={`rounded px-2 py-0.5 ${!(editPerms.folders || ["*"]).includes("*") && (editPerms.folders || []).includes(opt.key) ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}>{opt.label}</button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
+                  <ScopePicker value={editPerms} onChange={setEditPerms} />
                   <div className="flex flex-wrap gap-3 rounded-lg bg-black/40 p-2.5">
                     {(
                       [
