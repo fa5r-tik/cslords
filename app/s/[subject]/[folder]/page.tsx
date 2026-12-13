@@ -8,8 +8,10 @@ const ICON: Record<string, string> = { pdf: "📕", docx: "📘", pptx: "📙", 
 export default async function FolderPage({ params }: { params: { subject: string; folder: string } }) {
   const lang = getLang();
   const content = await getContent();
-  const s = content.subjects.find((x) => x.slug === params.subject);
-  const f = s?.folders.find((x) => x.slug === params.folder);
+  const subjectParam = decodeURIComponent(params.subject);
+  const folderParam = decodeURIComponent(params.folder);
+  const s = content.subjects.find((x) => x.slug === subjectParam);
+  const f = s?.folders.find((x) => x.slug === folderParam);
   if (!s || !f) notFound();
   const y = getYear(s.year, getYears(content));
   const sec = s.section ? y.sections?.find((x) => x.slug === s.section) : undefined;

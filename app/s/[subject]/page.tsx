@@ -7,7 +7,8 @@ export const dynamic = "force-dynamic";
 export default async function SubjectPage({ params }: { params: { subject: string } }) {
   const lang = getLang();
   const content = await getContent();
-  const s = content.subjects.find((x) => x.slug === params.subject);
+  const subjectParam = decodeURIComponent(params.subject);
+  const s = content.subjects.find((x) => x.slug === subjectParam);
   if (!s) notFound();
   const y = getYear(s.year, getYears(content));
   const sec = s.section ? y.sections?.find((x) => x.slug === s.section) : undefined;

@@ -10,8 +10,10 @@ export const dynamic = "force-dynamic";
 export default async function SectionPage({ params }: { params: { year: string; section: string } }) {
   const lang = getLang();
   const content = await getContent();
-  const year = getYears(content).find((y) => y.slug === params.year);
-  const sec = year?.sections?.find((x) => x.slug === params.section);
+  const yearParam = decodeURIComponent(params.year);
+  const sectionParam = decodeURIComponent(params.section);
+  const year = getYears(content).find((y) => y.slug === yearParam);
+  const sec = year?.sections?.find((x) => x.slug === sectionParam);
   if (!year || !sec) notFound();
 
   const cards = [...content.subjects]

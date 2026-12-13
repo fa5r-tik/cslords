@@ -10,7 +10,8 @@ export const dynamic = "force-dynamic";
 export default async function YearPage({ params }: { params: { year: string } }) {
   const lang = getLang();
   const content = await getContent();
-  const year = getYears(content).find((y) => y.slug === params.year);
+  const yearParam = decodeURIComponent(params.year);
+  const year = getYears(content).find((y) => y.slug === yearParam);
   if (!year) notFound();
 
   const { subjects } = content;
