@@ -2002,5 +2002,60 @@
     "username": "owner",
     "ip": "::1",
     "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  },
+  {
+    "ts": "2026-12-13T18:22:48.032Z",
+    "action": "users.add",
+    "username": "owner",
+    "target": "abod",
+    "ip": "::1",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  },
+  {
+    "ts": "2026-12-13T18:23:16.451Z",
+    "action": "login",
+    "username": "abod",
+    "ip": "::1",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  },
+  {
+    "ts": "2026-12-13T18:24:37.669Z",
+    "action": "users.update",
+    "username": "owner",
+    "target": "abod",
+    "ip": "::1",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  },
+  {
+    "ts": "2026-12-13T18:26:14.690Z",
+    "action": "users.update",
+    "username": "owner",
+    "target": "abod",
+    "ip": "::1",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  },
+  {
+    "ts": "2026-12-13T18:28:16.358Z",
+    "action": "users.update",
+    "username": "owner",
+    "target": "abod",
+    "ip": "::1",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  },
+  {
+    "ts": "2026-12-13T18:28:27.598Z",
+    "action": "folders.update",
+    "username": "abod",
+    "target": "probability-statistics/section",
+    "ip": "::1",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  },
+  {
+    "ts": "2026-12-13T18:29:05.075Z",
+    "action": "users.update",
+    "username": "owner",
+    "target": "abod",
+    "ip": "::1",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
   }
 ]

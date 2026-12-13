@@ -7,6 +7,36 @@
       "role": "owner",
       "createdAt": "2026-12-12T17:35:40.782Z",
       "disabled": false
+    },
+    {
+      "id": "2472e5f8-ec1c-4130-b1c8-0c9c95ee077a",
+      "username": "abod",
+      "passwordHash": "$2a$12$Oo/ak4Bp/l84siyRYK6uwOvZmu40OwbzEj0FWW9zRmY.K2Gq.O2kO",
+      "role": "editor",
+      "permissions": {
+        "years": [
+          "year-2",
+          "year-1"
+        ],
+        "subjects": [
+          "probability-statistics",
+          "physics"
+        ],
+        "folders": [
+          "probability-statistics:lecture",
+          "probability-statistics:section",
+          "physics:lecture",
+          "physics:lab"
+        ],
+        "canAdd": false,
+        "canEdit": true,
+        "canDelete": false,
+        "canManageYears": false,
+        "canManageSubjects": false,
+        "canViewLogs": false
+      },
+      "createdAt": "2026-12-13T18:22:48.030Z",
+      "disabled": false
     }
   ]
 }

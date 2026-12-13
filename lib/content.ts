@@ -1,6 +1,6 @@
 import { storage } from "./storage";
 import { DEFAULT_YEARS, type Content, type YearItem } from "./years";
-export type { FileItem, Folder, Subject, YearItem, Content } from "./years";
+export type { FileItem, Folder, Subject, SectionItem, YearItem, Content } from "./years";
 export { YEARS, DEFAULT_YEARS, getYear } from "./years";
 
 export const getYears = (c: Content): YearItem[] =>

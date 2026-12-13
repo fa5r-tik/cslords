@@ -14805,5 +14805,22 @@
     "os": "Windows",
     "device": "desktop",
     "lang": "en-US"
+  },
+  {
+    "ts": "2026-12-13T18:23:03.661Z",
+    "type": "page_view",
+    "path": "/",
+    "referrer": "",
+    "screen": "2560x1440",
+    "tz": "Africa/Cairo",
+    "visitorId": "3dc11b79-b4f2-4415-a7e4-cc1b20398e6d",
+    "sessionId": "06273dc7-852b-43d7-9fbe-2c35632f5218",
+    "ip": "::1",
+    "country": null,
+    "city": null,
+    "browser": "Chrome",
+    "os": "Windows",
+    "device": "desktop",
+    "lang": "en-US"
   }
 ]

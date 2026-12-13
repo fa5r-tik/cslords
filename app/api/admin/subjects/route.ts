@@ -19,6 +19,8 @@ const patchSchema = z.object({
   image: z.string().trim().max(2000).optional(),
   name: z.string().trim().min(1).max(120).optional(),
   nameAr: z.string().trim().max(120).optional(),
+  year: z.string().min(1).optional(),
+  section: z.string().optional(),
   direction: z.enum(["up", "down"]).optional(),
 });
 
@@ -128,6 +130,8 @@ export async function PATCH(req: Request) {
   if (b.data.image !== undefined) subject.image = b.data.image;
   if (b.data.name !== undefined) subject.name = b.data.name;
   if (b.data.nameAr !== undefined) subject.nameAr = b.data.nameAr || undefined;
+  if (b.data.year !== undefined) subject.year = b.data.year;
+  if (b.data.section !== undefined) subject.section = b.data.section || undefined;
 
   if (b.data.direction) {
     const yearSubs = c.subjects.filter((x) => (x.year || "year-1") === (subject.year || "year-1"));

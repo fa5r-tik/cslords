@@ -45,6 +45,7 @@ export default async function Admin() {
         role={s.role}
         permissions={perms}
         years={years}
+        sections={content.sections || []}
         subjects={subjects}
         allYears={getYears(content)}
         allSubjects={[...content.subjects].sort((a, b) => a.order - b.order)}

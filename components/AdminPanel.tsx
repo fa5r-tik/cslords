@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Permissions } from "@/lib/auth";
-import type { Subject, YearItem } from "@/lib/years";
+import type { SectionItem, Subject, YearItem } from "@/lib/years";
 import UsersManager from "./UsersManager";
 
 const ALL_PERMS: Permissions = {
@@ -20,6 +20,7 @@ export default function AdminPanel({
   role = "owner",
   permissions = ALL_PERMS,
   years,
+  sections = [],
   subjects,
   allYears,
   allSubjects,
@@ -30,6 +31,7 @@ export default function AdminPanel({
   role?: string;
   permissions?: Permissions;
   years: YearItem[];
+  sections?: SectionItem[];
   subjects: Subject[];
   allYears?: YearItem[];
   allSubjects?: Subject[];
@@ -88,11 +90,20 @@ export default function AdminPanel({
   const [newYearAr, setNewYearAr] = useState("");
   const [newSubjectName, setNewSubjectName] = useState("");
   const [newSubjectAr, setNewSubjectAr] = useState("");
+  const [newSecName, setNewSecName] = useState("");
+  const [newSecAr, setNewSecAr] = useState("");
+  const [newSecAuthor, setNewSecAuthor] = useState("");
+  const [moveYear, setMoveYear] = useState(yearSlug);
+  const [moveSection, setMoveSection] = useState(currentSubject?.section || "");
   const [subjectBanner, setSubjectBanner] = useState(currentSubject?.image || "");
+
+  const yearSections = sections.filter((sec) => sec.year === yearSlug).sort((a, b) => a.order - b.order);
 
   useEffect(() => {
     setSubjectBanner(currentSubject?.image || "");
-  }, [currentSubject?.slug, currentSubject?.image]);
+    setMoveYear(currentSubject?.year || yearSlug);
+    setMoveSection(currentSubject?.section || "");
+  }, [currentSubject?.slug, currentSubject?.image, currentSubject?.year, currentSubject?.section, yearSlug]);
 
   const [mode, setMode] = useState<"single" | "bulk">("single");
   const [fileName, setFileName] = useState("");
@@ -279,6 +290,52 @@ export default function AdminPanel({
       router.refresh();
     } else {
       setMsg(d.error || "Failed to update banner.");
+    }
+  }
+
+  async function addSection(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newSecName.trim()) return;
+    setBusy(true);
+    setMsg("");
+    const r = await fetch("/api/admin/sections", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        year: yearSlug,
+        name: newSecName.trim(),
+        nameAr: newSecAr.trim() || undefined,
+        author: newSecAuthor.trim() || undefined,
+      }),
+    });
+    const d = await r.json().catch(() => ({}));
+    setBusy(false);
+    if (r.ok) {
+      setMsg(`Added section "${d.section.name}".`);
+      setNewSecName("");
+      setNewSecAr("");
+      setNewSecAuthor("");
+      router.refresh();
+    } else {
+      setMsg(d.error || "Failed to add section.");
+    }
+  }
+
+  async function deleteSection(slug: string, name: string) {
+    if (!confirm(`Delete section "${name}"? Subjects inside will become unassigned.`)) return;
+    setBusy(true);
+    const r = await fetch("/api/admin/sections", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ year: yearSlug, section: slug }),
+    });
+    setBusy(false);
+    if (r.ok) {
+      setMsg(`Deleted section "${name}".`);
+      router.refresh();
+    } else {
+      const d = await r.json().catch(() => ({}));
+      setMsg(d.error || "Failed to delete section.");
     }
   }
 
@@ -605,6 +662,82 @@ export default function AdminPanel({
           </button>
         </form>
       </div>
+      )}
+
+      {/* Sections in Selected Year */}
+      {permissions.canManageSubjects && (
+        <div className="rounded-xl border border-white/10 bg-black/30 p-4">
+          <h2 className="mb-3 font-semibold">Sections / Folders in {years.find((y) => y.slug === yearSlug)?.nameAr || yearSlug}</h2>
+          <div className="mb-3 flex flex-wrap gap-2">
+            {yearSections.map((sec, idx) => (
+              <div key={sec.id} className="flex items-center gap-1.5 rounded-lg bg-black/50 px-3 py-1.5 text-sm">
+                <span>📂 {sec.nameAr || sec.name}</span>
+                {sec.author && <span className="text-xs text-emerald-300">({sec.author})</span>}
+                <button type="button" disabled={busy || idx === 0} onClick={() => patchApi("/api/admin/sections", { year: yearSlug, section: sec.slug, direction: "up" }, "Reordered section.")} className="text-xs opacity-60 hover:opacity-100 disabled:opacity-20">↑</button>
+                <button type="button" disabled={busy || idx === yearSections.length - 1} onClick={() => patchApi("/api/admin/sections", { year: yearSlug, section: sec.slug, direction: "down" }, "Reordered section.")} className="text-xs opacity-60 hover:opacity-100 disabled:opacity-20">↓</button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    const name = prompt("New English name:", sec.name);
+                    if (!name?.trim()) return;
+                    const nameAr = prompt("New Arabic name:", sec.nameAr || "") ?? "";
+                    const author = prompt("Author / Subtitle (e.g. ملخصات المهندس الفلاني):", sec.author || "") ?? "";
+                    patchApi("/api/admin/sections", { year: yearSlug, section: sec.slug, name: name.trim(), nameAr: nameAr.trim(), author: author.trim() }, `Updated "${name.trim()}".`);
+                  }}
+                  className="text-xs opacity-70 hover:opacity-100"
+                >
+                  ✏️
+                </button>
+                <button type="button" onClick={() => deleteSection(sec.slug, sec.name)} disabled={busy} className="ml-1 text-xs text-red-400 hover:text-red-300">✕</button>
+              </div>
+            ))}
+            {!yearSections.length && <p className="text-sm opacity-60">No sections yet (subjects show directly under this year).</p>}
+          </div>
+          <form onSubmit={addSection} className="flex flex-wrap items-center gap-2">
+            <input type="text" value={newSecName} onChange={(e) => setNewSecName(e.target.value)} placeholder="Section English (e.g. Official / Summaries)" className="min-w-[160px] flex-1 rounded-lg bg-black/60 p-2.5 text-sm" />
+            <input type="text" value={newSecAr} onChange={(e) => setNewSecAr(e.target.value)} placeholder="الاسم بالعربي (مثلاً: الرسميات)" className="min-w-[160px] flex-1 rounded-lg bg-black/60 p-2.5 text-sm" />
+            <input type="text" value={newSecAuthor} onChange={(e) => setNewSecAuthor(e.target.value)} placeholder="Author / Note (اختياري: ملخصات م/ فلان)" className="min-w-[180px] flex-1 rounded-lg bg-black/60 p-2.5 text-sm" />
+            <button type="submit" disabled={busy || !newSecName.trim()} className="glass px-4 py-2.5 text-sm font-semibold disabled:opacity-50">Add Section</button>
+          </form>
+        </div>
+      )}
+
+      {/* Move Subject (Discord-style Move & Save) */}
+      {currentSubject && permissions.canEdit && (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-black/30 p-4">
+          <span className="mr-2 text-sm font-semibold">Move &ldquo;{currentSubject.name}&rdquo; to:</span>
+          <select
+            value={moveYear}
+            onChange={(e) => {
+              setMoveYear(e.target.value);
+              setMoveSection("");
+            }}
+            className="rounded-lg bg-black/60 p-2.5 text-sm"
+          >
+            {(allYears || years).map((y) => (
+              <option key={y.slug} value={y.slug}>{y.nameAr || y.name}</option>
+            ))}
+          </select>
+          <select
+            value={moveSection}
+            onChange={(e) => setMoveSection(e.target.value)}
+            className="rounded-lg bg-black/60 p-2.5 text-sm"
+          >
+            <option value="">No Section (Direct)</option>
+            {sections.filter((sec) => sec.year === moveYear).map((sec) => (
+              <option key={sec.id} value={sec.slug}>{sec.nameAr || sec.name}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => patchApi("/api/admin/subjects", { subject: currentSubject.slug, year: moveYear, section: moveSection }, `Moved "${currentSubject.name}" & saved!`)}
+            className="glass bg-emerald-500/20 px-4 py-2.5 text-sm font-semibold text-emerald-200 hover:bg-emerald-500/30 disabled:opacity-50"
+          >
+            Move & Save
+          </button>
+        </div>
       )}
 
       {/* Subject Banner Image */}
