@@ -14414,5 +14414,22 @@
     "os": "Android",
     "device": "mobile",
     "lang": "ar-AE"
+  },
+  {
+    "ts": "2026-12-13T01:46:35.329Z",
+    "type": "page_view",
+    "path": "/",
+    "referrer": "",
+    "screen": "1536x864",
+    "tz": "Africa/Cairo",
+    "visitorId": "565877d6-d52c-4ef8-b87b-a043dddd4882",
+    "sessionId": "a43cceb4-e173-4ada-a26e-28fc04301272",
+    "ip": "41.37.161.69",
+    "country": "EG",
+    "city": "Cairo",
+    "browser": "Edge",
+    "os": "Windows",
+    "device": "desktop",
+    "lang": "en-US"
   }
 ]
