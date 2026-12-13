@@ -481,6 +481,7 @@ export default function AdminPanel({
       </div>
 
       {/* Manage Academic Years */}
+      {permissions.canManageYears && (
       <div className="rounded-xl border border-white/10 bg-black/30 p-4">
         <h2 className="mb-3 font-semibold">Academic Years</h2>
         <div className="mb-3 flex flex-wrap gap-2">
@@ -535,8 +536,10 @@ export default function AdminPanel({
           </button>
         </form>
       </div>
+      )}
 
       {/* Manage Subjects in Selected Year */}
+      {permissions.canManageSubjects && (
       <div className="rounded-xl border border-white/10 bg-black/30 p-4">
         <h2 className="mb-3 font-semibold">Subjects in {years.find((y) => y.slug === yearSlug)?.nameAr || yearSlug}</h2>
         <div className="mb-3 flex flex-wrap gap-2">
@@ -592,9 +595,10 @@ export default function AdminPanel({
           </button>
         </form>
       </div>
+      )}
 
       {/* Subject Banner Image */}
-      {currentSubject && (
+      {currentSubject && permissions.canEdit && (
         <form onSubmit={saveBanner} className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-black/30 p-4">
           <span className="mr-2 text-sm font-semibold">Banner for {currentSubject.name}:</span>
           <input
@@ -612,6 +616,7 @@ export default function AdminPanel({
       )}
 
       {/* Add File Section */}
+      {permissions.canAdd && (
       <div className="rounded-xl border border-white/10 bg-black/30 p-4">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-semibold">Add File</h2>
@@ -679,6 +684,7 @@ export default function AdminPanel({
           </div>
         )}
       </div>
+      )}
 
       {/* Manage Categories for Selected Subject */}
       <div className="rounded-xl border border-white/10 bg-black/30 p-4">

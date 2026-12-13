@@ -30,6 +30,8 @@ export default function UsersManager({ allYears, allSubjects }: { allYears: Year
   const [perms, setPerms] = useState<Permissions>(DEFAULT_EDITOR_PERMS);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editPerms, setEditPerms] = useState<Permissions>(DEFAULT_EDITOR_PERMS);
 
   async function load() {
     const r = await fetch("/api/admin/users", { cache: "no-store" });
@@ -93,6 +95,25 @@ export default function UsersManager({ allYears, allSubjects }: { allYears: Year
     });
     setBusy(false);
     if (r.ok) void load();
+  }
+
+  async function saveEditPerms(id: string) {
+    setBusy(true);
+    setMsg("");
+    const r = await fetch("/api/admin/users", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, permissions: editPerms }),
+    });
+    const d = await r.json().catch(() => ({}));
+    setBusy(false);
+    if (r.ok) {
+      setMsg("Updated user permissions.");
+      setEditingId(null);
+      void load();
+    } else {
+      setMsg(d.error || "Failed to update permissions.");
+    }
   }
 
   return (
@@ -224,6 +245,21 @@ export default function UsersManager({ allYears, allSubjects }: { allYears: Year
                   <button
                     type="button"
                     disabled={busy}
+                    onClick={() => {
+                      if (editingId === u.id) {
+                        setEditingId(null);
+                      } else {
+                        setEditingId(u.id);
+                        setEditPerms(u.permissions || DEFAULT_EDITOR_PERMS);
+                      }
+                    }}
+                    className="rounded bg-sky-500/20 px-2.5 py-1 text-sky-300 hover:bg-sky-500/30"
+                  >
+                    {editingId === u.id ? "Close" : "Edit Permissions"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
                     onClick={() => toggleDisable(u)}
                     className="rounded bg-white/10 px-2.5 py-1 hover:bg-white/20"
                   >
@@ -236,6 +272,50 @@ export default function UsersManager({ allYears, allSubjects }: { allYears: Year
                     className="rounded bg-red-500/20 px-2.5 py-1 text-red-300 hover:bg-red-500/30"
                   >
                     Delete
+                  </button>
+                </div>
+              )}
+              {editingId === u.id && (
+                <div className="mt-3 w-full space-y-3 border-t border-white/10 pt-3">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-lg bg-black/40 p-2.5">
+                      <div className="mb-1.5 text-[11px] font-semibold opacity-75">Allowed Years</div>
+                      <div className="flex flex-wrap gap-1.5">
+                        <button type="button" onClick={() => setEditPerms({ ...editPerms, years: ["*"] })} className={`rounded px-2 py-0.5 ${editPerms.years.includes("*") ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}>All</button>
+                        {allYears.map((y) => (
+                          <button key={y.slug} type="button" onClick={() => setEditPerms({ ...editPerms, years: toggleScope(editPerms.years, y.slug) })} className={`rounded px-2 py-0.5 ${!editPerms.years.includes("*") && editPerms.years.includes(y.slug) ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}>{y.nameAr || y.name}</button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="rounded-lg bg-black/40 p-2.5">
+                      <div className="mb-1.5 text-[11px] font-semibold opacity-75">Allowed Subjects</div>
+                      <div className="flex max-h-24 flex-wrap gap-1 overflow-y-auto">
+                        <button type="button" onClick={() => setEditPerms({ ...editPerms, subjects: ["*"] })} className={`rounded px-2 py-0.5 ${editPerms.subjects.includes("*") ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}>All</button>
+                        {allSubjects.map((s) => (
+                          <button key={s.id} type="button" onClick={() => setEditPerms({ ...editPerms, subjects: toggleScope(editPerms.subjects, s.slug) })} className={`rounded px-2 py-0.5 ${!editPerms.subjects.includes("*") && editPerms.subjects.includes(s.slug) ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}>{s.name}</button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-3 rounded-lg bg-black/40 p-2.5">
+                    {(
+                      [
+                        ["canAdd", "Add"],
+                        ["canEdit", "Edit"],
+                        ["canDelete", "Delete"],
+                        ["canManageYears", "Manage Years"],
+                        ["canManageSubjects", "Manage Subjects"],
+                        ["canViewLogs", "View Logs"],
+                      ] as const
+                    ).map(([key, label]) => (
+                      <label key={key} className="flex cursor-pointer items-center gap-1.5">
+                        <input type="checkbox" checked={editPerms[key]} onChange={(e) => setEditPerms({ ...editPerms, [key]: e.target.checked })} />
+                        <span>{label}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <button type="button" disabled={busy} onClick={() => saveEditPerms(u.id)} className="glass px-4 py-1.5 font-semibold">
+                    Save Permissions
                   </button>
                 </div>
               )}
