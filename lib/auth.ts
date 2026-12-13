@@ -63,7 +63,12 @@ export async function getPermissions(session: { id: string; role: string }): Pro
 export function hasScope(perms: Permissions, yearSlug?: string, subjectSlug?: string, folderSlug?: string) {
   const yearOk = !yearSlug || perms.years.includes("*") || perms.years.includes(yearSlug);
   const subOk = !subjectSlug || perms.subjects.includes("*") || perms.subjects.includes(subjectSlug);
-  const folderOk = !folderSlug || !perms.folders?.length || perms.folders.includes("*") || perms.folders.includes(folderSlug);
+  const folderOk =
+    !folderSlug ||
+    !perms.folders?.length ||
+    perms.folders.includes("*") ||
+    perms.folders.includes(folderSlug) ||
+    (subjectSlug ? perms.folders.includes(`${subjectSlug}:${folderSlug}`) : false);
   return yearOk && subOk && folderOk;
 }
 

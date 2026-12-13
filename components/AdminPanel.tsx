@@ -46,7 +46,13 @@ export default function AdminPanel({
   const currentSubject = yearSubjects.find((s) => s.slug === subjectSlug) || yearSubjects[0];
   const folders = currentSubject
     ? [...currentSubject.folders]
-        .filter((f) => !permissions.folders?.length || permissions.folders.includes("*") || permissions.folders.includes(f.slug))
+        .filter(
+          (f) =>
+            !permissions.folders?.length ||
+            permissions.folders.includes("*") ||
+            permissions.folders.includes(f.slug) ||
+            permissions.folders.includes(`${currentSubject.slug}:${f.slug}`)
+        )
         .sort((a, b) => a.order - b.order)
     : [];
 

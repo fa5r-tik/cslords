@@ -34,8 +34,8 @@ export default function UsersManager({ allYears, allSubjects }: { allYears: Year
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editPerms, setEditPerms] = useState<Permissions>(DEFAULT_EDITOR_PERMS);
 
-  const allCategorySlugs = Array.from(
-    new Set(allSubjects.flatMap((s) => s.folders.map((f) => f.slug)))
+  const allCategoryOptions = allSubjects.flatMap((s) =>
+    s.folders.map((f) => ({ key: `${s.slug}:${f.slug}`, label: `${s.name} / ${f.name}` }))
   );
 
   async function load() {
@@ -200,14 +200,14 @@ export default function UsersManager({ allYears, allSubjects }: { allYears: Year
               >
                 All Categories
               </button>
-              {allCategorySlugs.map((slug) => (
+              {allCategoryOptions.map((opt) => (
                 <button
-                  key={slug}
+                  key={opt.key}
                   type="button"
-                  onClick={() => setPerms({ ...perms, folders: toggleScope(perms.folders || ["*"], slug) })}
-                  className={`rounded-md px-2.5 py-1 ${!(perms.folders || ["*"]).includes("*") && (perms.folders || []).includes(slug) ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}
+                  onClick={() => setPerms({ ...perms, folders: toggleScope(perms.folders || ["*"], opt.key) })}
+                  className={`rounded-md px-2.5 py-1 ${!(perms.folders || ["*"]).includes("*") && (perms.folders || []).includes(opt.key) ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}
                 >
-                  {slug}
+                  {opt.label}
                 </button>
               ))}
             </div>
@@ -327,8 +327,8 @@ export default function UsersManager({ allYears, allSubjects }: { allYears: Year
                       <div className="mb-1.5 text-[11px] font-semibold opacity-75">Allowed Categories</div>
                       <div className="flex flex-wrap gap-1">
                         <button type="button" onClick={() => setEditPerms({ ...editPerms, folders: ["*"] })} className={`rounded px-2 py-0.5 ${(editPerms.folders || ["*"]).includes("*") ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}>All</button>
-                        {allCategorySlugs.map((slug) => (
-                          <button key={slug} type="button" onClick={() => setEditPerms({ ...editPerms, folders: toggleScope(editPerms.folders || ["*"], slug) })} className={`rounded px-2 py-0.5 ${!(editPerms.folders || ["*"]).includes("*") && (editPerms.folders || []).includes(slug) ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}>{slug}</button>
+                        {allCategoryOptions.map((opt) => (
+                          <button key={opt.key} type="button" onClick={() => setEditPerms({ ...editPerms, folders: toggleScope(editPerms.folders || ["*"], opt.key) })} className={`rounded px-2 py-0.5 ${!(editPerms.folders || ["*"]).includes("*") && (editPerms.folders || []).includes(opt.key) ? "bg-emerald-500/30 text-emerald-200" : "bg-black/50 opacity-70"}`}>{opt.label}</button>
                         ))}
                       </div>
                     </div>
