@@ -75,19 +75,28 @@ export default function AdminPanel({
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
+    let active = true;
+    let inFlight = false;
     const id = setInterval(async () => {
+      if (inFlight || !active) return;
+      inFlight = true;
       try {
-        const r = await fetch("/api/admin/logs", { cache: "no-store" });
-        if (!r.ok) return;
+        const r = await fetch(`/api/admin/logs?t=${Date.now()}`, { cache: "no-store" });
+        if (!r.ok || !active) return;
         const d = await r.json();
         if (Array.isArray(d.visitLogs)) setLiveVisits(d.visitLogs);
         if (Array.isArray(d.auditLogs)) setLiveAudit(d.auditLogs);
         if (d.stats) setLiveStats(d.stats);
       } catch {
         // ignore polling errors
+      } finally {
+        inFlight = false;
       }
-    }, 2000);
-    return () => clearInterval(id);
+    }, 1000);
+    return () => {
+      active = false;
+      clearInterval(id);
+    };
   }, []);
   const [busy, setBusy] = useState(false);
 
