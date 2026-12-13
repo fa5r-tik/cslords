@@ -33,7 +33,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/bg/196a78fc-93a8-463a-a8eb-c907eea75276.png" alt="Cs Lords" width={40} height={40} className="rounded-lg object-cover" /> Cs Lords
           </Link>
-          <LangToggle lang={lang} />
+          <div className="flex items-center gap-2">
+            <Link href="/gpa" className="glass rounded-full px-3.5 py-1.5 text-xs font-semibold transition hover:bg-white/15">
+              🧮 GPA Calculator
+            </Link>
+            <LangToggle lang={lang} />
+          </div>
         </header>
         <main className="mx-auto max-w-6xl px-4 pb-16">{children}</main>
         <footer className="mx-auto mt-12 max-w-6xl rounded-t-2xl border-t border-white/20 bg-black/40 px-6 pt-10 pb-28 text-center backdrop-blur-md sm:pb-10">
