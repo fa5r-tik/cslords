@@ -1039,42 +1039,65 @@ export default function AdminPanel({
               }
               return (
                 <div className="flex flex-col gap-3">
-                  {Array.from(byUser.entries()).map(([user, actions]) => (
-                    <div key={user} className="rounded-lg border border-white/10 bg-black/40 p-3">
-                      <div className="mb-2 flex items-center justify-between border-b border-white/10 pb-1.5">
-                        <span className="font-semibold text-emerald-300">👤 {user}</span>
-                        <span className="text-[11px] opacity-70">{actions.length} actions</span>
-                      </div>
-                      <ul className="flex flex-col gap-1.5">
-                        {actions.map((entry, idx) => {
-                          const ts = entry.ts
-                            ? new Date(String(entry.ts)).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short", hour12: true })
-                            : "—";
-                          const action = String(entry.action || "action");
-                          const isAlert = action.includes("failed") || action.includes("delete");
-                          return (
-                            <li key={idx} className="flex flex-wrap items-center justify-between gap-2 rounded bg-black/40 px-2.5 py-1.5">
-                              <span className="flex items-center gap-2">
-                                <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${isAlert ? "bg-red-500/20 text-red-300" : "bg-emerald-500/20 text-emerald-300"}`}>
-                                  {action}
-                                </span>
-                                <span className="text-white/85">
-                                  {[
-                                    entry.target && `${entry.target}`,
-                                    Array.isArray(entry.after) && entry.after.length ? `(${entry.after.join(", ")})` : "",
-                                    entry.ip && `• IP: ${entry.ip}`,
-                                  ]
-                                    .filter(Boolean)
-                                    .join(" ")}
-                                </span>
-                              </span>
-                              <span className="text-[10px] opacity-60">{ts}</span>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  ))}
+                  {Array.from(byUser.entries()).map(([user, actions]) => {
+                    const buckets = new Map<string, Record<string, unknown>[]>();
+                    for (const entry of actions) {
+                      const ms = entry.ts ? new Date(String(entry.ts)).getTime() : 0;
+                      const bucketMs = ms ? Math.floor(ms / (5 * 60 * 1000)) * (5 * 60 * 1000) : 0;
+                      const bucketLabel = bucketMs
+                        ? new Date(bucketMs).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short", hour12: true })
+                        : "Unknown time";
+                      const list = buckets.get(bucketLabel) || [];
+                      list.push(entry);
+                      buckets.set(bucketLabel, list);
+                    }
+                    return (
+                      <details key={user} className="rounded-lg border border-white/10 bg-black/40 p-3">
+                        <summary className="flex cursor-pointer items-center justify-between gap-2 font-semibold">
+                          <span className="text-emerald-300">👤 {user}</span>
+                          <span className="text-[11px] font-normal opacity-70">{actions.length} actions • {buckets.size} parts (5m)</span>
+                        </summary>
+                        <div className="mt-2.5 flex flex-col gap-2 border-t border-white/10 pt-2">
+                          {Array.from(buckets.entries()).map(([bucketLabel, bucketActions]) => (
+                            <details key={bucketLabel} className="rounded border border-white/10 bg-black/30 p-2">
+                              <summary className="flex cursor-pointer items-center justify-between text-[11px] font-semibold text-amber-200">
+                                <span>🕒 {bucketLabel} (5m window)</span>
+                                <span className="opacity-70">{bucketActions.length} actions</span>
+                              </summary>
+                              <ul className="mt-2 flex flex-col gap-1.5">
+                                {bucketActions.map((entry, idx) => {
+                                  const ts = entry.ts
+                                    ? new Date(String(entry.ts)).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short", hour12: true })
+                                    : "—";
+                                  const action = String(entry.action || "action");
+                                  const isAlert = action.includes("failed") || action.includes("delete");
+                                  return (
+                                    <li key={idx} className="flex flex-wrap items-center justify-between gap-2 rounded bg-black/40 px-2.5 py-1.5">
+                                      <span className="flex items-center gap-2">
+                                        <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${isAlert ? "bg-red-500/20 text-red-300" : "bg-emerald-500/20 text-emerald-300"}`}>
+                                          {action}
+                                        </span>
+                                        <span className="text-white/85">
+                                          {[
+                                            entry.target && `${entry.target}`,
+                                            Array.isArray(entry.after) && entry.after.length ? `(${entry.after.join(", ")})` : "",
+                                            entry.ip && `• IP: ${entry.ip}`,
+                                          ]
+                                            .filter(Boolean)
+                                            .join(" ")}
+                                        </span>
+                                      </span>
+                                      <span className="text-[10px] opacity-60">{ts}</span>
+                                    </li>
+                                  );
+                                })}
+                              </ul>
+                            </details>
+                          ))}
+                        </div>
+                      </details>
+                    );
+                  })}
                 </div>
               );
             })()
