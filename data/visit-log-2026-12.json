@@ -14397,5 +14397,22 @@
     "os": "Android",
     "device": "mobile",
     "lang": "ar-AE"
+  },
+  {
+    "ts": "2026-12-13T01:43:59.318Z",
+    "type": "page_view",
+    "path": "/",
+    "referrer": "https://cslords.it/",
+    "screen": "384x832",
+    "tz": "Africa/Cairo",
+    "visitorId": "d0f910a5-a482-4bf0-ba73-bc7509ca5109",
+    "sessionId": "1199c624-fd34-4775-9670-2e14d9243f32",
+    "ip": "41.37.161.69",
+    "country": "EG",
+    "city": "Cairo",
+    "browser": "Chrome",
+    "os": "Android",
+    "device": "mobile",
+    "lang": "ar-AE"
   }
 ]
