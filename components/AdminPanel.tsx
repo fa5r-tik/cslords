@@ -44,7 +44,11 @@ export default function AdminPanel({
 
   const [subjectSlug, setSubjectSlug] = useState<string>(yearSubjects[0]?.slug || "");
   const currentSubject = yearSubjects.find((s) => s.slug === subjectSlug) || yearSubjects[0];
-  const folders = currentSubject ? [...currentSubject.folders].sort((a, b) => a.order - b.order) : [];
+  const folders = currentSubject
+    ? [...currentSubject.folders]
+        .filter((f) => !permissions.folders?.length || permissions.folders.includes("*") || permissions.folders.includes(f.slug))
+        .sort((a, b) => a.order - b.order)
+    : [];
 
   const [folderSlug, setFolderSlug] = useState<string>(folders[0]?.slug || "");
   const currentFolder = folders.find((f) => f.slug === folderSlug) || folders[0];

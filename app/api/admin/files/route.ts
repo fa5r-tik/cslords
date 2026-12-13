@@ -43,10 +43,10 @@ export async function POST(req: Request) {
   const single = singleSchema.safeParse(raw);
   if (single.success) {
     const c = await getContent();
-    const folder = c.subjects
-      .find((x) => x.slug === single.data.subject)
-      ?.folders.find((x) => x.slug === single.data.folder);
-    if (!folder) return NextResponse.json({ error: "Category not found" }, { status: 404 });
+    const sub = c.subjects.find((x) => x.slug === single.data.subject);
+    const folder = sub?.folders.find((x) => x.slug === single.data.folder);
+    if (!sub || !folder) return NextResponse.json({ error: "Category not found" }, { status: 404 });
+    if (!hasScope(perms, sub.year, sub.slug, folder.slug)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     const parsed = parseLink(single.data.link);
     if (!parsed) return NextResponse.json({ error: "Invalid URL (must start with http:// or https://)" }, { status: 400 });
 
@@ -77,10 +77,10 @@ export async function POST(req: Request) {
   const b = bulkSchema.safeParse(raw);
   if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
   const c = await getContent();
-  const folder = c.subjects
-    .find((x) => x.slug === b.data.subject)
-    ?.folders.find((x) => x.slug === b.data.folder);
-  if (!folder) return NextResponse.json({ error: "Category not found" }, { status: 404 });
+  const sub = c.subjects.find((x) => x.slug === b.data.subject);
+  const folder = sub?.folders.find((x) => x.slug === b.data.folder);
+  if (!sub || !folder) return NextResponse.json({ error: "Category not found" }, { status: 404 });
+  if (!hasScope(perms, sub.year, sub.slug, folder.slug)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const added: string[] = [];
   const rejected: string[] = [];
@@ -126,10 +126,10 @@ export async function DELETE(req: Request) {
   if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 
   const c = await getContent();
-  const folder = c.subjects
-    .find((x) => x.slug === b.data.subject)
-    ?.folders.find((x) => x.slug === b.data.folder);
-  if (!folder) return NextResponse.json({ error: "Category not found" }, { status: 404 });
+  const sub = c.subjects.find((x) => x.slug === b.data.subject);
+  const folder = sub?.folders.find((x) => x.slug === b.data.folder);
+  if (!sub || !folder) return NextResponse.json({ error: "Category not found" }, { status: 404 });
+  if (!hasScope(perms, sub.year, sub.slug, folder.slug)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const idx = folder.files.findIndex((f) => f.id === b.data.fileId);
   if (idx === -1) return NextResponse.json({ error: "File not found" }, { status: 404 });
@@ -157,10 +157,10 @@ export async function PATCH(req: Request) {
   if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 
   const c = await getContent();
-  const folder = c.subjects
-    .find((x) => x.slug === b.data.subject)
-    ?.folders.find((x) => x.slug === b.data.folder);
-  if (!folder) return NextResponse.json({ error: "Category not found" }, { status: 404 });
+  const sub = c.subjects.find((x) => x.slug === b.data.subject);
+  const folder = sub?.folders.find((x) => x.slug === b.data.folder);
+  if (!sub || !folder) return NextResponse.json({ error: "Category not found" }, { status: 404 });
+  if (!hasScope(perms, sub.year, sub.slug, folder.slug)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const idx = folder.files.findIndex((f) => f.id === b.data.fileId);
   if (idx === -1) return NextResponse.json({ error: "File not found" }, { status: 404 });

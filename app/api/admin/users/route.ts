@@ -7,6 +7,7 @@ import { storage } from "@/lib/storage";
 const permsSchema = z.object({
   years: z.array(z.string()).default(["*"]),
   subjects: z.array(z.string()).default(["*"]),
+  folders: z.array(z.string()).default(["*"]),
   canAdd: z.boolean().default(true),
   canEdit: z.boolean().default(true),
   canDelete: z.boolean().default(false),

@@ -6,6 +6,7 @@ import { storage } from "./storage";
 export type Permissions = {
   years: string[];
   subjects: string[];
+  folders?: string[];
   canAdd: boolean;
   canEdit: boolean;
   canDelete: boolean;
@@ -17,6 +18,7 @@ export type Permissions = {
 export const FULL_PERMISSIONS: Permissions = {
   years: ["*"],
   subjects: ["*"],
+  folders: ["*"],
   canAdd: true,
   canEdit: true,
   canDelete: true,
@@ -58,10 +60,11 @@ export async function getPermissions(session: { id: string; role: string }): Pro
   return user.permissions || FULL_PERMISSIONS;
 }
 
-export function hasScope(perms: Permissions, yearSlug?: string, subjectSlug?: string) {
+export function hasScope(perms: Permissions, yearSlug?: string, subjectSlug?: string, folderSlug?: string) {
   const yearOk = !yearSlug || perms.years.includes("*") || perms.years.includes(yearSlug);
   const subOk = !subjectSlug || perms.subjects.includes("*") || perms.subjects.includes(subjectSlug);
-  return yearOk && subOk;
+  const folderOk = !folderSlug || !perms.folders?.length || perms.folders.includes("*") || perms.folders.includes(folderSlug);
+  return yearOk && subOk && folderOk;
 }
 
 async function loadUsers() {
