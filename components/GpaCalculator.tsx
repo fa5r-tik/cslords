@@ -46,12 +46,9 @@ function getGpaColor(gpa: number) {
 
 export default function GpaCalculator() {
   const [prevCgpa, setPrevCgpa] = useState("");
-  const [prevAttemptedHours, setPrevAttemptedHours] = useState("34");
+  const [prevAttemptedHours, setPrevAttemptedHours] = useState("0");
   const [prevPassedHours, setPrevPassedHours] = useState("");
-  const [courses, setCourses] = useState<Course[]>([
-    { id: "1", title: "Object-Oriented Programming", hours: 3, grade: "B+", isRetake: false },
-    { id: "2", title: "Electronics", hours: 3, grade: "B", isRetake: false },
-  ]);
+  const [courses, setCourses] = useState<Course[]>([]);
   const [savedToast, setSavedToast] = useState(false);
 
   useEffect(() => {
@@ -262,25 +259,25 @@ export default function GpaCalculator() {
       <div className="glass p-5">
         <h2 className="mb-4 border-b border-white/10 pb-2 text-base font-bold">Academic Performance Overview</h2>
         <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl bg-black/40 p-4">
-            <div className="text-[11px] uppercase opacity-60">Semester GPA</div>
-            <div className="mt-1 text-3xl font-extrabold" style={{ color: getGpaColor(termGpa) }}>{termGpa.toFixed(2)}</div>
+          <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-black/60 p-4 text-center">
+            <div className="text-[11px] font-semibold uppercase tracking-wider opacity-60">Semester GPA</div>
+            <div className="mt-1.5 text-3xl font-black" style={{ color: getGpaColor(termGpa) }}>{termGpa.toFixed(2)}</div>
             <div className="mt-1 text-xs opacity-70">{termHours} Credits</div>
           </div>
-          <div className="rounded-xl bg-black/40 p-4">
-            <div className="text-[11px] uppercase opacity-60">Cumulative GPA</div>
-            <div className="mt-1 text-3xl font-extrabold" style={{ color: cgpaColor }}>{cgpa.toFixed(2)}</div>
+          <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-black/60 p-4 text-center">
+            <div className="text-[11px] font-semibold uppercase tracking-wider opacity-60">Cumulative GPA</div>
+            <div className="mt-1.5 text-3xl font-black" style={{ color: cgpaColor }}>{cgpa.toFixed(2)}</div>
             <div className="mt-1 text-xs font-semibold" style={{ color: cgpaColor }}>{standing}</div>
           </div>
-          <div className="rounded-xl bg-black/40 p-4">
-            <div className="text-[11px] uppercase opacity-60">Total Passed Hours</div>
-            <div className="mt-1 text-3xl font-extrabold">{totalPassed}</div>
+          <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-black/60 p-4 text-center">
+            <div className="text-[11px] font-semibold uppercase tracking-wider opacity-60">Total Passed</div>
+            <div className="mt-1.5 text-3xl font-black">{totalPassed}</div>
             <div className="mt-1 text-xs opacity-70">{level}</div>
           </div>
-          <div className="rounded-xl bg-black/40 p-4">
-            <div className="text-[11px] uppercase opacity-60">Next Term Limit</div>
-            <div className="mt-1 text-3xl font-extrabold">{maxLoad}</div>
-            <div className="mt-1 text-xs opacity-70">Max Load</div>
+          <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-black/60 p-4 text-center">
+            <div className="text-[11px] font-semibold uppercase tracking-wider opacity-60">Next Term Cap</div>
+            <div className="mt-1.5 text-3xl font-black">{maxLoad}</div>
+            <div className="mt-1 text-xs opacity-70">Max Credits</div>
           </div>
         </div>
 
