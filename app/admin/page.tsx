@@ -48,8 +48,8 @@ export default async function Admin() {
         subjects={subjects}
         allYears={getYears(content)}
         allSubjects={[...content.subjects].sort((a, b) => a.order - b.order)}
-        auditLogs={auditLogs.slice(-100).reverse()}
-        visitLogs={visitLogs.slice(-200).reverse()}
+        auditLogs={[...auditLogs].reverse()}
+        visitLogs={[...visitLogs].reverse()}
         stats={{ uniqueIps, totalVisits: visitLogs.length, totalClicks, onlineNow }}
       />
     </div>

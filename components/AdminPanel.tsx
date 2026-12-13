@@ -944,14 +944,14 @@ export default function AdminPanel({
               onClick={() => setLogTab("visits")}
               className={`rounded-md px-3 py-1 ${logTab === "visits" ? "bg-white/20 font-semibold" : "bg-black/40 opacity-70"}`}
             >
-              Visits ({liveVisits.length})
+              Visits
             </button>
             <button
               type="button"
               onClick={() => setLogTab("audit")}
               className={`rounded-md px-3 py-1 ${logTab === "audit" ? "bg-white/20 font-semibold" : "bg-black/40 opacity-70"}`}
             >
-              Admin Audit ({liveAudit.length})
+              Admin Audit
             </button>
           </div>
         </div>
@@ -1027,11 +1027,58 @@ export default function AdminPanel({
                 </div>
               );
             })()
-          ) : (logTab === "visits" ? liveVisits : liveAudit).length === 0 ? (
-            <p className="p-3 text-center opacity-60">No logs recorded yet.</p>
-          ) : (
-            <ul className="flex flex-col gap-2">
-              {(logTab === "visits" ? liveVisits : liveAudit).map((entry, idx) => {
+          ) : logTab === "audit" ? (
+            (() => {
+              if (!liveAudit.length) return <p className="p-3 text-center opacity-60">No admin actions recorded yet.</p>;
+              const byUser = new Map<string, Record<string, unknown>[]>();
+              for (const entry of liveAudit) {
+                const u = String(entry.username || "unknown");
+                const list = byUser.get(u) || [];
+                list.push(entry);
+                byUser.set(u, list);
+              }
+              return (
+                <div className="flex flex-col gap-3">
+                  {Array.from(byUser.entries()).map(([user, actions]) => (
+                    <div key={user} className="rounded-lg border border-white/10 bg-black/40 p-3">
+                      <div className="mb-2 flex items-center justify-between border-b border-white/10 pb-1.5">
+                        <span className="font-semibold text-emerald-300">👤 {user}</span>
+                        <span className="text-[11px] opacity-70">{actions.length} actions</span>
+                      </div>
+                      <ul className="flex flex-col gap-1.5">
+                        {actions.map((entry, idx) => {
+                          const ts = entry.ts
+                            ? new Date(String(entry.ts)).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short", hour12: true })
+                            : "—";
+                          const action = String(entry.action || "action");
+                          const isAlert = action.includes("failed") || action.includes("delete");
+                          return (
+                            <li key={idx} className="flex flex-wrap items-center justify-between gap-2 rounded bg-black/40 px-2.5 py-1.5">
+                              <span className="flex items-center gap-2">
+                                <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${isAlert ? "bg-red-500/20 text-red-300" : "bg-emerald-500/20 text-emerald-300"}`}>
+                                  {action}
+                                </span>
+                                <span className="text-white/85">
+                                  {[
+                                    entry.target && `${entry.target}`,
+                                    Array.isArray(entry.after) && entry.after.length ? `(${entry.after.join(", ")})` : "",
+                                    entry.ip && `• IP: ${entry.ip}`,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" ")}
+                                </span>
+                              </span>
+                              <span className="text-[10px] opacity-60">{ts}</span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              );
+            })()
+          ) : liveVisits.length === 0 ? (
                 const ts = entry.ts ? new Date(String(entry.ts)).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short", hour12: true }) : "—";
                 const label = String(logTab === "visits" ? entry.type || "visit" : entry.action || "action");
                 const isAlert = label.includes("failed") || label.includes("delete");

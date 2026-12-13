@@ -24,8 +24,8 @@ export async function GET() {
   ).size;
 
   return NextResponse.json({
-    auditLogs: auditLogs.slice(-100).reverse(),
-    visitLogs: visitLogs.slice(-200).reverse(),
+    auditLogs: [...auditLogs].reverse(),
+    visitLogs: [...visitLogs].reverse(),
     stats: { uniqueIps, totalVisits: visitLogs.length, totalClicks, onlineNow },
   });
 }

@@ -883,6 +883,140 @@
               "createdAt": "2026-12-11T16:25:24.165Z"
             }
           ]
+        },
+        {
+          "id": "09805a33-6ac9-4c57-a138-6b6146a2a4eb",
+          "slug": "recordings",
+          "name": "Recordings",
+          "order": 4,
+          "files": [
+            {
+              "id": "31319c4a-ab04-4975-910f-cb11bc0b2100",
+              "name": "Cal2_Lec1",
+              "url": "https://drive.google.com/file/d/1eMB_M2FRNYVYHrBpOTu0p9US-zLGTjiu/view",
+              "download": "https://drive.google.com/uc?export=download&id=1eMB_M2FRNYVYHrBpOTu0p9US-zLGTjiu",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-13T17:50:17.825Z"
+            },
+            {
+              "id": "1b2d7a16-b1ee-4147-a7bd-9ae426df55df",
+              "name": "Cal2_Lec2 part 1",
+              "url": "https://drive.google.com/file/d/1hA5mbYT1rvdDlBRwOHF6gNhID3DZZg9Y/view",
+              "download": "https://drive.google.com/uc?export=download&id=1hA5mbYT1rvdDlBRwOHF6gNhID3DZZg9Y",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-13T17:50:47.446Z"
+            },
+            {
+              "id": "a2ddcdf4-9f1b-48bc-a079-5b764592228a",
+              "name": "Cal2_Lec2 part 2",
+              "url": "https://drive.google.com/file/d/1qiD5193yPbu4zUunquthg5yhFPh80Mhg/view",
+              "download": "https://drive.google.com/uc?export=download&id=1qiD5193yPbu4zUunquthg5yhFPh80Mhg",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-13T17:51:01.551Z"
+            },
+            {
+              "id": "48060757-8816-43da-8f28-8550b2633895",
+              "name": "Cal2_Lec2 part 3",
+              "url": "https://drive.google.com/file/d/1r1EX2GZjp3L0aKP9WDs2WvrofOMG-Pji/view",
+              "download": "https://drive.google.com/uc?export=download&id=1r1EX2GZjp3L0aKP9WDs2WvrofOMG-Pji",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-13T17:51:16.793Z"
+            },
+            {
+              "id": "15656254-02e9-45a7-bc56-385632193967",
+              "name": "Cal2_Lec3 Part1",
+              "url": "https://drive.google.com/file/d/154QyM1oPKgAHQuMGhtdHIUqpZTSb6ddw/view",
+              "download": "https://drive.google.com/uc?export=download&id=154QyM1oPKgAHQuMGhtdHIUqpZTSb6ddw",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-13T17:52:33.158Z"
+            },
+            {
+              "id": "ad80e4e0-f563-4bdf-ab61-d6778544815c",
+              "name": "Cal2_Lec3_Part 2",
+              "url": "https://drive.google.com/file/d/1Z3EctF3tE-GjVjHpO-88aIz8Q0p5WHRk/view",
+              "download": "https://drive.google.com/uc?export=download&id=1Z3EctF3tE-GjVjHpO-88aIz8Q0p5WHRk",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-13T17:52:48.934Z"
+            },
+            {
+              "id": "07444f58-30df-41f6-8f6c-d3c8889f5d64",
+              "name": "Cal2_Lec4_Part 1",
+              "url": "https://drive.google.com/file/d/1sWDf7DmqvV_zkayNlvnN0UFCVpDIQ7sH/view",
+              "download": "https://drive.google.com/uc?export=download&id=1sWDf7DmqvV_zkayNlvnN0UFCVpDIQ7sH",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-13T17:53:21.831Z"
+            },
+            {
+              "id": "297d880d-a1f5-45b4-bbda-5ec029655c68",
+              "name": "Cal2_Lec4_Part 2",
+              "url": "https://drive.google.com/file/d/1Ib_0PdrjOtScCFbR4Ypcc4pA5ffv67xN/view",
+              "download": "https://drive.google.com/uc?export=download&id=1Ib_0PdrjOtScCFbR4Ypcc4pA5ffv67xN",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-13T17:53:44.506Z"
+            },
+            {
+              "id": "417d11cd-cbed-4e7d-894f-6366e5473935",
+              "name": "Cal2_Lec5 Part 1",
+              "url": "https://drive.google.com/file/d/1nMyhPgV91oF8FtosYex-G3GGAqCkJUu3/view",
+              "download": "https://drive.google.com/uc?export=download&id=1nMyhPgV91oF8FtosYex-G3GGAqCkJUu3",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-13T17:53:59.573Z"
+            },
+            {
+              "id": "fed74b69-c780-4737-ac1e-ee6df59bb95b",
+              "name": "Cal2_Lec5_Part 2",
+              "url": "https://drive.google.com/file/d/1SJR7GmFK_Pa-YAvRbRYIqHcTd9vhO7vF/view",
+              "download": "https://drive.google.com/uc?export=download&id=1SJR7GmFK_Pa-YAvRbRYIqHcTd9vhO7vF",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-13T17:54:13.226Z"
+            },
+            {
+              "id": "5b6286bf-d7ae-4a20-9b04-0a50d613340e",
+              "name": "Cal2_Lec6 Part 1",
+              "url": "https://drive.google.com/file/d/1-bx1d8Zveb0iKjKVPCnVQ2K0sQ7rlbLM/view",
+              "download": "https://drive.google.com/uc?export=download&id=1-bx1d8Zveb0iKjKVPCnVQ2K0sQ7rlbLM",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-13T17:54:37.930Z"
+            },
+            {
+              "id": "d4252f99-f158-4607-8760-869e82ebc2c2",
+              "name": "Cal2_Lec6 Part 2",
+              "url": "https://drive.google.com/file/d/13woFKIzjEjh2Uwz5TMvDVkzsNoP0hfTm/view",
+              "download": "https://drive.google.com/uc?export=download&id=13woFKIzjEjh2Uwz5TMvDVkzsNoP0hfTm",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-13T17:54:48.516Z"
+            },
+            {
+              "id": "759986bb-3941-4304-bcbf-1c7b434002aa",
+              "name": "Cal2_Lec7",
+              "url": "https://drive.google.com/file/d/1TiLoe6DYnRvdx3-DAlcoPNE3QluROetZ/view",
+              "download": "https://drive.google.com/uc?export=download&id=1TiLoe6DYnRvdx3-DAlcoPNE3QluROetZ",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-13T17:55:08.840Z"
+            },
+            {
+              "id": "d2e78a44-2c67-432e-8a29-e39117fa064e",
+              "name": "Cal2_Lec8",
+              "url": "https://drive.google.com/file/d/1k9oSEe82WeIOZJW4QndYLHj4Rmwa6Hqi/view",
+              "download": "https://drive.google.com/uc?export=download&id=1k9oSEe82WeIOZJW4QndYLHj4Rmwa6Hqi",
+              "type": "other",
+              "description": "",
+              "createdAt": "2026-12-13T17:55:21.029Z"
+            }
+          ]
         }
       ],
       "year": "year-2"
@@ -1248,6 +1382,5 @@
       "nameAr": "سنة تانية",
       "order": 2
     }
-  ],
-  "sections": []
+  ]
 }
