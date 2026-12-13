@@ -252,28 +252,46 @@ export default function GpaCalculator() {
 
             {/* Visual Term Stepper */}
             <div className="mb-4" role="radiogroup" aria-label="Completed Term">
-              <div className="mb-1.5 text-[11px] opacity-65">Completed Term (optional plan suggestion)</div>
-              <div className="flex flex-wrap gap-1.5">
-                {TERMS.map((t) => {
-                  const active = selectedTerm === t.id;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => selectTerm(t.id, t.plan)}
-                      className={`min-h-[36px] rounded-lg px-2.5 py-1 text-xs font-bold transition ${
-                        active
-                          ? "bg-[#1E6EFF] text-white shadow-[0_0_12px_rgba(30,110,255,0.6)]"
-                          : "border border-white/10 bg-black/50 text-white/75 hover:bg-white/10"
-                      }`}
-                    >
-                      {active ? "✓ " : ""}
-                      {t.label}
-                    </button>
-                  );
-                })}
+              <div className="mb-2 text-[11px] opacity-65">Completed Term (optional plan suggestion)</div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={selectedTerm === "S0"}
+                  onClick={() => selectTerm("S0", 0)}
+                  className={`min-h-[36px] rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                    selectedTerm === "S0"
+                      ? "bg-[#1E6EFF] text-white shadow-[0_0_12px_rgba(30,110,255,0.6)]"
+                      : "border border-white/10 bg-black/50 text-white/75 hover:bg-white/10"
+                  }`}
+                >
+                  {selectedTerm === "S0" ? "✓ " : ""}Start
+                </button>
+                {[1, 2, 3, 4].map((yr) => (
+                  <div key={yr} className="flex items-center gap-1 rounded-lg border border-white/10 bg-black/40 p-1">
+                    <span className="px-1.5 text-[10px] font-bold uppercase text-white/55">Y{yr}</span>
+                    {TERMS.filter((t) => t.year === yr).map((t) => {
+                      const active = selectedTerm === t.id;
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => selectTerm(t.id, t.plan)}
+                          className={`min-h-[32px] rounded-md px-2.5 py-1 text-xs font-bold transition ${
+                            active
+                              ? "bg-[#1E6EFF] text-white shadow-[0_0_12px_rgba(30,110,255,0.6)]"
+                              : "bg-white/5 text-white/75 hover:bg-white/15"
+                          }`}
+                        >
+                          {active ? "✓ " : ""}
+                          {t.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
               </div>
             </div>
 
