@@ -18,7 +18,7 @@ export default function GpaPage() {
         <div className="flex flex-wrap items-center gap-2 opacity-90">
           <Link href="/" className="hover:underline">{t(lang).home}</Link>
           <span className="opacity-50">/</span>
-          <span className="font-semibold text-white">ACU GPA Calculator</span>
+          <span className="font-semibold text-white">GPA Calculator</span>
         </div>
       </nav>
       <GpaCalculator />
