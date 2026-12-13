@@ -71,6 +71,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </footer>
         <Link
+          href="/staff"
+          className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-full border border-sky-400/40 bg-black/80 px-4 py-2.5 text-xs font-semibold text-white shadow-2xl backdrop-blur-md transition hover:scale-105 sm:bottom-6 sm:left-6 sm:text-sm"
+        >
+          <span>📧</span>
+          <span>{lang === "ar" ? "إيميلات الدكاترة" : "Doctors & TAs"}</span>
+        </Link>
+        <Link
           href="/whatsapp"
           className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2 transition hover:scale-105 sm:bottom-6 sm:right-6"
           dir="ltr"

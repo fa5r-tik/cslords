@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Permissions } from "@/lib/auth";
-import type { Subject, YearItem } from "@/lib/years";
+import type { StaffEmail, Subject, YearItem } from "@/lib/years";
 import UsersManager from "./UsersManager";
 
 const ALL_PERMS: Permissions = {
@@ -23,6 +23,7 @@ export default function AdminPanel({
   subjects,
   allYears,
   allSubjects,
+  staffEmails = [],
   auditLogs = [],
   visitLogs = [],
   stats = { uniqueIps: 0, totalVisits: 0, totalClicks: 0, onlineNow: 0 },
@@ -33,12 +34,16 @@ export default function AdminPanel({
   subjects: Subject[];
   allYears?: YearItem[];
   allSubjects?: Subject[];
+  staffEmails?: StaffEmail[];
   auditLogs?: Record<string, unknown>[];
   visitLogs?: Record<string, unknown>[];
   stats?: { uniqueIps: number; totalVisits: number; totalClicks: number; onlineNow?: number };
 }) {
   const router = useRouter();
-  const [section, setSection] = useState<"content" | "logs" | "users">("content");
+  const [section, setSection] = useState<"content" | "staff" | "logs" | "users">("content");
+  const [staffName, setStaffName] = useState("");
+  const [staffEmail, setStaffEmail] = useState("");
+  const [staffRole, setStaffRole] = useState<"doctor" | "ta">("doctor");
   const [yearSlug, setYearSlug] = useState<string>(years[0]?.slug || "year-1");
   const yearSubjects = subjects.filter((s) => (s.year || "year-1") === yearSlug);
 
@@ -457,6 +462,13 @@ export default function AdminPanel({
         >
           📁 Content
         </button>
+        <button
+          type="button"
+          onClick={() => setSection("staff")}
+          className={`rounded-lg px-4 py-2 font-semibold transition ${section === "staff" ? "bg-white/20 text-white" : "bg-black/40 opacity-70 hover:opacity-100"}`}
+        >
+          📧 Staff Emails
+        </button>
         {permissions.canViewLogs && (
           <button
             type="button"
@@ -479,6 +491,89 @@ export default function AdminPanel({
 
       {section === "users" && role === "owner" && (
         <UsersManager allYears={allYears || years} allSubjects={allSubjects || subjects} />
+      )}
+
+      {section === "staff" && (
+        <div className="flex flex-col gap-5">
+          {permissions.canAdd && (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setBusy(true);
+                setMsg("");
+                const r = await fetch("/api/admin/staff", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ name: staffName.trim(), email: staffEmail.trim(), role: staffRole }),
+                });
+                const d = await r.json().catch(() => ({}));
+                setBusy(false);
+                if (r.ok) {
+                  setMsg(`Added "${staffName.trim()}".`);
+                  setStaffName("");
+                  setStaffEmail("");
+                  router.refresh();
+                } else setMsg(d.error || "Failed to add.");
+              }}
+              className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-black/30 p-4"
+            >
+              <input type="text" required value={staffName} onChange={(e) => setStaffName(e.target.value)} placeholder="Name (e.g. DR AHMED)" className="min-w-[150px] flex-1 rounded-lg bg-black/60 p-2.5 text-sm" />
+              <input type="email" required dir="ltr" value={staffEmail} onChange={(e) => setStaffEmail(e.target.value)} placeholder="email@acu.edu.eg" className="min-w-[180px] flex-1 rounded-lg bg-black/60 p-2.5 text-sm" />
+              <select value={staffRole} onChange={(e) => setStaffRole(e.target.value as "doctor" | "ta")} className="rounded-lg bg-black/60 p-2.5 text-sm">
+                <option value="doctor">Doctor</option>
+                <option value="ta">TA</option>
+              </select>
+              <button type="submit" disabled={busy} className="glass px-4 py-2.5 text-sm font-semibold disabled:opacity-50">Add</button>
+            </form>
+          )}
+          <div className="rounded-xl border border-white/10 bg-black/30 p-4">
+            <h2 className="mb-3 font-semibold">Doctors & TAs ({staffEmails.length})</h2>
+            <ul className="flex flex-col gap-2">
+              {staffEmails.map((item) => (
+                <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-black/50 p-2.5 text-sm">
+                  <div className="min-w-0">
+                    <span className="mr-2 rounded bg-white/10 px-2 py-0.5 text-[10px] uppercase">{item.role}</span>
+                    <span className="font-medium">{item.name}</span>
+                    <span className="ml-2 text-xs text-sky-300" dir="ltr">{item.email}</span>
+                  </div>
+                  <div className="flex gap-2">
+                    {permissions.canEdit && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => {
+                          const name = prompt("New name:", item.name);
+                          if (!name?.trim()) return;
+                          const email = prompt("New email:", item.email);
+                          if (!email?.trim()) return;
+                          patchApi("/api/admin/staff", { id: item.id, name: name.trim(), email: email.trim() }, `Updated "${name.trim()}".`);
+                        }}
+                        className="text-xs opacity-70 hover:opacity-100"
+                      >
+                        ✏️
+                      </button>
+                    )}
+                    {permissions.canDelete && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={async () => {
+                          setBusy(true);
+                          const r = await fetch("/api/admin/staff", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: item.id }) });
+                          setBusy(false);
+                          if (r.ok) { setMsg(`Deleted "${item.name}".`); router.refresh(); }
+                        }}
+                        className="text-xs text-red-400 hover:text-red-300"
+                      >
+                        Delete
+                      </button>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       )}
 
       {section === "content" && (

@@ -1,4 +1,4 @@
-import { getContent, getYears } from "@/lib/content";
+import { getContent, getStaffEmails, getYears } from "@/lib/content";
 import { getPermissions, getSession, hasScope } from "@/lib/auth";
 import { storage } from "@/lib/storage";
 import { redirect } from "next/navigation";
@@ -48,6 +48,7 @@ export default async function Admin() {
         subjects={subjects}
         allYears={getYears(content)}
         allSubjects={[...content.subjects].sort((a, b) => a.order - b.order)}
+        staffEmails={getStaffEmails(content)}
         auditLogs={[...auditLogs].reverse()}
         visitLogs={[...visitLogs].reverse()}
         stats={{ uniqueIps, totalVisits: visitLogs.length, totalClicks, onlineNow }}

@@ -1,7 +1,10 @@
 import { storage } from "./storage";
-import { DEFAULT_YEARS, type Content, type YearItem } from "./years";
-export type { FileItem, Folder, Subject, YearItem, Content } from "./years";
-export { YEARS, DEFAULT_YEARS, getYear } from "./years";
+import { DEFAULT_STAFF_EMAILS, DEFAULT_YEARS, type Content, type StaffEmail, type YearItem } from "./years";
+export type { FileItem, Folder, Subject, YearSection, YearItem, StaffEmail, Content } from "./years";
+export { YEARS, DEFAULT_YEARS, DEFAULT_STAFF_EMAILS, getYear } from "./years";
+
+export const getStaffEmails = (c: Content): StaffEmail[] =>
+  c.staffEmails?.length ? c.staffEmails : DEFAULT_STAFF_EMAILS;
 
 export const getYears = (c: Content): YearItem[] =>
   [...(c.years?.length ? c.years : DEFAULT_YEARS)].sort((a, b) => a.order - b.order);
