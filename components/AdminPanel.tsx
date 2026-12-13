@@ -8,13 +8,13 @@ export default function AdminPanel({
   subjects,
   auditLogs = [],
   visitLogs = [],
-  stats = { uniqueIps: 0, totalVisits: 0, totalClicks: 0 },
+  stats = { uniqueIps: 0, totalVisits: 0, totalClicks: 0, onlineNow: 0 },
 }: {
   years: YearItem[];
   subjects: Subject[];
   auditLogs?: Record<string, unknown>[];
   visitLogs?: Record<string, unknown>[];
-  stats?: { uniqueIps: number; totalVisits: number; totalClicks: number };
+  stats?: { uniqueIps: number; totalVisits: number; totalClicks: number; onlineNow?: number };
 }) {
   const router = useRouter();
   const [yearSlug, setYearSlug] = useState<string>(years[0]?.slug || "year-1");
@@ -746,7 +746,14 @@ export default function AdminPanel({
             </button>
           </div>
         </div>
-        <div className="mb-3 grid grid-cols-3 gap-2 text-center text-xs">
+        <div className="mb-3 grid grid-cols-2 gap-2 text-center text-xs sm:grid-cols-4">
+          <div className="rounded-lg bg-black/40 p-2.5">
+            <div className="flex items-center justify-center gap-1.5 text-lg font-bold text-green-400">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-green-400" />
+              {liveStats.onlineNow ?? 0}
+            </div>
+            <div className="opacity-70">Online Now (5m)</div>
+          </div>
           <div className="rounded-lg bg-black/40 p-2.5">
             <div className="text-lg font-bold text-emerald-400">{liveStats.uniqueIps}</div>
             <div className="opacity-70">Unique Users (IPs)</div>

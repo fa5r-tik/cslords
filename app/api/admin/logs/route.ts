@@ -16,10 +16,14 @@ export async function GET() {
 
   const uniqueIps = new Set(visitLogs.map((v) => String(v.ip || "unknown"))).size;
   const totalClicks = visitLogs.filter((v) => v.type === "file_click").length;
+  const fiveMinAgo = Date.now() - 5 * 60 * 1000;
+  const onlineNow = new Set(
+    visitLogs.filter((v) => v.ts && new Date(String(v.ts)).getTime() >= fiveMinAgo).map((v) => String(v.ip || "unknown"))
+  ).size;
 
   return NextResponse.json({
     auditLogs: auditLogs.slice(-100).reverse(),
     visitLogs: visitLogs.slice(-200).reverse(),
-    stats: { uniqueIps, totalVisits: visitLogs.length, totalClicks },
+    stats: { uniqueIps, totalVisits: visitLogs.length, totalClicks, onlineNow },
   });
 }

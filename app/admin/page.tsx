@@ -20,6 +20,10 @@ export default async function Admin() {
   ]);
   const uniqueIps = new Set(visitLogs.map((v) => String(v.ip || "unknown"))).size;
   const totalClicks = visitLogs.filter((v) => v.type === "file_click").length;
+  const fiveMinAgo = Date.now() - 5 * 60 * 1000;
+  const onlineNow = new Set(
+    visitLogs.filter((v) => v.ts && new Date(String(v.ts)).getTime() >= fiveMinAgo).map((v) => String(v.ip || "unknown"))
+  ).size;
   return (
     <div className="glass p-6">
       <h1 className="mb-1 text-xl font-bold">Admin — {s.username} ({s.role})</h1>
@@ -29,7 +33,7 @@ export default async function Admin() {
         subjects={[...content.subjects].sort((a, b) => a.order - b.order)}
         auditLogs={auditLogs.slice(-100).reverse()}
         visitLogs={visitLogs.slice(-200).reverse()}
-        stats={{ uniqueIps, totalVisits: visitLogs.length, totalClicks }}
+        stats={{ uniqueIps, totalVisits: visitLogs.length, totalClicks, onlineNow }}
       />
     </div>
   );
