@@ -24,13 +24,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={`${cairo.variable} ${inter.variable}`}>
       <body className="font-sans">
+        <div className="border-b border-amber-400/30 bg-amber-500/15 px-4 py-2 text-center text-xs font-medium text-amber-200 backdrop-blur-md">
+          {lang === "ar"
+            ? "⚠️ تنويه: هذا الموقع غير رسمي وغير تابع لأي منظومة أو جهة تعليمية، وإنما هو معمول للمساعدة في إيجاد المحتوى العلمي فقط."
+            : "⚠️ Notice: This website is unofficial and not affiliated with any educational institution; it is created solely to help students find study materials."}
+        </div>
         <Background />
         <Tracker />
-        <div className="border-b border-amber-400/20 bg-amber-500/10 px-4 py-2 text-center text-xs font-medium text-amber-200 backdrop-blur-md">
-          {lang === "ar"
-            ? "⚠️ تنويه: هذا الموقع غير رسمي وغير تابع لأي منظومة تعليمية، ومُصمَّم فقط للمساعدة في إيجاد المحتوى العلمي."
-            : "⚠️ Disclaimer: This website is unofficial and not affiliated with any educational institution; it is made solely to help students find study materials."}
-        </div>
         <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
           <Link href="/" className="flex items-center gap-2 font-bold">
             {/* eslint-disable-next-line @next/next/no-img-element */}
