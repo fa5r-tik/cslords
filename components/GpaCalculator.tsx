@@ -254,8 +254,34 @@ export default function GpaCalculator() {
 
           {/* Current Semester Courses */}
           <div className="rounded-2xl border border-white/10 bg-[#05060F]/80 p-4 backdrop-blur-md">
-            <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-white/70">Current Semester Courses ({courses.length})</span>
+              <div className="flex items-center gap-2">
+                {savedToast && <span className="text-xs font-bold text-emerald-400">✓ Saved!</span>}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSavedToast(true);
+                    setTimeout(() => setSavedToast(false), 1800);
+                  }}
+                  className="rounded-lg bg-[#1E6EFF] px-3 py-1 text-xs font-bold text-white transition hover:opacity-90"
+                >
+                  Save
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    localStorage.removeItem("acu_gpa_data");
+                    setPrevCgpa("");
+                    setPrevAttemptedHours("");
+                    setPrevPassedHours("");
+                    setCourses([]);
+                  }}
+                  className="rounded-lg bg-[#FF2828]/20 px-3 py-1 text-xs font-bold text-[#FF2828] transition hover:bg-[#FF2828]/30"
+                >
+                  Reset
+                </button>
+              </div>
             </div>
 
             {!courses.length && (
@@ -341,34 +367,6 @@ export default function GpaCalculator() {
             </button>
           </div>
         </div>
-      </div>
-
-      {/* Floating Bottom Action Bar */}
-      <div className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/20 bg-black/85 px-5 py-2.5 shadow-2xl backdrop-blur-xl">
-        {savedToast && <span className="text-xs font-bold text-emerald-400">✓ Saved!</span>}
-        <button
-          type="button"
-          onClick={() => {
-            setSavedToast(true);
-            setTimeout(() => setSavedToast(false), 1800);
-          }}
-          className="rounded-full bg-[#1E6EFF] px-4 py-1.5 text-xs font-bold text-white transition hover:opacity-90"
-        >
-          Save
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            localStorage.removeItem("acu_gpa_data");
-            setPrevCgpa("");
-            setPrevAttemptedHours("");
-            setPrevPassedHours("");
-            setCourses([]);
-          }}
-          className="rounded-full bg-[#FF2828]/20 px-4 py-1.5 text-xs font-bold text-[#FF2828] transition hover:bg-[#FF2828]/30"
-        >
-          Reset
-        </button>
       </div>
     </div>
   );
