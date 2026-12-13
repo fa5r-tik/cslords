@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { audit, clientIp, getSession } from "@/lib/auth";
+import { audit, clientIp, getPermissions, getSession, hasScope } from "@/lib/auth";
 import { getContent, saveContent, slugify } from "@/lib/content";
 
 const createSchema = z.object({
@@ -24,12 +24,15 @@ const patchSchema = z.object({
 export async function POST(req: Request) {
   const s = await getSession();
   if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const perms = await getPermissions(s);
+  if (!perms.canAdd) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const b = createSchema.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 
   const c = await getContent();
   const subject = c.subjects.find((x) => x.slug === b.data.subject);
   if (!subject) return NextResponse.json({ error: "Subject not found" }, { status: 404 });
+  if (!hasScope(perms, subject.year, subject.slug)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const baseSlug = slugify(b.data.name) || "category";
   let slug = baseSlug;
@@ -63,12 +66,15 @@ export async function POST(req: Request) {
 export async function DELETE(req: Request) {
   const s = await getSession();
   if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const perms = await getPermissions(s);
+  if (!perms.canDelete) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const b = deleteSchema.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 
   const c = await getContent();
   const subject = c.subjects.find((x) => x.slug === b.data.subject);
   if (!subject) return NextResponse.json({ error: "Subject not found" }, { status: 404 });
+  if (!hasScope(perms, subject.year, subject.slug)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const idx = subject.folders.findIndex((f) => f.slug === b.data.folder);
   if (idx === -1) return NextResponse.json({ error: "Category not found" }, { status: 404 });
@@ -90,12 +96,15 @@ export async function DELETE(req: Request) {
 export async function PATCH(req: Request) {
   const s = await getSession();
   if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const perms = await getPermissions(s);
+  if (!perms.canEdit) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const b = patchSchema.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 
   const c = await getContent();
   const subject = c.subjects.find((x) => x.slug === b.data.subject);
   if (!subject) return NextResponse.json({ error: "Subject not found" }, { status: 404 });
+  if (!hasScope(perms, subject.year, subject.slug)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   subject.folders.sort((a, b) => a.order - b.order);
   const idx = subject.folders.findIndex((f) => f.slug === b.data.folder);

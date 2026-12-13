@@ -3,7 +3,37 @@ import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { storage } from "./storage";
 
-export type Admin = { id: string; username: string; passwordHash: string; role: "owner" | "editor"; createdAt: string; disabled: boolean };
+export type Permissions = {
+  years: string[];
+  subjects: string[];
+  canAdd: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+  canManageYears: boolean;
+  canManageSubjects: boolean;
+  canViewLogs: boolean;
+};
+
+export const FULL_PERMISSIONS: Permissions = {
+  years: ["*"],
+  subjects: ["*"],
+  canAdd: true,
+  canEdit: true,
+  canDelete: true,
+  canManageYears: true,
+  canManageSubjects: true,
+  canViewLogs: true,
+};
+
+export type Admin = {
+  id: string;
+  username: string;
+  passwordHash: string;
+  role: "owner" | "editor";
+  permissions?: Permissions;
+  createdAt: string;
+  disabled: boolean;
+};
 const key = () => new TextEncoder().encode(process.env.SESSION_SECRET || "dev-secret-change-me-please-32chars!!");
 export const COOKIE = "admin_session";
 
@@ -16,6 +46,22 @@ export async function getSession() {
   if (!t) return null;
   try { const { payload } = await jwtVerify(t, key()); return { id: String(payload.sub), username: String(payload.u), role: String(payload.r) }; }
   catch { return null; }
+}
+
+export async function getPermissions(session: { id: string; role: string }): Promise<Permissions> {
+  if (session.role === "owner") return FULL_PERMISSIONS;
+  const db = await loadUsers();
+  const user = db.admins.find((a) => a.id === session.id && !a.disabled);
+  if (!user) {
+    return { years: [], subjects: [], canAdd: false, canEdit: false, canDelete: false, canManageYears: false, canManageSubjects: false, canViewLogs: false };
+  }
+  return user.permissions || FULL_PERMISSIONS;
+}
+
+export function hasScope(perms: Permissions, yearSlug?: string, subjectSlug?: string) {
+  const yearOk = !yearSlug || perms.years.includes("*") || perms.years.includes(yearSlug);
+  const subOk = !subjectSlug || perms.subjects.includes("*") || perms.subjects.includes(subjectSlug);
+  return yearOk && subOk;
 }
 
 async function loadUsers() {

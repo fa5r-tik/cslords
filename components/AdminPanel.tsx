@@ -1,22 +1,44 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import type { Permissions } from "@/lib/auth";
 import type { Subject, YearItem } from "@/lib/years";
+import UsersManager from "./UsersManager";
+
+const ALL_PERMS: Permissions = {
+  years: ["*"],
+  subjects: ["*"],
+  canAdd: true,
+  canEdit: true,
+  canDelete: true,
+  canManageYears: true,
+  canManageSubjects: true,
+  canViewLogs: true,
+};
 
 export default function AdminPanel({
+  role = "owner",
+  permissions = ALL_PERMS,
   years,
   subjects,
+  allYears,
+  allSubjects,
   auditLogs = [],
   visitLogs = [],
   stats = { uniqueIps: 0, totalVisits: 0, totalClicks: 0, onlineNow: 0 },
 }: {
+  role?: string;
+  permissions?: Permissions;
   years: YearItem[];
   subjects: Subject[];
+  allYears?: YearItem[];
+  allSubjects?: Subject[];
   auditLogs?: Record<string, unknown>[];
   visitLogs?: Record<string, unknown>[];
   stats?: { uniqueIps: number; totalVisits: number; totalClicks: number; onlineNow?: number };
 }) {
   const router = useRouter();
+  const [section, setSection] = useState<"content" | "logs" | "users">("content");
   const [yearSlug, setYearSlug] = useState<string>(years[0]?.slug || "year-1");
   const yearSubjects = subjects.filter((s) => (s.year || "year-1") === yearSlug);
 
@@ -365,6 +387,41 @@ export default function AdminPanel({
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Top Navigation Tabs */}
+      <div className="flex flex-wrap gap-2 border-b border-white/10 pb-3 text-sm">
+        <button
+          type="button"
+          onClick={() => setSection("content")}
+          className={`rounded-lg px-4 py-2 font-semibold transition ${section === "content" ? "bg-white/20 text-white" : "bg-black/40 opacity-70 hover:opacity-100"}`}
+        >
+          📁 Content
+        </button>
+        {permissions.canViewLogs && (
+          <button
+            type="button"
+            onClick={() => setSection("logs")}
+            className={`rounded-lg px-4 py-2 font-semibold transition ${section === "logs" ? "bg-white/20 text-white" : "bg-black/40 opacity-70 hover:opacity-100"}`}
+          >
+            📊 Live Logs
+          </button>
+        )}
+        {role === "owner" && (
+          <button
+            type="button"
+            onClick={() => setSection("users")}
+            className={`rounded-lg px-4 py-2 font-semibold transition ${section === "users" ? "bg-white/20 text-white" : "bg-black/40 opacity-70 hover:opacity-100"}`}
+          >
+            👥 Users & Permissions
+          </button>
+        )}
+      </div>
+
+      {section === "users" && role === "owner" && (
+        <UsersManager allYears={allYears || years} allSubjects={allSubjects || subjects} />
+      )}
+
+      {section === "content" && (
+        <>
       {/* Year, Subject & Category Selectors */}
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="flex flex-col gap-1 text-sm">
@@ -720,8 +777,11 @@ export default function AdminPanel({
           )}
         </div>
       )}
+        </>
+      )}
 
       {/* Site Logs */}
+      {section === "logs" && permissions.canViewLogs && (
       <div className="rounded-xl border border-white/10 bg-black/30 p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-semibold">
@@ -876,6 +936,7 @@ export default function AdminPanel({
           )}
         </div>
       </div>
+      )}
 
       {msg && (
         <p role="status" className="rounded-lg bg-white/10 p-3 text-sm">

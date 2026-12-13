@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { audit, clientIp, getSession } from "@/lib/auth";
+import { audit, clientIp, getPermissions, getSession } from "@/lib/auth";
 import { DEFAULT_YEARS, getContent, saveContent, slugify } from "@/lib/content";
 
 const createSchema = z.object({
@@ -23,6 +23,8 @@ const patchSchema = z.object({
 export async function POST(req: Request) {
   const s = await getSession();
   if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const perms = await getPermissions(s);
+  if (!perms.canManageYears || !perms.canAdd) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const b = createSchema.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 
@@ -64,6 +66,8 @@ export async function POST(req: Request) {
 export async function DELETE(req: Request) {
   const s = await getSession();
   if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const perms = await getPermissions(s);
+  if (!perms.canManageYears || !perms.canDelete) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const b = deleteSchema.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 
@@ -94,6 +98,8 @@ export async function DELETE(req: Request) {
 export async function PATCH(req: Request) {
   const s = await getSession();
   if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const perms = await getPermissions(s);
+  if (!perms.canManageYears || !perms.canEdit) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const b = patchSchema.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 

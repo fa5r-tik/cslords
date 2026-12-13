@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { getPermissions, getSession } from "@/lib/auth";
 import { storage } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
@@ -7,6 +7,8 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const s = await getSession();
   if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const perms = await getPermissions(s);
+  if (!perms.canViewLogs) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const monthKey = `visit-log-${new Date().toISOString().slice(0, 7)}.json`;
   const [auditLogs, visitLogs] = await Promise.all([

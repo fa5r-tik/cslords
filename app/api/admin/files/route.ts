@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { audit, clientIp, getSession } from "@/lib/auth";
+import { audit, clientIp, getPermissions, getSession, hasScope } from "@/lib/auth";
 import { fileType, getContent, parseLink, saveContent } from "@/lib/content";
 
 const singleSchema = z.object({
@@ -35,6 +35,8 @@ const patchSchema = z.object({
 export async function POST(req: Request) {
   const s = await getSession();
   if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const perms = await getPermissions(s);
+  if (!perms.canAdd) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const raw = await req.json().catch(() => null);
 
   // Single file add: { subject, folder, name, link, description? }
@@ -118,6 +120,8 @@ export async function POST(req: Request) {
 export async function DELETE(req: Request) {
   const s = await getSession();
   if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const perms = await getPermissions(s);
+  if (!perms.canDelete) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const b = deleteSchema.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 
@@ -147,6 +151,8 @@ export async function DELETE(req: Request) {
 export async function PATCH(req: Request) {
   const s = await getSession();
   if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const perms = await getPermissions(s);
+  if (!perms.canEdit) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const b = patchSchema.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 
