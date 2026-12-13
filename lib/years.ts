@@ -1,9 +1,9 @@
 export type FileItem = { id: string; name: string; url: string; download?: string; type: string; description?: string; createdAt: string };
 export type Folder = { id: string; slug: string; name: string; order: number; files: FileItem[] };
 export type Subject = { id: string; slug: string; name: string; nameAr?: string; year?: string; section?: string; image?: string; order: number; folders: Folder[] };
-export type SectionItem = { id: string; slug: string; name: string; nameAr?: string; author?: string; year: string; order: number };
-export type YearItem = { slug: string; name: string; nameAr?: string; order: number };
-export type Content = { years?: YearItem[]; sections?: SectionItem[]; subjects: Subject[] };
+export type YearSection = { id: string; slug: string; name: string; nameAr?: string; order: number };
+export type YearItem = { slug: string; name: string; nameAr?: string; order: number; sections?: YearSection[] };
+export type Content = { years?: YearItem[]; subjects: Subject[] };
 
 export const DEFAULT_YEARS: YearItem[] = [
   { slug: "year-1", name: "First Year", nameAr: "سنة أولى", order: 1 },

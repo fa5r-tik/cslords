@@ -6,6 +6,7 @@ import { getContent, getYears, saveContent, slugify } from "@/lib/content";
 
 const createSchema = z.object({
   year: z.string().min(1),
+  section: z.string().optional(),
   name: z.string().trim().min(1).max(120),
   nameAr: z.string().trim().max(120).optional(),
 });
@@ -20,7 +21,7 @@ const patchSchema = z.object({
   name: z.string().trim().min(1).max(120).optional(),
   nameAr: z.string().trim().max(120).optional(),
   year: z.string().min(1).optional(),
-  section: z.string().optional(),
+  section: z.string().nullable().optional(),
   direction: z.enum(["up", "down"]).optional(),
 });
 
@@ -52,6 +53,7 @@ export async function POST(req: Request) {
     name: b.data.name,
     ...(b.data.nameAr ? { nameAr: b.data.nameAr } : {}),
     year: b.data.year,
+    ...(b.data.section ? { section: b.data.section } : {}),
     image: "",
     order: maxOrder + 1,
     folders: [
@@ -131,7 +133,10 @@ export async function PATCH(req: Request) {
   if (b.data.name !== undefined) subject.name = b.data.name;
   if (b.data.nameAr !== undefined) subject.nameAr = b.data.nameAr || undefined;
   if (b.data.year !== undefined) subject.year = b.data.year;
-  if (b.data.section !== undefined) subject.section = b.data.section || undefined;
+  if (b.data.section !== undefined) {
+    if (b.data.section) subject.section = b.data.section;
+    else delete subject.section;
+  }
 
   if (b.data.direction) {
     const yearSubs = c.subjects.filter((x) => (x.year || "year-1") === (subject.year || "year-1"));

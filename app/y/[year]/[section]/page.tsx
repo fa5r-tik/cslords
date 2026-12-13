@@ -11,7 +11,7 @@ export default async function SectionPage({ params }: { params: { year: string; 
   const lang = getLang();
   const content = await getContent();
   const year = getYears(content).find((y) => y.slug === params.year);
-  const sec = (content.sections || []).find((x) => x.year === params.year && x.slug === params.section);
+  const sec = year?.sections?.find((x) => x.slug === params.section);
   if (!year || !sec) notFound();
 
   const cards = [...content.subjects]
@@ -46,9 +46,6 @@ export default async function SectionPage({ params }: { params: { year: string; 
           <span className="font-semibold text-white">{lang === "ar" && sec.nameAr ? sec.nameAr : sec.name}</span>
         </div>
       </nav>
-      {sec.author && (
-        <div className="mb-6 text-center text-sm font-medium text-emerald-300">{sec.author}</div>
-      )}
       {!cards.length ? (
         <p className="py-16 text-center opacity-70">{t(lang).empty}</p>
       ) : (

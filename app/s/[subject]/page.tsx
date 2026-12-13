@@ -10,11 +10,12 @@ export default async function SubjectPage({ params }: { params: { subject: strin
   const s = content.subjects.find((x) => x.slug === params.subject);
   if (!s) notFound();
   const y = getYear(s.year, getYears(content));
+  const sec = s.section ? y.sections?.find((x) => x.slug === s.section) : undefined;
   return (
     <>
       <nav className="glass mb-6 flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
         <Link
-          href={`/y/${y.slug}`}
+          href={sec ? `/y/${y.slug}/${sec.slug}` : `/y/${y.slug}`}
           className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 font-semibold transition hover:bg-white/20"
         >
           <span>{lang === "ar" ? "→" : "←"}</span>
@@ -24,6 +25,12 @@ export default async function SubjectPage({ params }: { params: { subject: strin
           <Link href="/" className="hover:underline">{t(lang).home}</Link>
           <span className="opacity-50">/</span>
           <Link href={`/y/${y.slug}`} className="hover:underline">{lang === "ar" ? y.nameAr : y.name}</Link>
+          {sec && (
+            <>
+              <span className="opacity-50">/</span>
+              <Link href={`/y/${y.slug}/${sec.slug}`} className="hover:underline">{lang === "ar" && sec.nameAr ? sec.nameAr : sec.name}</Link>
+            </>
+          )}
           <span className="opacity-50">/</span>
           <span className="font-semibold text-white">{lang === "ar" && s.nameAr ? s.nameAr : s.name}</span>
         </div>

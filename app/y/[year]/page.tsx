@@ -13,17 +13,13 @@ export default async function YearPage({ params }: { params: { year: string } })
   const year = getYears(content).find((y) => y.slug === params.year);
   if (!year) notFound();
 
-  const yearSections = [...(content.sections || [])]
-    .filter((sec) => sec.year === year.slug)
-    .sort((a, b) => a.order - b.order);
-
-  const yearSubjects = [...content.subjects]
+  const { subjects } = content;
+  const yearSubjects = [...subjects]
     .filter((s) => (s.year || "year-1") === year.slug)
     .sort((a, b) => a.order - b.order);
 
-  const unassignedSubjects = yearSections.length
-    ? yearSubjects.filter((s) => !s.section || !yearSections.some((sec) => sec.slug === s.section))
-    : yearSubjects;
+  const sections = [...(year.sections || [])].sort((a, b) => a.order - b.order);
+  const unassignedSubjects = sections.length ? yearSubjects.filter((s) => !s.section) : yearSubjects;
 
   const cards = unassignedSubjects.map((s) => {
     const files = s.folders.flatMap((f) => f.files);
@@ -52,21 +48,15 @@ export default async function YearPage({ params }: { params: { year: string } })
           <span className="font-semibold text-white">{lang === "ar" ? year.nameAr : year.name}</span>
         </div>
       </nav>
-
-      {yearSections.length > 0 && (
+      {sections.length > 0 && (
         <div className="mb-8 grid gap-5 sm:grid-cols-2">
-          {yearSections.map((sec) => {
+          {sections.map((sec) => {
             const count = yearSubjects.filter((s) => s.section === sec.slug).length;
             return (
-              <Link
-                key={sec.id}
-                href={`/y/${year.slug}/${sec.slug}`}
-                className="glass flex flex-col items-center justify-center p-8 text-center transition hover:scale-[1.01]"
-              >
-                <div className="text-5xl">📂</div>
+              <Link key={sec.id} href={`/y/${year.slug}/${sec.slug}`} className="glass p-8 text-center transition hover:scale-[1.01]">
+                <div className="text-5xl">📁</div>
                 <div className="mt-3 text-xl font-bold">{lang === "ar" && sec.nameAr ? sec.nameAr : sec.name}</div>
-                {sec.author && <div className="mt-1 text-sm text-emerald-300">{sec.author}</div>}
-                <div className="mt-2 text-xs opacity-70">
+                <div className="mt-1 text-xs opacity-70">
                   {count} {t(lang).subjects}
                 </div>
               </Link>
@@ -74,8 +64,7 @@ export default async function YearPage({ params }: { params: { year: string } })
           })}
         </div>
       )}
-
-      {!yearSections.length && !cards.length ? (
+      {!cards.length && !sections.length ? (
         <p className="py-16 text-center opacity-70">{t(lang).empty}</p>
       ) : cards.length > 0 ? (
         <SubjectGrid cards={cards} placeholder={t(lang).search} label={t(lang).files} none={t(lang).none} />

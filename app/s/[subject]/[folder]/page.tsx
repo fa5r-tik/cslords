@@ -12,6 +12,7 @@ export default async function FolderPage({ params }: { params: { subject: string
   const f = s?.folders.find((x) => x.slug === params.folder);
   if (!s || !f) notFound();
   const y = getYear(s.year, getYears(content));
+  const sec = s.section ? y.sections?.find((x) => x.slug === s.section) : undefined;
   return (
     <>
       <nav className="glass mb-6 flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
@@ -26,6 +27,12 @@ export default async function FolderPage({ params }: { params: { subject: string
           <Link href="/" className="hover:underline">{t(lang).home}</Link>
           <span className="opacity-50">/</span>
           <Link href={`/y/${y.slug}`} className="hover:underline">{lang === "ar" ? y.nameAr : y.name}</Link>
+          {sec && (
+            <>
+              <span className="opacity-50">/</span>
+              <Link href={`/y/${y.slug}/${sec.slug}`} className="hover:underline">{lang === "ar" && sec.nameAr ? sec.nameAr : sec.name}</Link>
+            </>
+          )}
           <span className="opacity-50">/</span>
           <Link href={`/s/${s.slug}`} className="hover:underline">{lang === "ar" && s.nameAr ? s.nameAr : s.name}</Link>
           <span className="opacity-50">/</span>
