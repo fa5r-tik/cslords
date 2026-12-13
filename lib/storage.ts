@@ -27,7 +27,7 @@ const ref = () => `ref=${encodeURIComponent(process.env.GITHUB_BRANCH || "data")
 
 const github: Adapter = {
   async read<T>(name: string, fallback: T) {
-    const r = await fetch(`${api(name)}?${ref()}`, { headers: hdr(true), next: { revalidate: 30 } });
+    const r = await fetch(`${api(name)}?${ref()}`, { headers: hdr(true), cache: "no-store" });
     if (!r.ok) return fallback;
     return (await r.json()) as T;
   },
@@ -66,6 +66,6 @@ export async function flushVisits() {
 }
 export function logVisit(entry: Record<string, unknown>) {
   buf.push({ ts: new Date().toISOString(), ...entry });
-  if (buf.length >= 20) void flushVisits();
-  else if (!timer) timer = setTimeout(() => { timer = null; void flushVisits(); }, 60_000);
+  if (timer) { clearTimeout(timer); timer = null; }
+  void flushVisits();
 }
