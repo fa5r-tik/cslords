@@ -101,7 +101,7 @@ export const storage: Adapter = {
       return rows.reverse().map((x) => ({ ts: x.ts, action: x.action, username: x.username, target: x.target, after: x.after_data, ip: x.ip, ua: x.ua })) as T;
     }
     if (name.startsWith("visit-log-")) {
-      const rows = await sbGet<any[]>("visit_logs?order=ts.desc&limit=1000");
+      const rows = await sbGet<any[]>("visit_logs?order=ts.desc&limit=5000");
       if (!rows) return fallback;
       return rows.reverse().map((x) => ({ ts: x.ts, type: x.type, path: x.path, subject: x.subject, folder: x.folder, file: x.file, ip: x.ip, ua: x.ua })) as T;
     }
@@ -140,11 +140,15 @@ export const storage: Adapter = {
   },
 };
 
-export function logVisit(entry: Record<string, unknown>) {
+export async function logVisit(entry: Record<string, unknown>) {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) return;
-  void sbPost(
-    "visit_logs",
-    [{ ts: new Date().toISOString(), type: entry.type || "page_view", path: entry.path || null, subject: entry.subject || null, folder: entry.folder || null, file: entry.file || null, ip: entry.ip || null, ua: entry.ua || null }],
-    "return=minimal"
-  ).catch(() => {});
+  try {
+    await sbPost(
+      "visit_logs",
+      [{ ts: new Date().toISOString(), type: entry.type || "page_view", path: entry.path || null, subject: entry.subject || null, folder: entry.folder || null, file: entry.file || null, ip: entry.ip || null, ua: entry.ua || null }],
+      "return=minimal"
+    );
+  } catch {
+    // ignore
+  }
 }
