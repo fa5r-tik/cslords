@@ -140,6 +140,41 @@ export const storage: Adapter = {
   },
 };
 
+export type VisitAnalytics = {
+  totalVisits: number;
+  totalClicks: number;
+  uniqueIps: number;
+  uniqueVisitors: number;
+  onlineNow: number;
+};
+
+export async function getVisitAnalytics(windowMinutes = 5): Promise<VisitAnalytics | null> {
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) return null;
+  try {
+    const r = await fetch(sbUrl("rpc/get_visit_analytics"), {
+      method: "POST",
+      headers: sbHdr(),
+      body: JSON.stringify({ window_minutes: windowMinutes }),
+      cache: "no-store",
+    });
+    if (r.ok) {
+      const d = await r.json();
+      if (d && typeof d.total_visits === "number") {
+        return {
+          totalVisits: d.total_visits,
+          totalClicks: d.total_clicks ?? 0,
+          uniqueIps: d.unique_ips ?? 0,
+          uniqueVisitors: d.unique_visitors ?? d.unique_ips ?? 0,
+          onlineNow: d.online_now ?? 0,
+        };
+      }
+    }
+  } catch (err) {
+    console.error("getVisitAnalytics RPC error:", err);
+  }
+  return null;
+}
+
 export async function getVisitCounts(): Promise<{ totalVisits: number; totalClicks: number } | null> {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) return null;
   const countOf = async (q: string) => {
@@ -161,13 +196,27 @@ export async function getVisitCounts(): Promise<{ totalVisits: number; totalClic
 
 export async function logVisit(entry: Record<string, unknown>) {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) return;
+  const row: Record<string, unknown> = {
+    ts: new Date().toISOString(),
+    type: entry.type || "page_view",
+    path: entry.path || null,
+    subject: entry.subject || null,
+    folder: entry.folder || null,
+    file: entry.file || null,
+    ip: entry.ip || null,
+    ua: entry.ua || null,
+    visitor_id: entry.visitorId || null,
+    session_id: entry.sessionId || null,
+  };
   try {
-    await sbPost(
-      "visit_logs",
-      [{ ts: new Date().toISOString(), type: entry.type || "page_view", path: entry.path || null, subject: entry.subject || null, folder: entry.folder || null, file: entry.file || null, ip: entry.ip || null, ua: entry.ua || null }],
-      "return=minimal"
-    );
-  } catch {
-    // ignore
+    await sbPost("visit_logs", [row], "return=minimal");
+  } catch (err) {
+    // Fallback if visitor_id/session_id columns are not migrated yet
+    try {
+      const { visitor_id: _v, session_id: _s, ...legacyRow } = row;
+      await sbPost("visit_logs", [legacyRow], "return=minimal");
+    } catch (innerErr) {
+      console.error("logVisit failed:", innerErr || err);
+    }
   }
 }

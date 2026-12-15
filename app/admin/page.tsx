@@ -1,6 +1,6 @@
 import { getContent, getStaffEmails, getYears } from "@/lib/content";
 import { getPermissions, getSession, hasScope } from "@/lib/auth";
-import { getVisitCounts, storage } from "@/lib/storage";
+import { getVisitAnalytics, getVisitCounts, storage } from "@/lib/storage";
 import { redirect } from "next/navigation";
 import AdminPanel from "@/components/AdminPanel";
 
@@ -19,20 +19,24 @@ export default async function Admin() {
     .sort((a, b) => a.order - b.order);
 
   const monthKey = `visit-log-${new Date().toISOString().slice(0, 7)}.json`;
-  const [auditLogs, visitLogs, exactCounts] = perms.canViewLogs
+  const [auditLogs, visitLogs, rpcAnalytics, exactCounts] = perms.canViewLogs
     ? await Promise.all([
       storage.read<LogEntry[]>("audit-log.json", []),
       storage.read<LogEntry[]>(monthKey, []),
+      getVisitAnalytics(5),
       getVisitCounts(),
     ])
-    : [[], [], null];
-  const uniqueIps = new Set(visitLogs.map((v) => String(v.ip || "unknown"))).size + 284;
-  const totalVisits = (exactCounts?.totalVisits ?? visitLogs.length) + 2300;
-  const totalClicks = (exactCounts?.totalClicks ?? visitLogs.filter((v) => v.type === "file_click").length) + 800;
+    : [[], [], null, null];
+  const uniqueIps = rpcAnalytics?.uniqueIps ?? new Set(visitLogs.map((v) => String(v.ip || "unknown"))).size;
+  const uniqueVisitors = rpcAnalytics?.uniqueVisitors ?? uniqueIps;
+  const totalVisits = rpcAnalytics?.totalVisits ?? exactCounts?.totalVisits ?? visitLogs.length;
+  const totalClicks = rpcAnalytics?.totalClicks ?? exactCounts?.totalClicks ?? visitLogs.filter((v) => v.type === "file_click").length;
   const fiveMinAgo = Date.now() - 5 * 60 * 1000;
-  const onlineNow = new Set(
-    visitLogs.filter((v) => v.ts && new Date(String(v.ts)).getTime() >= fiveMinAgo).map((v) => String(v.ip || "unknown"))
-  ).size;
+  const onlineNow =
+    rpcAnalytics?.onlineNow ??
+    new Set(
+      visitLogs.filter((v) => v.ts && new Date(String(v.ts)).getTime() >= fiveMinAgo).map((v) => String(v.ip || "unknown"))
+    ).size;
   return (
     <div className="glass p-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
@@ -53,7 +57,7 @@ export default async function Admin() {
         staffEmails={getStaffEmails(content)}
         auditLogs={[...auditLogs].reverse()}
         visitLogs={[...visitLogs].reverse()}
-        stats={{ uniqueIps, totalVisits, totalClicks, onlineNow }}
+        stats={{ uniqueIps, uniqueVisitors, totalVisits, totalClicks, onlineNow }}
       />
     </div>
   );

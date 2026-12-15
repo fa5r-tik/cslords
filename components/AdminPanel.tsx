@@ -26,7 +26,7 @@ export default function AdminPanel({
   staffEmails = [],
   auditLogs = [],
   visitLogs = [],
-  stats = { uniqueIps: 0, totalVisits: 0, totalClicks: 0, onlineNow: 0 },
+  stats = { uniqueIps: 0, uniqueVisitors: 0, totalVisits: 0, totalClicks: 0, onlineNow: 0 },
 }: {
   role?: string;
   permissions?: Permissions;
@@ -37,7 +37,7 @@ export default function AdminPanel({
   staffEmails?: StaffEmail[];
   auditLogs?: Record<string, unknown>[];
   visitLogs?: Record<string, unknown>[];
-  stats?: { uniqueIps: number; totalVisits: number; totalClicks: number; onlineNow?: number };
+  stats?: { uniqueIps: number; uniqueVisitors?: number; totalVisits: number; totalClicks: number; onlineNow?: number };
 }) {
   const router = useRouter();
   const [section, setSection] = useState<"content" | "staff" | "logs" | "exams" | "users">("content");
@@ -118,10 +118,11 @@ export default function AdminPanel({
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
+    if (!permissions.canViewLogs) return;
     let active = true;
     let inFlight = false;
     const id = setInterval(async () => {
-      if (inFlight || !active) return;
+      if (inFlight || !active || document.visibilityState !== "visible") return;
       inFlight = true;
       try {
         const r = await fetch(`/api/admin/logs?t=${Date.now()}`, { cache: "no-store" });
@@ -135,12 +136,12 @@ export default function AdminPanel({
       } finally {
         inFlight = false;
       }
-    }, 1000);
+    }, 3000);
     return () => {
       active = false;
       clearInterval(id);
     };
-  }, []);
+  }, [permissions.canViewLogs]);
   const [busy, setBusy] = useState(false);
 
   function onYearChange(nextYear: string) {
@@ -499,6 +500,16 @@ export default function AdminPanel({
             👥 Users & Permissions
           </button>
         )}
+        <button
+          type="button"
+          onClick={async () => {
+            await fetch("/api/admin/logout", { method: "POST" }).catch(() => {});
+            router.push("/admin/login");
+          }}
+          className="ml-auto rounded-lg bg-red-500/20 px-4 py-2 font-semibold text-red-300 transition hover:bg-red-500/30"
+        >
+          Logout
+        </button>
       </div>
 
       {section === "users" && role === "owner" && (
@@ -1118,7 +1129,7 @@ export default function AdminPanel({
             </button>
           </div>
         </div>
-        <div className="mb-3 grid grid-cols-2 gap-2 text-center text-xs sm:grid-cols-4">
+        <div className="mb-3 grid grid-cols-2 gap-2 text-center text-xs sm:grid-cols-5">
           <div className="rounded-lg bg-black/40 p-2.5">
             <div className="flex items-center justify-center gap-1.5 text-lg font-bold text-green-400">
               <span className="h-2 w-2 animate-pulse rounded-full bg-green-400" />
@@ -1127,8 +1138,12 @@ export default function AdminPanel({
             <div className="opacity-70">Online Now (5m)</div>
           </div>
           <div className="rounded-lg bg-black/40 p-2.5">
+            <div className="text-lg font-bold text-teal-400">{liveStats.uniqueVisitors ?? liveStats.uniqueIps}</div>
+            <div className="opacity-70">Unique Visitors</div>
+          </div>
+          <div className="rounded-lg bg-black/40 p-2.5">
             <div className="text-lg font-bold text-emerald-400">{liveStats.uniqueIps}</div>
-            <div className="opacity-70">Unique Users (IPs)</div>
+            <div className="opacity-70">Unique IPs</div>
           </div>
           <div className="rounded-lg bg-black/40 p-2.5">
             <div className="text-lg font-bold text-sky-400">{liveStats.totalVisits}</div>

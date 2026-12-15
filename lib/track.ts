@@ -13,7 +13,7 @@ export function record(req: Request, event: Record<string, unknown>, extra: Reco
   const sid = jar.get("sid")?.value || crypto.randomUUID();
   if (!jar.get("vid")) jar.set("vid", vid, { maxAge: 31536000, httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
   if (!jar.get("sid")) jar.set("sid", sid, { maxAge: 1800, httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
-  logVisit({
+  return logVisit({
     ...event, ...extra, visitorId: vid, sessionId: sid, ip: clientIp(req.headers),
     country: req.headers.get("x-vercel-ip-country"), city: req.headers.get("x-vercel-ip-city"),
     browser: p.browser.name, os: p.os.name, device: p.device.type || "desktop",
