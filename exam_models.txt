@@ -1,0 +1,880 @@
+=====================================================================
+STRUCTURE OF PROGRAMMING (C++) - EXAM QUESTION BANK
+3 MODELS x 25 MULTIPLE-CHOICE QUESTIONS (75 questions total)
+=====================================================================
+
+INSTRUCTIONS FOR THE AI AGENT (website builder):
+- Create 3 separate exams: Model 1, Model 2, Model 3.
+- Each exam has exactly 25 questions. Each question has 4 options (A, B, C, D) and exactly ONE correct answer.
+- Each question block has the format:
+    Q<number>. <question text>
+    (optional code block between [CODE] and [/CODE])
+    A) ...
+    B) ...
+    C) ...
+    D) ...
+    Correct Answer: <letter>
+    Explanation: <short explanation>
+- Show code blocks in monospace font and preserve line breaks / indentation.
+- Each question is worth 1 mark (total 25 per model).
+- Show the "Explanation" only after the student submits (review mode).
+- An ANSWER KEY table is provided at the end of each model.
+- Topics covered: C++ basics, data types, operators, casting, if/switch, loops, nested loops,
+  arrays (1D and 2D), strings, algorithms/flowcharts, number systems.
+
+
+#####################################################################
+MODEL 1
+#####################################################################
+
+Q1. Which tool translates a high-level language program into machine language?
+A) Assembler
+B) Compiler
+C) Text editor
+D) Debugger
+Correct Answer: B
+Explanation: Translator programs called compilers convert high-level languages (like C++) into machine language.
+
+Q2. Which language consists ultimately of strings of 0s and 1s?
+A) C++
+B) Assembly language
+C) Machine language
+D) High-level language
+Correct Answer: C
+Explanation: Machine language is the only language the computer directly understands; it is made of 0s and 1s.
+
+Q3. Who developed the C language at Bell Laboratories in 1972?
+A) Dennis Ritchie
+B) Bjarne Stroustrup
+C) James Gosling
+D) Guido van Rossum
+Correct Answer: A
+Explanation: Dennis Ritchie developed C in 1972. Bjarne Stroustrup created C++ in the early 1980s.
+
+Q4. Which of the following is a VALID identifier in C++?
+A) 2ndYear
+B) student-age
+C) _score1
+D) double
+Correct Answer: C
+Explanation: An identifier must start with a letter or underscore, contain only letters/digits/underscores, and not be a reserved word.
+
+Q5. What is the output of the following statement?
+[CODE]
+cout << 17 % 5;
+[/CODE]
+A) 3
+B) 2
+C) 3.4
+D) 12
+Correct Answer: B
+Explanation: % gives the remainder of the division: 17 = 3*5 + 2.
+
+Q6. What is the output of the following statement?
+[CODE]
+cout << 7 / 2;
+[/CODE]
+A) 3.5
+B) 4
+C) 3.0
+D) 3
+Correct Answer: D
+Explanation: int / int gives an int result (the fraction is truncated), so 7/2 = 3.
+
+Q7. What are the values of x and y after the following code runs?
+[CODE]
+int x = 5;
+int y = x++ + 2;
+[/CODE]
+A) y = 7, x = 6
+B) y = 8, x = 6
+C) y = 7, x = 5
+D) y = 8, x = 5
+Correct Answer: A
+Explanation: Post-increment uses the old value (5) in the expression, so y = 5 + 2 = 7, then x becomes 6.
+
+Q8. What is the output of the following code?
+[CODE]
+double d = 7 / 2;
+cout << d;
+[/CODE]
+A) 3.5
+B) 4
+C) 3
+D) 0.5
+Correct Answer: C
+Explanation: 7 / 2 is integer division = 3, then 3 is stored in the double d, so 3 is printed.
+
+Q9. What is the value of i after this statement?
+[CODE]
+int i = static_cast<int>(8.9);
+[/CODE]
+A) 9
+B) 8
+C) 8.9
+D) Compile error
+Correct Answer: B
+Explanation: Explicit casting to int truncates the fraction (it does not round).
+
+Q10. What is the final value of x?
+[CODE]
+int x = 10;
+x -= 3;
+x *= 2;
+[/CODE]
+A) 7
+B) 17
+C) 20
+D) 14
+Correct Answer: D
+Explanation: x = 10 - 3 = 7, then x = 7 * 2 = 14.
+
+Q11. Every statement in C++ must end with:
+A) ; (semicolon)
+B) : (colon)
+C) . (dot)
+D) , (comma)
+Correct Answer: A
+Explanation: Every C++ statement is terminated with a semicolon.
+
+Q12. Which header file is required to use the function pow(a, b)?
+A) <iostream>
+B) <string>
+C) <cmath>
+D) <iomanip>
+Correct Answer: C
+Explanation: pow() and other math functions need #include <cmath>.
+
+Q13. What is the output of the following statement?
+[CODE]
+cout << (5 > 3 && 2 > 4);
+[/CODE]
+A) 1
+B) 0
+C) true
+D) false
+Correct Answer: B
+Explanation: 5>3 is true but 2>4 is false, so true && false = false, which cout prints as 0.
+
+Q14. What is the output of the following code?
+[CODE]
+int score = 75;
+if (score >= 90) cout << "A";
+else if (score >= 80) cout << "B";
+else if (score >= 70) cout << "C";
+else cout << "F";
+[/CODE]
+A) A
+B) B
+C) F
+D) C
+Correct Answer: D
+Explanation: Conditions are checked from top to bottom; the first true one (score >= 70) runs, so C is printed.
+
+Q15. What is the output of the following code?
+[CODE]
+int x = 2;
+switch (x) {
+    case 1: cout << "A";
+    case 2: cout << "B";
+    case 3: cout << "C"; break;
+    default: cout << "D";
+}
+[/CODE]
+A) BC
+B) B
+C) C
+D) BCD
+Correct Answer: A
+Explanation: case 2 matches and prints B. There is no break, so execution falls through to case 3 and prints C, then break stops.
+
+Q16. What is the value of sum after the loop?
+[CODE]
+int sum = 0;
+for (int i = 1; i <= 4; i++)
+    sum += i;
+[/CODE]
+A) 6
+B) 4
+C) 10
+D) 24
+Correct Answer: C
+Explanation: 1 + 2 + 3 + 4 = 10.
+
+Q17. How many times does the body of this loop run?
+[CODE]
+int x = 10;
+do {
+    cout << x << endl;
+    x++;
+} while (x < 5);
+[/CODE]
+A) 0 times
+B) 1 time
+C) 5 times
+D) Infinite times
+Correct Answer: B
+Explanation: A do-while loop runs the body first, then checks the condition. The condition is false after the first run, so it runs exactly once.
+
+Q18. How many times does the cout statement execute?
+[CODE]
+for (int i = 1; i <= 3; i++)
+    for (int j = 1; j <= 4; j++)
+        cout << "*";
+[/CODE]
+A) 7
+B) 3
+C) 4
+D) 12
+Correct Answer: D
+Explanation: Total iterations = outer repeats x inner repeats = 3 x 4 = 12.
+
+Q19. What is the value of a[3]?
+[CODE]
+int a[5] = {4, 8, 15, 16, 23};
+[/CODE]
+A) 16
+B) 15
+C) 23
+D) 8
+Correct Answer: A
+Explanation: Indexes start at 0: a[0]=4, a[1]=8, a[2]=15, a[3]=16.
+
+Q20. If an array is declared as int arr[6];, what is the last valid index?
+A) 6
+B) 7
+C) 5
+D) 1
+Correct Answer: C
+Explanation: Valid indexes go from 0 to size - 1, so the last valid index is 5.
+
+Q21. What is the value of g[1][2]?
+[CODE]
+int g[2][3] = { {5, 8, 2}, {7, 1, 9} };
+[/CODE]
+A) 1
+B) 9
+C) 2
+D) 8
+Correct Answer: B
+Explanation: g[1] is the second row {7, 1, 9}, and index 2 in that row is 9.
+
+Q22. What is the value of t.length() ?
+[CODE]
+string t = "Hi there";
+[/CODE]
+A) 7
+B) 9
+C) 6
+D) 8
+Correct Answer: D
+Explanation: length() counts every character including the space: H,i,space,t,h,e,r,e = 8.
+
+Q23. Which flowchart symbol is used for a decision (Yes/No question)?
+A) Diamond
+B) Oval
+C) Rectangle
+D) Parallelogram
+Correct Answer: A
+Explanation: Diamond = decision, Oval = Start/End, Rectangle = process, Parallelogram = input/output.
+
+Q24. What is the decimal value of the binary number (1101)2 ?
+A) 11
+B) 12
+C) 13
+D) 15
+Correct Answer: C
+Explanation: 1x8 + 1x4 + 0x2 + 1x1 = 13.
+
+Q25. What is the output of the following program?
+[CODE]
+int m[3][3] = { {1,2,3}, {4,5,6}, {7,8,9} };
+int sum = 0;
+for (int i = 0; i < 3; i++)
+    for (int j = 0; j < 3; j++)
+        if (j >= i)
+            sum += m[i][j];
+cout << sum;
+[/CODE]
+A) 45
+B) 26
+C) 21
+D) 30
+Correct Answer: B
+Explanation: j >= i selects the diagonal and the elements above it: 1+2+3+5+6+9 = 26.
+
+--------------- ANSWER KEY - MODEL 1 ---------------
+Q1:B  Q2:C  Q3:A  Q4:C  Q5:B
+Q6:D  Q7:A  Q8:C  Q9:B  Q10:D
+Q11:A Q12:C Q13:B Q14:D Q15:A
+Q16:C Q17:B Q18:D Q19:A Q20:C
+Q21:B Q22:D Q23:A Q24:C Q25:B
+-----------------------------------------------------
+
+
+#####################################################################
+MODEL 2
+#####################################################################
+
+Q1. Assembly language is converted into machine language by:
+A) Compiler
+B) Interpreter
+C) Assembler
+D) Linker
+Correct Answer: C
+Explanation: Translator programs called assemblers convert assembly language to machine language.
+
+Q2. Which of the following is NOT a data type in C++?
+A) real
+B) int
+C) double
+D) char
+Correct Answer: A
+Explanation: C++ has int, double, float, char, bool, etc. There is no data type called "real".
+
+Q3. Who created C++ in the early 1980s at Bell Laboratories?
+A) Dennis Ritchie
+B) Ken Thompson
+C) Linus Torvalds
+D) Bjarne Stroustrup
+Correct Answer: D
+Explanation: C++ was created by Bjarne Stroustrup as an extension of C, adding object-oriented programming.
+
+Q4. Which of the following is an INVALID identifier?
+A) X12
+B) A B
+C) _x
+D) A_b
+Correct Answer: B
+Explanation: Identifiers cannot contain blank spaces.
+
+Q5. What is the output of the following statement?
+[CODE]
+cout << 23 % 5;
+[/CODE]
+A) 3
+B) 4
+C) 4.6
+D) 2
+Correct Answer: A
+Explanation: 23 = 4*5 + 3, so the remainder is 3.
+
+Q6. What is the output of the following statement?
+[CODE]
+cout << 9 / 2.0;
+[/CODE]
+A) 4
+B) 5
+C) 4.5
+D) 18
+Correct Answer: C
+Explanation: A double operand (2.0) forces decimal division, so the result is 4.5.
+
+Q7. What is the value of k at the end?
+[CODE]
+int i = 10;
+int j = i++;
+int k = ++i;
+[/CODE]
+A) 10
+B) 11
+C) 13
+D) 12
+Correct Answer: D
+Explanation: j = 10 and i becomes 11. Then ++i makes i = 12 and k = 12.
+
+Q8. Which header file is needed to use the stream manipulator setw()?
+A) <cmath>
+B) <iomanip>
+C) <string>
+D) <fstream>
+Correct Answer: B
+Explanation: Stream manipulators such as setw() and setprecision() are defined in <iomanip>.
+
+Q9. What does the following statement display?
+[CODE]
+cout << "Hello\nC++";
+[/CODE]
+A) "Hello" on one line and "C++" on the next line
+B) HelloC++ on the same line
+C) Hello\nC++ exactly as written
+D) A compile error
+Correct Answer: A
+Explanation: \n inside a string moves the output to a new line.
+
+Q10. Why is the following code invalid?
+[CODE]
+float f = 7.3;
+int z = 4;
+int x = f % z;
+[/CODE]
+A) Because z is an int
+B) Because x must be float
+C) Because the % operator requires integer operands
+D) Because f is not initialized
+Correct Answer: C
+Explanation: % is an integral operator. Cast f first, e.g. (int)f % z.
+
+Q11. What is the value of X after the following code?
+[CODE]
+int X = 28;
+X /= 4 + 5 * 2;
+[/CODE]
+A) 7
+B) 14
+C) 0
+D) 2
+Correct Answer: D
+Explanation: The right side is evaluated first: 4 + 10 = 14. Then X = 28 / 14 = 2.
+
+Q12. What is the value of the expression 2 + 3 * 4 - 6 / 2 ?
+A) 10
+B) 11
+C) 8
+D) 7
+Correct Answer: B
+Explanation: Multiplication and division first: 2 + 12 - 3 = 11.
+
+Q13. What is the value of the expression !(4 < 2) ?
+A) 1 (true)
+B) 0 (false)
+C) Error
+D) 4
+Correct Answer: A
+Explanation: 4 < 2 is false, so ! (not) makes it true (1).
+
+Q14. Which C++ expression checks that x is ODD?
+A) x % 2 == 0
+B) x / 2 == 1
+C) x % 2 != 0
+D) x % 2 > 1
+Correct Answer: C
+Explanation: An odd number leaves a non-zero remainder when divided by 2.
+
+Q15. What is the value of x?
+[CODE]
+int j = 5;
+int x = j > 0 ? 2 * j : 3 * j;
+[/CODE]
+A) 15
+B) 5
+C) 0
+D) 10
+Correct Answer: D
+Explanation: The condition j > 0 is true, so the conditional operator gives 2*j = 10.
+
+Q16. What is the value of f when x = 7?
+[CODE]
+switch (x % 4) {
+    case 3: f = x + 1;   break;
+    case 2: f = -x + 2;  break;
+    case 1: f = 5*x + 2; break;
+    default: f = x * x;
+}
+[/CODE]
+A) 49
+B) 8
+C) 37
+D) 7
+Correct Answer: B
+Explanation: 7 % 4 = 3, so case 3 runs: f = 7 + 1 = 8.
+
+Q17. What is the value of sum after the loop?
+[CODE]
+int i = 1, sum = 0;
+while (i <= 5) {
+    sum += i * i;
+    i++;
+}
+[/CODE]
+A) 55
+B) 15
+C) 225
+D) 30
+Correct Answer: A
+Explanation: 1 + 4 + 9 + 16 + 25 = 55.
+
+Q18. Which of the following loops is an infinite loop?
+A) for (int i = 1; i <= 3; i++) cout << i;
+B) int i = 1; while (i <= 3) { i++; }
+C) int i = 10; while (i >= 1) { sum += i; i++; }
+D) int i = 5; do { i--; } while (i > 0);
+Correct Answer: C
+Explanation: In option C, i starts at 10 and increases, so i >= 1 is always true and the loop never stops.
+
+Q19. What is the value of sum after the loop?
+[CODE]
+int sum = 0;
+for (int i = 1; ; i++) {
+    if (i > 5) break;
+    sum += i;
+}
+[/CODE]
+A) 10
+B) 21
+C) 5
+D) 15
+Correct Answer: D
+Explanation: The loop adds 1+2+3+4+5 = 15, then break exits when i becomes 6.
+
+Q20. What is the output of the following code?
+[CODE]
+for (int j = 1; j <= 4; j++) {
+    if (j == 3) continue;
+    cout << j;
+}
+[/CODE]
+A) 12
+B) 124
+C) 1234
+D) 4
+Correct Answer: B
+Explanation: continue skips only the pass where j == 3, so the output is 1 2 4.
+
+Q21. What is the value of B[4] ?
+[CODE]
+int B[5] = {2, 7};
+[/CODE]
+A) 0
+B) 7
+C) Garbage value
+D) Compile error
+Correct Answer: A
+Explanation: If there are not enough initializers, the remaining (rightmost) elements become 0.
+
+Q22. Which of the following is a VALID array declaration?
+A) int M[2,3];
+B) int A{3};
+C) int M[2][3];
+D) int C[3] = {3, 2, 9, 8};
+Correct Answer: C
+Explanation: A 2D array needs separate brackets for rows and columns. Option D has too many initializers (error).
+
+Q23. What is the value of F[1][2] ?
+[CODE]
+int F[2][3] = { {2}, {5, 6} };
+[/CODE]
+A) 6
+B) 5
+C) 2
+D) 0
+Correct Answer: D
+Explanation: Row 1 is {5, 6, 0}; missing initializers become 0, so F[1][2] = 0.
+
+Q24. What is the result of the following comparison?
+[CODE]
+string a = "Hello";
+string b = "hello";
+bool r = (a == b);
+[/CODE]
+A) true
+B) false
+C) Compile error
+D) Depends on the length only
+Correct Answer: B
+Explanation: String comparison is case-sensitive: uppercase H and lowercase h are different characters.
+
+Q25. What is (10) in decimal converted to binary?
+A) (1010)2
+B) (1001)2
+C) (1100)2
+D) (0101)2
+Correct Answer: A
+Explanation: 10 / 2 = 5 r0, 5 / 2 = 2 r1, 2 / 2 = 1 r0, 1 / 2 = 0 r1. Reading remainders from bottom to top: 1010.
+
+--------------- ANSWER KEY - MODEL 2 ---------------
+Q1:C  Q2:A  Q3:D  Q4:B  Q5:A
+Q6:C  Q7:D  Q8:B  Q9:A  Q10:C
+Q11:D Q12:B Q13:A Q14:C Q15:D
+Q16:B Q17:A Q18:C Q19:D Q20:B
+Q21:A Q22:C Q23:D Q24:B Q25:A
+-----------------------------------------------------
+
+
+#####################################################################
+MODEL 3
+#####################################################################
+
+Q1. Which language is defined by the hardware design and is machine-dependent?
+A) Java
+B) C++
+C) C#
+D) Machine language
+Correct Answer: D
+Explanation: Machine language is defined by hardware design, so it is machine-dependent.
+
+Q2. Code::Blocks is:
+A) A programming language
+B) An IDE (Integrated Development Environment)
+C) An operating system
+D) A compiler language
+Correct Answer: B
+Explanation: Code::Blocks is the tool used to write, compile, and run C++ programs. C++ is the language.
+
+Q3. Where does the execution of every C++ program start?
+A) #include <iostream>
+B) return 0;
+C) main()
+D) using namespace std;
+Correct Answer: C
+Explanation: Execution always starts inside the main() function.
+
+Q4. What does #include <iostream> provide?
+A) Input and output tools such as cin and cout
+B) Mathematical functions
+C) String functions only
+D) Array functions
+Correct Answer: A
+Explanation: iostream provides input/output functionality (cin, cout).
+
+Q5. What is the output of the following code?
+[CODE]
+int age = 20;
+cout << "age";
+[/CODE]
+A) 20
+B) 0
+C) Compile error
+D) age
+Correct Answer: D
+Explanation: Text inside quotes is printed as it is. Without quotes, cout would print the value 20.
+
+Q6. The sizeof(char) is usually:
+A) 2 bytes
+B) 1 byte
+C) 4 bytes
+D) 8 bytes
+Correct Answer: B
+Explanation: A char is usually 8 bits = 1 byte.
+
+Q7. What is the value of a + b?
+[CODE]
+char a = 'A', b = 'B';   // ASCII codes: 'A' = 65, 'B' = 66
+cout << a + b;
+[/CODE]
+A) 1
+B) 3
+C) 131
+D) AB
+Correct Answer: C
+Explanation: Characters are converted to their ASCII codes in arithmetic: 65 + 66 = 131.
+
+Q8. What is the value of the expression 10 - 2 * 3 + 4 % 3 ?
+A) 5
+B) 1
+C) 9
+D) 4
+Correct Answer: A
+Explanation: 2*3 = 6 and 4%3 = 1 first, then 10 - 6 + 1 = 5.
+
+Q9. What is the value of X?
+[CODE]
+int X = 3;
+X += 4 + 5 * 2;
+[/CODE]
+A) 14
+B) 42
+C) 10
+D) 17
+Correct Answer: D
+Explanation: The right side = 4 + 10 = 14, then X = 3 + 14 = 17.
+
+Q10. What is the output of the following code?
+[CODE]
+double avg = 5 / 2;
+cout << avg;
+[/CODE]
+A) 2.5
+B) 2
+C) 3
+D) 0
+Correct Answer: B
+Explanation: 5 / 2 is integer division (2) before it is stored in the double. Use 5 / 2.0 to get 2.5.
+
+Q11. What is the value of ceil(3.2) ?
+A) 3
+B) 3.2
+C) 4
+D) 3.5
+Correct Answer: C
+Explanation: ceil() rounds up to the nearest integer, so 3.2 becomes 4.
+
+Q12. What is the value of the expression 7 != 3 + 4 ?
+A) 0 (false)
+B) 1 (true)
+C) 7
+D) Error
+Correct Answer: A
+Explanation: 3 + 4 = 7, so 7 != 7 is false (0).
+
+Q13. How do you write 3 < x <= 10 correctly in C++?
+A) 3 < x <= 10
+B) 3 < x || x <= 10
+C) x > 3 , x <= 10
+D) 3 < x && x <= 10
+Correct Answer: D
+Explanation: Both conditions must be true, so they are joined with && (and).
+
+Q14. What is the output of the following code?
+[CODE]
+bool isMember = true;
+int totalSpent = 120;
+if (isMember) {
+    if (totalSpent >= 100) cout << "20% discount";
+    else cout << "10% discount";
+} else {
+    cout << "No discount";
+}
+[/CODE]
+A) No discount
+B) 20% discount
+C) 10% discount
+D) Compile error
+Correct Answer: B
+Explanation: isMember is true, and totalSpent (120) >= 100, so the inner if prints 20% discount.
+
+Q15. Which situation is best handled with if / else if rather than switch?
+A) Selecting a menu option from the characters + - * /
+B) Converting a day number 1-7 to a day name
+C) Grade ranges such as score >= 90, score >= 80
+D) Choosing a month number 1-12
+Correct Answer: C
+Explanation: switch compares one value against exact constants. Ranges need if / else if.
+
+Q16. What is the output when month = 4?
+[CODE]
+switch (month) {
+    case 2: cout << "28 days"; break;
+    case 4: case 6: case 9: case 11:
+        cout << "30 days"; break;
+    default: cout << "31 days";
+}
+[/CODE]
+A) 30 days
+B) 28 days
+C) 31 days
+D) Nothing is printed
+Correct Answer: A
+Explanation: Stacked case labels 4, 6, 9, 11 share one block, so 30 days is printed.
+
+Q17. What is the output of the following code?
+[CODE]
+for (int i = 1; i <= 3; i++)
+    cout << i * 2 << " ";
+[/CODE]
+A) 1 2 3
+B) 2 4
+C) 2 4 6 8
+D) 2 4 6
+Correct Answer: D
+Explanation: i = 1, 2, 3 gives 2, 4, 6.
+
+Q18. A program uses the loop below. The user enters -5, then 0, then 8. How many times is the prompt "Enter a positive number: " displayed?
+[CODE]
+int n;
+do {
+    cout << "Enter a positive number: ";
+    cin >> n;
+} while (n <= 0);
+[/CODE]
+A) 2
+B) 3
+C) 1
+D) 8
+Correct Answer: B
+Explanation: -5 and 0 are both <= 0, so the loop repeats. 8 stops it. Total prompts = 3.
+
+Q19. How many stars are printed in total?
+[CODE]
+for (int row = 1; row <= 5; row++) {
+    for (int col = 1; col <= row; col++)
+        cout << "*";
+    cout << endl;
+}
+[/CODE]
+A) 5
+B) 10
+C) 15
+D) 25
+Correct Answer: C
+Explanation: 1 + 2 + 3 + 4 + 5 = 15 stars.
+
+Q20. What is the final value of sum when n = 3?
+[CODE]
+int n = 3, sum = 0;
+for (int i = 1; i <= n; i++)
+    for (int j = 1; j <= n; j++)
+        sum = sum + i * j;
+[/CODE]
+A) 36
+B) 18
+C) 9
+D) 12
+Correct Answer: A
+Explanation: (1+2+3) x (1+2+3) = 6 x 6 = 36.
+
+Q21. How many prime numbers are there between 2 and 20 (inclusive)?
+A) 7
+B) 9
+C) 10
+D) 8
+Correct Answer: D
+Explanation: The primes are 2, 3, 5, 7, 11, 13, 17, 19 = 8 numbers.
+
+Q22. What is the output of the following code?
+[CODE]
+int a[5] = {10, 20, 30, 40, 50};
+for (int i = 4; i >= 0; i--)
+    cout << a[i] << " ";
+[/CODE]
+A) 10 20 30 40 50
+B) 50 40 30 20 10
+C) 40 30 20 10
+D) 50
+Correct Answer: B
+Explanation: The loop starts at the last index (4) and counts down to 0, printing the array in reverse.
+
+Q23. What is the output of the following code?
+[CODE]
+int temp[6] = {22, 31, 27, 35, 29, 18};
+int maxVal = temp[0], pos = 0;
+for (int i = 1; i < 6; i++) {
+    if (temp[i] > maxVal) {
+        maxVal = temp[i];
+        pos = i;
+    }
+}
+cout << pos;
+[/CODE]
+A) 2
+B) 4
+C) 3
+D) 5
+Correct Answer: C
+Explanation: The largest value is 35, which is stored at index 3.
+
+Q24. The user enters 3 6 1 4 2 5 into a 2x3 matrix (row by row). What is the sum of Row 1 (the second row)?
+A) 11
+B) 10
+C) 21
+D) 7
+Correct Answer: A
+Explanation: The matrix is {3,6,1} and {4,2,5}. Row 1 = 4 + 2 + 5 = 11.
+
+Q25. In the library problem, the penalty is 1.5 LE for each late day. What is the penalty for returning books 4 days late?
+A) 5.5
+B) 1.5
+C) 4
+D) 6
+Correct Answer: D
+Explanation: Penalty = Days x 1.5 = 4 x 1.5 = 6.
+
+--------------- ANSWER KEY - MODEL 3 ---------------
+Q1:D  Q2:B  Q3:C  Q4:A  Q5:D
+Q6:B  Q7:C  Q8:A  Q9:D  Q10:B
+Q11:C Q12:A Q13:D Q14:B Q15:C
+Q16:A Q17:D Q18:B Q19:C Q20:A
+Q21:D Q22:B Q23:C Q24:A Q25:D
+-----------------------------------------------------
+
+END OF FILE
