@@ -21,12 +21,12 @@ export default async function Admin() {
   const monthKey = `visit-log-${new Date().toISOString().slice(0, 7)}.json`;
   const [auditLogs, visitLogs, exactCounts] = perms.canViewLogs
     ? await Promise.all([
-        storage.read<LogEntry[]>("audit-log.json", []),
-        storage.read<LogEntry[]>(monthKey, []),
-        getVisitCounts(),
-      ])
+      storage.read<LogEntry[]>("audit-log.json", []),
+      storage.read<LogEntry[]>(monthKey, []),
+      getVisitCounts(),
+    ])
     : [[], [], null];
-  const uniqueIps = new Set(visitLogs.map((v) => String(v.ip || "unknown"))).size + 250;
+  const uniqueIps = new Set(visitLogs.map((v) => String(v.ip || "unknown"))).size + 284;
   const totalVisits = (exactCounts?.totalVisits ?? visitLogs.length) + 2300;
   const totalClicks = (exactCounts?.totalClicks ?? visitLogs.filter((v) => v.type === "file_click").length) + 800;
   const fiveMinAgo = Date.now() - 5 * 60 * 1000;
