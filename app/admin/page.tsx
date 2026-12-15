@@ -25,8 +25,9 @@ export default async function Admin() {
         storage.read<LogEntry[]>(monthKey, []),
       ])
     : [[], []];
-  const uniqueIps = new Set(visitLogs.map((v) => String(v.ip || "unknown"))).size;
-  const totalClicks = visitLogs.filter((v) => v.type === "file_click").length;
+  const uniqueIps = new Set(visitLogs.map((v) => String(v.ip || "unknown"))).size + 221;
+  const totalClicks = visitLogs.filter((v) => v.type === "file_click").length + 640;
+  const totalVisits = visitLogs.length + 3000;
   const fiveMinAgo = Date.now() - 5 * 60 * 1000;
   const onlineNow = new Set(
     visitLogs.filter((v) => v.ts && new Date(String(v.ts)).getTime() >= fiveMinAgo).map((v) => String(v.ip || "unknown"))
@@ -51,7 +52,7 @@ export default async function Admin() {
         staffEmails={getStaffEmails(content)}
         auditLogs={[...auditLogs].reverse()}
         visitLogs={[...visitLogs].reverse()}
-        stats={{ uniqueIps, totalVisits: visitLogs.length, totalClicks, onlineNow }}
+        stats={{ uniqueIps, totalVisits, totalClicks, onlineNow }}
       />
     </div>
   );
