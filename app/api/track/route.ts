@@ -7,6 +7,6 @@ export async function POST(req: Request) {
   if (!b.success) return NextResponse.json({ ok: false }, { status: 400 });
   const segs = b.data.path.split("/").filter(Boolean);
   const type = segs[0] === "s" ? (segs.length > 2 ? "folder_view" : "page_view") : "page_view";
-  record(req, { type, path: b.data.path, referrer: b.data.referrer }, { screen: b.data.screen, tz: b.data.tz });
+  await record(req, { type, path: b.data.path, referrer: b.data.referrer }, { screen: b.data.screen, tz: b.data.tz });
   return NextResponse.json({ ok: true });
 }
