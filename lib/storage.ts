@@ -148,11 +148,14 @@ export async function getVisitCounts(): Promise<{ totalVisits: number; totalClic
       headers: sbHdr("count=exact"),
       cache: "no-store",
     });
+    if (!r.ok) return null;
     const range = r.headers.get("content-range") || "";
+    if (!range.includes("/")) return null;
     const total = Number(range.split("/")[1]);
-    return Number.isFinite(total) ? total : 0;
+    return Number.isFinite(total) ? total : null;
   };
   const [totalVisits, totalClicks] = await Promise.all([countOf(""), countOf("&type=eq.file_click")]);
+  if (totalVisits === null || totalClicks === null) return null;
   return { totalVisits, totalClicks };
 }
 
