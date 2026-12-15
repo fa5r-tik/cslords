@@ -48,7 +48,43 @@ const github: Adapter = {
   },
 };
 
-export const storage: Adapter = process.env.STORAGE_MODE === "github" ? github : local;
+const supabase: Adapter = {
+  async read<T>(name: string, fallback: T) {
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_KEY;
+    if (!url || !key) return fallback;
+    const r = await fetch(`${url}/rest/v1/app_store?key=eq.${encodeURIComponent(name)}&select=data`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      cache: "no-store",
+    });
+    if (!r.ok) return fallback;
+    const rows = (await r.json()) as { data: T }[];
+    return rows.length ? rows[0].data : fallback;
+  },
+  async write(name, data) {
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_KEY;
+    if (!url || !key) throw new Error("Missing SUPABASE_URL or SUPABASE_KEY");
+    const r = await fetch(`${url}/rest/v1/app_store?on_conflict=key`, {
+      method: "POST",
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates",
+      },
+      body: JSON.stringify({ key: name, data, updated_at: new Date().toISOString() }),
+    });
+    if (!r.ok) throw new Error(`Supabase write failed: ${r.status}`);
+  },
+};
+
+export const storage: Adapter =
+  process.env.STORAGE_MODE === "supabase"
+    ? supabase
+    : process.env.STORAGE_MODE === "github"
+    ? github
+    : local;
 
 // ---- Batched visit log, rotated monthly (visit-log-YYYY-MM.json) ----
 const buf: unknown[] = [];
