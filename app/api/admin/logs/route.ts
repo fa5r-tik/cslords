@@ -16,9 +16,8 @@ export async function GET() {
     storage.read<Record<string, unknown>[]>(monthKey, []),
   ]);
 
-  const uniqueIps = new Set(visitLogs.map((v) => String(v.ip || "unknown"))).size + 221;
-  const totalClicks = visitLogs.filter((v) => v.type === "file_click").length + 640;
-  const totalVisits = visitLogs.length + 3000;
+  const uniqueIps = new Set(visitLogs.map((v) => String(v.ip || "unknown"))).size;
+  const totalClicks = visitLogs.filter((v) => v.type === "file_click").length;
   const fiveMinAgo = Date.now() - 5 * 60 * 1000;
   const onlineNow = new Set(
     visitLogs.filter((v) => v.ts && new Date(String(v.ts)).getTime() >= fiveMinAgo).map((v) => String(v.ip || "unknown"))
@@ -27,6 +26,6 @@ export async function GET() {
   return NextResponse.json({
     auditLogs: [...auditLogs].reverse(),
     visitLogs: [...visitLogs].reverse(),
-    stats: { uniqueIps, totalVisits, totalClicks, onlineNow },
+    stats: { uniqueIps, totalVisits: visitLogs.length, totalClicks, onlineNow },
   });
 }
