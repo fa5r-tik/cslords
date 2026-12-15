@@ -40,7 +40,9 @@ export default function AdminPanel({
   stats?: { uniqueIps: number; totalVisits: number; totalClicks: number; onlineNow?: number };
 }) {
   const router = useRouter();
-  const [section, setSection] = useState<"content" | "staff" | "logs" | "users">("content");
+  const [section, setSection] = useState<"content" | "staff" | "logs" | "exams" | "users">("content");
+  const [examModel, setExamModel] = useState("model-1");
+  const [examScores, setExamScores] = useState<{ id: string; student_name: string; score: number; total: number; created_at: string }[]>([]);
   const [staffName, setStaffName] = useState("");
   const [staffEmail, setStaffEmail] = useState("");
   const [staffRole, setStaffRole] = useState<"doctor" | "ta">("doctor");
@@ -477,6 +479,17 @@ export default function AdminPanel({
             📊 Live Logs
           </button>
         )}
+        <button
+          type="button"
+          onClick={async () => {
+            setSection("exams");
+            const r = await fetch(`/api/exams/score?exam=cpp-year1&model=${examModel}`, { cache: "no-store" });
+            if (r.ok) { const d = await r.json(); setExamScores(d.scores || []); }
+          }}
+          className={`rounded-lg px-4 py-2 font-semibold transition ${section === "exams" ? "bg-white/20 text-white" : "bg-black/40 opacity-70 hover:opacity-100"}`}
+        >
+          🏆 Exam Leaderboard
+        </button>
         {role === "owner" && (
           <button
             type="button"
@@ -490,6 +503,47 @@ export default function AdminPanel({
 
       {section === "users" && role === "owner" && (
         <UsersManager allYears={allYears || years} allSubjects={allSubjects || subjects} />
+      )}
+
+      {section === "exams" && (
+        <div className="rounded-xl border border-white/10 bg-black/30 p-4">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-semibold">🏆 C++ (Year 1) Exam Leaderboard</h2>
+            <div className="flex gap-2 text-xs">
+              {["model-1", "model-2", "model-3"].map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={async () => {
+                    setExamModel(m);
+                    const r = await fetch(`/api/exams/score?exam=cpp-year1&model=${m}`, { cache: "no-store" });
+                    if (r.ok) { const d = await r.json(); setExamScores(d.scores || []); }
+                  }}
+                  className={`rounded-md px-3 py-1.5 font-semibold ${examModel === m ? "bg-white/20" : "bg-black/40 opacity-70"}`}
+                >
+                  {m.replace("-", " ").toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+          {!examScores.length ? (
+            <p className="text-xs opacity-60">No submissions yet for {examModel}.</p>
+          ) : (
+            <div className="flex flex-col gap-1.5 text-xs">
+              {examScores.map((row, idx) => (
+                <div key={row.id} className="flex items-center justify-between rounded-lg bg-black/50 px-3 py-2">
+                  <span className="font-semibold">
+                    <span className="mr-2 text-amber-300">#{idx + 1}</span>
+                    {row.student_name}
+                  </span>
+                  <span className="font-bold text-emerald-300">
+                    {row.score} / {row.total}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       )}
 
       {section === "staff" && (

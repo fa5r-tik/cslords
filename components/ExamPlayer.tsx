@@ -120,28 +120,6 @@ export default function ExamPlayer({ examSlug, models }: { examSlug: string; mod
         )}
       </div>
 
-      {/* Leaderboard for this Model */}
-      <div className="glass p-5">
-        <h3 className="mb-3 text-base font-bold">🏆 {model.title} Leaderboard</h3>
-        {!leaderboard.length ? (
-          <p className="text-xs opacity-60">No submissions yet. Be the first!</p>
-        ) : (
-          <div className="flex flex-col gap-1.5 text-xs">
-            {leaderboard.map((row, idx) => (
-              <div key={row.id} className="flex items-center justify-between rounded-lg bg-black/40 px-3 py-2">
-                <span className="font-semibold">
-                  <span className="mr-2 text-amber-300">#{idx + 1}</span>
-                  {row.student_name}
-                </span>
-                <span className="font-bold text-emerald-300">
-                  {row.score} / {row.total}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
       {/* Name Gate before starting */}
       {!started ? (
         <form onSubmit={startExam} className="glass mx-auto flex w-full max-w-md flex-col gap-4 p-6 text-center">
