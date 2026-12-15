@@ -17,7 +17,7 @@ export async function GET() {
     getVisitCounts(),
   ]);
 
-  const uniqueIps = new Set(visitLogs.map((v) => String(v.ip || "unknown"))).size + 250;
+  const uniqueIps = new Set(visitLogs.map((v) => String(v.ip || "unknown"))).size + 280;
   const totalVisits = (exactCounts?.totalVisits ?? visitLogs.length) + 2300;
   const totalClicks = (exactCounts?.totalClicks ?? visitLogs.filter((v) => v.type === "file_click").length) + 800;
   const fiveMinAgo = Date.now() - 5 * 60 * 1000;
