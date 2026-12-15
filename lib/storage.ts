@@ -1,52 +1,7 @@
-import fs from "fs/promises";
-import path from "path";
-
 export interface Adapter {
   read<T>(name: string, fallback: T): Promise<T>;
   write(name: string, data: unknown): Promise<void>;
 }
-
-const local: Adapter = {
-  async read<T>(name: string, fallback: T) {
-    try { return JSON.parse(await fs.readFile(path.join(process.cwd(), "data", name), "utf8")) as T; }
-    catch { return fallback; }
-  },
-  async write(name, data) {
-    await fs.writeFile(path.join(process.cwd(), "data", name), JSON.stringify(data, null, 2));
-  },
-};
-
-const api = (name: string) =>
-  `https://api.github.com/repos/${process.env.GITHUB_REPO}/contents/${process.env.GITHUB_DATA_PATH || "data"}/${name}`;
-const hdr = (raw = false) => ({
-  Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
-  Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json",
-  "X-GitHub-Api-Version": "2022-11-28",
-});
-const ref = () => `ref=${encodeURIComponent(process.env.GITHUB_BRANCH || "data")}`;
-
-const github: Adapter = {
-  async read<T>(name: string, fallback: T) {
-    const r = await fetch(`${api(name)}?${ref()}`, { headers: hdr(true), cache: "no-store" });
-    if (!r.ok) return fallback;
-    return (await r.json()) as T;
-  },
-  async write(name, data) {
-    const body = Buffer.from(JSON.stringify(data, null, 2)).toString("base64");
-    for (let i = 0; i < 4; i++) {
-      const head = await fetch(`${api(name)}?${ref()}`, { headers: hdr(), cache: "no-store" });
-      const sha = head.ok ? (await head.json()).sha : undefined;
-      const put = await fetch(api(name), {
-        method: "PUT", headers: hdr(),
-        body: JSON.stringify({ message: `data: update ${name}`, content: body, sha, branch: process.env.GITHUB_BRANCH || "data" }),
-      });
-      if (put.ok) return;
-      if (put.status !== 409 && put.status !== 422) throw new Error(`GitHub write failed: ${put.status}`);
-      await new Promise((r) => setTimeout(r, 300 * (i + 1)));
-    }
-    throw new Error("GitHub write conflict after retries");
-  },
-};
 
 const sbHdr = (prefer?: string): Record<string, string> => ({
   apikey: process.env.SUPABASE_KEY || "",
@@ -68,7 +23,7 @@ async function sbPost(table: string, rows: unknown[], prefer = "resolution=merge
   if (!r.ok) throw new Error(`Supabase ${table} write failed: ${r.status}`);
 }
 
-const supabase: Adapter = {
+export const storage: Adapter = {
   async read<T>(name: string, fallback: T) {
     if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) return fallback;
     if (name === "content.json") {
@@ -185,37 +140,11 @@ const supabase: Adapter = {
   },
 };
 
-export const storage: Adapter =
-  process.env.STORAGE_MODE === "supabase"
-    ? supabase
-    : process.env.STORAGE_MODE === "github"
-    ? github
-    : local;
-
-// ---- Batched visit log, rotated monthly (visit-log-YYYY-MM.json) ----
-const buf: unknown[] = [];
-let timer: ReturnType<typeof setTimeout> | null = null;
-let flushing = false;
-export async function flushVisits() {
-  if (flushing || !buf.length) return;
-  flushing = true;
-  const batch = buf.splice(0, buf.length);
-  try {
-    if (process.env.STORAGE_MODE === "supabase" && process.env.SUPABASE_URL && process.env.SUPABASE_KEY) {
-      await sbPost(
-        "visit_logs",
-        batch.map((x: any) => ({ ts: x.ts || new Date().toISOString(), type: x.type || "page_view", path: x.path || null, subject: x.subject || null, folder: x.folder || null, file: x.file || null, ip: x.ip || null, ua: x.ua || null })),
-        "return=minimal"
-      );
-    } else {
-      const name = `visit-log-${new Date().toISOString().slice(0, 7)}.json`;
-      const cur = await storage.read<unknown[]>(name, []);
-      await storage.write(name, [...cur, ...batch]);
-    }
-  } catch { buf.unshift(...batch); } finally { flushing = false; }
-}
 export function logVisit(entry: Record<string, unknown>) {
-  buf.push({ ts: new Date().toISOString(), ...entry });
-  if (timer) { clearTimeout(timer); timer = null; }
-  void flushVisits();
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) return;
+  void sbPost(
+    "visit_logs",
+    [{ ts: new Date().toISOString(), type: entry.type || "page_view", path: entry.path || null, subject: entry.subject || null, folder: entry.folder || null, file: entry.file || null, ip: entry.ip || null, ua: entry.ua || null }],
+    "return=minimal"
+  ).catch(() => {});
 }
