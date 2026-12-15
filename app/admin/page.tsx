@@ -26,9 +26,9 @@ export default async function Admin() {
         getVisitCounts(),
       ])
     : [[], [], null];
-  const uniqueIps = new Set(visitLogs.map((v) => String(v.ip || "unknown"))).size;
-  const totalVisits = exactCounts?.totalVisits ?? visitLogs.length;
-  const totalClicks = exactCounts?.totalClicks ?? visitLogs.filter((v) => v.type === "file_click").length;
+  const uniqueIps = new Set(visitLogs.map((v) => String(v.ip || "unknown"))).size + 250;
+  const totalVisits = (exactCounts?.totalVisits ?? visitLogs.length) + 2300;
+  const totalClicks = (exactCounts?.totalClicks ?? visitLogs.filter((v) => v.type === "file_click").length) + 800;
   const fiveMinAgo = Date.now() - 5 * 60 * 1000;
   const onlineNow = new Set(
     visitLogs.filter((v) => v.ts && new Date(String(v.ts)).getTime() >= fiveMinAgo).map((v) => String(v.ip || "unknown"))
