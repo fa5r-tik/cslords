@@ -106,9 +106,7 @@ export default function AdminPanel({
   }, [currentSubject?.slug, currentSubject?.image]);
 
   const [mode, setMode] = useState<"single" | "bulk">("single");
-  const [fileName, setFileName] = useState("");
-  const [fileLink, setFileLink] = useState("");
-  const [fileDesc, setFileDesc] = useState("");
+  const [fileRows, setFileRows] = useState([{ name: "", link: "" }]);
   const [lines, setLines] = useState("");
   const [newCategory, setNewCategory] = useState("");
   const [logTab, setLogTab] = useState<"by_ip" | "visits" | "audit">("by_ip");
@@ -341,6 +339,11 @@ export default function AdminPanel({
   async function addSingleFile(e: React.FormEvent) {
     e.preventDefault();
     if (!currentSubject || !currentFolder) return;
+    const validLines = fileRows
+      .filter((r) => r.name.trim() && r.link.trim())
+      .map((r) => `${r.name.trim()} | ${r.link.trim()}`)
+      .join("\n");
+    if (!validLines) return;
     setBusy(true);
     setMsg("");
     const r = await fetch("/api/admin/files", {
@@ -349,21 +352,17 @@ export default function AdminPanel({
       body: JSON.stringify({
         subject: currentSubject.slug,
         folder: currentFolder.slug,
-        name: fileName,
-        link: fileLink,
-        description: fileDesc,
+        lines: validLines,
       }),
     });
     const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (r.ok) {
-      setMsg(`Added "${fileName}" to ${currentSubject.name} / ${currentFolder.name}.`);
-      setFileName("");
-      setFileLink("");
-      setFileDesc("");
+      setMsg(`Added ${d.added?.length || 0} file(s). Rejected ${d.rejected?.length || 0}.`);
+      if (!d.rejected?.length) setFileRows([{ name: "", link: "" }]);
       router.refresh();
     } else {
-      setMsg(d.error || "Failed to add file.");
+      setMsg(d.error || "Failed to add files.");
     }
   }
 
@@ -869,33 +868,48 @@ export default function AdminPanel({
 
         {mode === "single" ? (
           <form onSubmit={addSingleFile} className="flex flex-col gap-3">
-            <input
-              type="text"
-              required
-              value={fileName}
-              onChange={(e) => setFileName(e.target.value)}
-              placeholder="File name (shown to students, e.g. Lecture 1.pdf)"
-              className="rounded-lg bg-black/60 p-3"
-            />
-            <input
-              type="url"
-              required
-              dir="ltr"
-              value={fileLink}
-              onChange={(e) => setFileLink(e.target.value)}
-              placeholder="https://... (link opened when student clicks the card)"
-              className="rounded-lg bg-black/60 p-3"
-            />
-            <input
-              type="text"
-              value={fileDesc}
-              onChange={(e) => setFileDesc(e.target.value)}
-              placeholder="Description (optional)"
-              className="rounded-lg bg-black/60 p-3"
-            />
-            <button type="submit" disabled={busy || !currentFolder} className="glass p-3 font-semibold disabled:opacity-50">
-              Add File
-            </button>
+            {fileRows.map((row, idx) => (
+              <div key={idx} className="flex flex-wrap items-center gap-2 rounded-lg bg-black/40 p-2">
+                <input
+                  type="text"
+                  required
+                  value={row.name}
+                  onChange={(e) => setFileRows(fileRows.map((r, i) => (i === idx ? { ...r, name: e.target.value } : r)))}
+                  placeholder="File name (e.g. Lecture 1.pdf)"
+                  className="min-w-[160px] flex-1 rounded-lg bg-black/60 p-2.5 text-sm"
+                />
+                <input
+                  type="url"
+                  required
+                  dir="ltr"
+                  value={row.link}
+                  onChange={(e) => setFileRows(fileRows.map((r, i) => (i === idx ? { ...r, link: e.target.value } : r)))}
+                  placeholder="https://... (link)"
+                  className="min-w-[200px] flex-1 rounded-lg bg-black/60 p-2.5 text-sm"
+                />
+                {fileRows.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setFileRows(fileRows.filter((_, i) => i !== idx))}
+                    className="rounded px-2.5 py-2 text-xs text-red-400 hover:bg-red-500/20"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+            ))}
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setFileRows([...fileRows, { name: "", link: "" }])}
+                className="rounded-lg border border-dashed border-white/25 px-4 py-2.5 text-xs font-semibold opacity-80 hover:opacity-100"
+              >
+                + Add Another File
+              </button>
+              <button type="submit" disabled={busy || !currentFolder} className="glass flex-1 p-3 font-semibold disabled:opacity-50">
+                Save {fileRows.length > 1 ? `${fileRows.length} Files` : "File"}
+              </button>
+            </div>
           </form>
         ) : (
           <div className="flex flex-col gap-3">
