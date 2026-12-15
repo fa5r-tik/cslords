@@ -1,6 +1,6 @@
 import { getContent, getStaffEmails, getYears } from "@/lib/content";
 import { getPermissions, getSession, hasScope } from "@/lib/auth";
-import { storage } from "@/lib/storage";
+import { getVisitCounts, storage } from "@/lib/storage";
 import { redirect } from "next/navigation";
 import AdminPanel from "@/components/AdminPanel";
 
@@ -19,14 +19,16 @@ export default async function Admin() {
     .sort((a, b) => a.order - b.order);
 
   const monthKey = `visit-log-${new Date().toISOString().slice(0, 7)}.json`;
-  const [auditLogs, visitLogs] = perms.canViewLogs
+  const [auditLogs, visitLogs, exactCounts] = perms.canViewLogs
     ? await Promise.all([
         storage.read<LogEntry[]>("audit-log.json", []),
         storage.read<LogEntry[]>(monthKey, []),
+        getVisitCounts(),
       ])
-    : [[], []];
+    : [[], [], null];
   const uniqueIps = new Set(visitLogs.map((v) => String(v.ip || "unknown"))).size;
-  const totalClicks = visitLogs.filter((v) => v.type === "file_click").length;
+  const totalVisits = exactCounts?.totalVisits ?? visitLogs.length;
+  const totalClicks = exactCounts?.totalClicks ?? visitLogs.filter((v) => v.type === "file_click").length;
   const fiveMinAgo = Date.now() - 5 * 60 * 1000;
   const onlineNow = new Set(
     visitLogs.filter((v) => v.ts && new Date(String(v.ts)).getTime() >= fiveMinAgo).map((v) => String(v.ip || "unknown"))
@@ -51,7 +53,7 @@ export default async function Admin() {
         staffEmails={getStaffEmails(content)}
         auditLogs={[...auditLogs].reverse()}
         visitLogs={[...visitLogs].reverse()}
-        stats={{ uniqueIps, totalVisits: visitLogs.length, totalClicks, onlineNow }}
+        stats={{ uniqueIps, totalVisits, totalClicks, onlineNow }}
       />
     </div>
   );

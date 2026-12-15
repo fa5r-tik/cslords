@@ -140,6 +140,22 @@ export const storage: Adapter = {
   },
 };
 
+export async function getVisitCounts(): Promise<{ totalVisits: number; totalClicks: number } | null> {
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) return null;
+  const countOf = async (q: string) => {
+    const r = await fetch(sbUrl(`visit_logs?select=id${q}`), {
+      method: "HEAD",
+      headers: sbHdr("count=exact"),
+      cache: "no-store",
+    });
+    const range = r.headers.get("content-range") || "";
+    const total = Number(range.split("/")[1]);
+    return Number.isFinite(total) ? total : 0;
+  };
+  const [totalVisits, totalClicks] = await Promise.all([countOf(""), countOf("&type=eq.file_click")]);
+  return { totalVisits, totalClicks };
+}
+
 export async function logVisit(entry: Record<string, unknown>) {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) return;
   try {
