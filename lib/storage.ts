@@ -96,12 +96,12 @@ export const storage: Adapter = {
       } as T;
     }
     if (name === "audit-log.json") {
-      const rows = await sbGet<any[]>("audit_logs?order=ts.desc&limit=500");
+      const rows = await sbGet<any[]>("audit_logs?order=ts.desc");
       if (!rows) return fallback;
       return rows.reverse().map((x) => ({ ts: x.ts, action: x.action, username: x.username, target: x.target, after: x.after_data, ip: x.ip, ua: x.ua })) as T;
     }
     if (name.startsWith("visit-log-")) {
-      const rows = await sbGet<any[]>("visit_logs?order=ts.desc&limit=5000");
+      const rows = await sbGet<any[]>("visit_logs?order=ts.desc");
       if (!rows) return fallback;
       return rows.reverse().map((x) => ({ ts: x.ts, type: x.type, path: x.path, subject: x.subject, folder: x.folder, file: x.file, ip: x.ip, ua: x.ua })) as T;
     }
