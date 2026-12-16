@@ -2,6 +2,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Cairo, Inter } from "next/font/google";
+import AnnouncementAlert from "@/components/AnnouncementAlert";
 import Background from "@/components/Background";
 import DisclaimerBanner from "@/components/DisclaimerBanner";
 import Navbar from "@/components/Navbar";
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Background />
         <Tracker />
         <Navbar lang={lang} />
+        <AnnouncementAlert lang={lang} />
         <main className="mx-auto max-w-6xl px-4 pb-16 pt-6">{children}</main>
         <footer className="mx-auto mt-12 max-w-6xl rounded-t-2xl border-t border-white/20 bg-black/40 px-6 pt-10 pb-28 text-center backdrop-blur-md sm:pb-10">
           {<p className="mb-3 text-xs opacity-70">{t(lang).privacy}</p>}
