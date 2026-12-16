@@ -47,6 +47,7 @@ export default function AdminPanel({
   const [annList, setAnnList] = useState<{ id: string; title: string; content: string; category: string; priority: string; pinned: boolean; created_at: string }[]>([]);
   const [annTitle, setAnnTitle] = useState("");
   const [annContent, setAnnContent] = useState("");
+  const [annActionUrl, setAnnActionUrl] = useState("");
   const [annCategory, setAnnCategory] = useState("General");
   const [annPriority, setAnnPriority] = useState<"normal" | "important" | "urgent">("normal");
   const [reqList, setReqList] = useState<{ id: string; type: string; title: string; description: string; status: string; subject_slug?: string; created_at: string }[]>([]);
@@ -611,13 +612,20 @@ export default function AdminPanel({
                 const r = await fetch("/api/admin/announcements", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ title: annTitle, content: annContent, category: annCategory, priority: annPriority }),
+                  body: JSON.stringify({
+                    title: annTitle,
+                    content: annContent,
+                    category: annCategory,
+                    priority: annPriority,
+                    actionUrl: annActionUrl.trim() || undefined,
+                  }),
                 });
                 setBusy(false);
                 if (r.ok) {
                   setMsg("Published announcement.");
                   setAnnTitle("");
                   setAnnContent("");
+                  setAnnActionUrl("");
                   const res = await fetch("/api/admin/announcements", { cache: "no-store" });
                   if (res.ok) setAnnList((await res.json()).announcements || []);
                 } else {
@@ -636,6 +644,7 @@ export default function AdminPanel({
                 </select>
               </div>
               <textarea required rows={3} value={annContent} onChange={(e) => setAnnContent(e.target.value)} placeholder="Announcement details..." className="rounded-lg bg-black/60 p-2.5 text-sm" />
+              <input type="url" value={annActionUrl} onChange={(e) => setAnnActionUrl(e.target.value)} placeholder="Optional link URL (e.g. https://...)" className="rounded-lg bg-black/60 p-2.5 text-sm" />
               <div className="flex items-center justify-between gap-2">
                 <select value={annCategory} onChange={(e) => setAnnCategory(e.target.value)} className="rounded-lg bg-black/60 p-2 text-xs">
                   <option value="General">General</option>
