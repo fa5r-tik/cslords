@@ -133,7 +133,7 @@ export default function FileList({ files, lang }: { files: FileItem[]; lang: "ar
                     </div>
                   </div>
                 </a>
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:gap-2">
                   <button
                     type="button"
                     onClick={() => toggleFavorite(file)}
@@ -145,13 +145,22 @@ export default function FileList({ files, lang }: { files: FileItem[]; lang: "ar
                     {isFav ? "★" : "☆"}
                   </button>
                   <a
-                    href={`/api/go/${file.id}`}
+                    href={`/api/go/${file.id}?mode=view`}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => recordRecent(file)}
-                    className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-white/10"
+                    className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/10"
                   >
-                    {lang === "ar" ? "فتح ↗" : "Open ↗"}
+                    👁️ <span className="hidden sm:inline">{lang === "ar" ? "مشاهدة" : "View"}</span>
+                  </a>
+                  <a
+                    href={`/api/go/${file.id}?mode=download`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => recordRecent(file)}
+                    className="rounded-lg bg-[#1E6EFF] px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#3985FF]"
+                  >
+                    ⬇️ <span className="hidden sm:inline">{lang === "ar" ? "تحميل" : "Download"}</span>
                   </a>
                 </div>
               </div>
