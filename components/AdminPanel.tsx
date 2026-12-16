@@ -85,6 +85,10 @@ export default function AdminPanel({
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
+    const t = p.get("tab");
+    if (t && ["overview", "content", "staff", "announcements", "requests", "logs", "exams", "users", "approvals"].includes(t)) {
+      setSection(t as typeof section);
+    }
     const y = p.get("year");
     const s = p.get("subject");
     const f = p.get("folder");
@@ -98,13 +102,14 @@ export default function AdminPanel({
   useEffect(() => {
     if (!hydrated) return;
     const params = new URLSearchParams(window.location.search);
+    params.set("tab", section);
     if (yearSlug) params.set("year", yearSlug);
     if (currentSubject?.slug) params.set("subject", currentSubject.slug);
     else params.delete("subject");
     if (currentFolder?.slug) params.set("folder", currentFolder.slug);
     else params.delete("folder");
     window.history.replaceState(null, "", `?${params.toString()}`);
-  }, [hydrated, yearSlug, currentSubject?.slug, currentFolder?.slug]);
+  }, [hydrated, section, yearSlug, currentSubject?.slug, currentFolder?.slug]);
 
   const [newYearName, setNewYearName] = useState("");
   const [newYearAr, setNewYearAr] = useState("");
