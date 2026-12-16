@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import FileList from "@/components/FileList";
+import ResourceTracker from "@/components/ResourceTracker";
 import { getContent, getYear, getYears } from "@/lib/content";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 export const dynamic = "force-dynamic";
-const ICON: Record<string, string> = { pdf: "📕", docx: "📘", pptx: "📙", zip: "🗜️", video: "🎬", other: "📄" };
 export default async function FolderPage({ params }: { params: { subject: string; folder: string } }) {
   const lang = getLang();
   const content = await getContent();
@@ -40,20 +41,13 @@ export default async function FolderPage({ params }: { params: { subject: string
           <span className="opacity-50">/</span>
           <span className="font-semibold text-white">{f.name}</span>
         </div>
+        <ResourceTracker id={`fld:${s.slug}:${f.slug}`} kind="folder" title={`${s.name} / ${f.name}`} href={`/s/${s.slug}/${f.slug}`} />
       </nav>
-      {!f.files.length && <p className="py-16 text-center opacity-70">{t(lang).empty}</p>}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {f.files.map((file) => (
-          <a key={file.id} href={`/api/go/${file.id}`} target="_blank" rel="noopener noreferrer" className="glass flex items-start gap-3 p-4">
-            <span className="text-3xl">{ICON[file.type] || ICON.other}</span>
-            <span className="min-w-0">
-              <span className="block truncate font-semibold" dir="ltr">{file.name}</span>
-              {file.description && <span className="block text-sm opacity-70">{file.description}</span>}
-              <span className="block text-xs opacity-50">{new Date(file.createdAt).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB")}</span>
-            </span>
-          </a>
-        ))}
-      </div>
+      {!f.files.length ? (
+        <p className="py-16 text-center opacity-70">{t(lang).empty}</p>
+      ) : (
+        <FileList files={f.files} lang={lang} />
+      )}
     </>
   );
 }

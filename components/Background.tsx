@@ -9,11 +9,11 @@ export default function Background() {
           src="/bg/desktop%20web%20prev%20(2).png"
           alt=""
           fetchPriority="high"
-          className="fixed inset-0 -z-10 h-full w-full object-cover object-center"
+          className="fixed inset-0 -z-20 h-full w-full object-cover object-center opacity-35"
         />
       </picture>
       <div className="smoke" />
-      <div className="fixed inset-0 -z-10 bg-gradient-to-b from-black/60 via-black/60 to-black" />
+      <div className="fixed inset-0 -z-10 bg-gradient-to-b from-[#05070B]/80 via-[#05070B]/85 to-[#05070B]" />
     </>
   );
 }

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Permissions } from "@/lib/auth";
 import type { StaffEmail, Subject, YearItem } from "@/lib/years";
+import Logo from "./Logo";
 import UsersManager from "./UsersManager";
 
 const ALL_PERMS: Permissions = {
@@ -40,7 +41,15 @@ export default function AdminPanel({
   stats?: { uniqueIps: number; uniqueVisitors?: number; totalVisits: number; totalClicks: number; onlineNow?: number };
 }) {
   const router = useRouter();
-  const [section, setSection] = useState<"content" | "staff" | "logs" | "exams" | "users">("content");
+  const [section, setSection] = useState<"overview" | "content" | "staff" | "announcements" | "requests" | "logs" | "exams" | "users">("overview");
+  const [contentView, setContentView] = useState<"materials" | "categories" | "subjects" | "years">("materials");
+  const [mobileNav, setMobileNav] = useState(false);
+  const [annList, setAnnList] = useState<{ id: string; title: string; content: string; category: string; priority: string; pinned: boolean; created_at: string }[]>([]);
+  const [annTitle, setAnnTitle] = useState("");
+  const [annContent, setAnnContent] = useState("");
+  const [annCategory, setAnnCategory] = useState("General");
+  const [annPriority, setAnnPriority] = useState<"normal" | "important" | "urgent">("normal");
+  const [reqList, setReqList] = useState<{ id: string; type: string; title: string; description: string; status: string; subject_slug?: string; created_at: string }[]>([]);
   const [examModel, setExamModel] = useState("model-1");
   const [examScores, setExamScores] = useState<{ id: string; student_name: string; score: number; total: number; created_at: string }[]>([]);
   const [staffName, setStaffName] = useState("");
@@ -453,64 +462,271 @@ export default function AdminPanel({
     }
   }
 
+  const totalCategories = subjects.reduce((acc, s) => acc + s.folders.length, 0);
+  const totalFiles = subjects.reduce((acc, s) => acc + s.folders.reduce((a, f) => a + f.files.length, 0), 0);
+
+  const navItems = [
+    { id: "overview" as const, label: "Overview", icon: "🏠", show: true },
+    { id: "content" as const, label: "Content Management", icon: "📁", show: true },
+    { id: "announcements" as const, label: "Announcements", icon: "📢", show: true },
+    { id: "requests" as const, label: "Student Requests", icon: "🚩", show: true },
+    { id: "staff" as const, label: "Staff Emails", icon: "📧", show: true },
+    { id: "logs" as const, label: "Live Analytics", icon: "📊", show: permissions.canViewLogs },
+    { id: "exams" as const, label: "Exam Leaderboard", icon: "🏆", show: true },
+    { id: "users" as const, label: "Users & Permissions", icon: "👥", show: role === "owner" },
+  ].filter((n) => n.show);
+
   return (
-    <div className="flex flex-col gap-6">
-      {/* Top Navigation Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-white/10 pb-3 text-sm">
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      {/* Mobile Header */}
+      <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0B111C] p-3 lg:hidden">
+        <div className="flex items-center gap-2.5">
+          <Logo className="h-8 w-8" />
+          <span className="text-sm font-bold text-white">CS Lords Admin</span>
+        </div>
         <button
           type="button"
-          onClick={() => setSection("content")}
-          className={`rounded-lg px-4 py-2 font-semibold transition ${section === "content" ? "bg-white/20 text-white" : "bg-black/40 opacity-70 hover:opacity-100"}`}
+          onClick={() => setMobileNav((v) => !v)}
+          className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white"
         >
-          📁 Content
+          {mobileNav ? "✕ Close" : "☰ Menu"}
         </button>
-        <button
-          type="button"
-          onClick={() => setSection("staff")}
-          className={`rounded-lg px-4 py-2 font-semibold transition ${section === "staff" ? "bg-white/20 text-white" : "bg-black/40 opacity-70 hover:opacity-100"}`}
-        >
-          📧 Staff Emails
-        </button>
-        {permissions.canViewLogs && (
-          <button
-            type="button"
-            onClick={() => setSection("logs")}
-            className={`rounded-lg px-4 py-2 font-semibold transition ${section === "logs" ? "bg-white/20 text-white" : "bg-black/40 opacity-70 hover:opacity-100"}`}
-          >
-            📊 Live Logs
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={async () => {
-            setSection("exams");
-            const r = await fetch(`/api/exams/score?exam=cpp-year1&model=${examModel}`, { cache: "no-store" });
-            if (r.ok) { const d = await r.json(); setExamScores(d.scores || []); }
-          }}
-          className={`rounded-lg px-4 py-2 font-semibold transition ${section === "exams" ? "bg-white/20 text-white" : "bg-black/40 opacity-70 hover:opacity-100"}`}
-        >
-          🏆 Exam Leaderboard
-        </button>
-        {role === "owner" && (
-          <button
-            type="button"
-            onClick={() => setSection("users")}
-            className={`rounded-lg px-4 py-2 font-semibold transition ${section === "users" ? "bg-white/20 text-white" : "bg-black/40 opacity-70 hover:opacity-100"}`}
-          >
-            👥 Users & Permissions
-          </button>
-        )}
+      </div>
+
+      {/* Sidebar (Desktop fixed/sticky, Mobile collapsible) */}
+      <aside
+        className={`${
+          mobileNav ? "flex" : "hidden"
+        } w-full shrink-0 flex-col justify-between rounded-2xl border border-white/10 bg-[#0B111C] p-4 lg:sticky lg:top-20 lg:flex lg:w-64`}
+      >
+        <div>
+          <div className="mb-5 hidden items-center gap-2.5 border-b border-white/10 pb-4 lg:flex">
+            <Logo className="h-9 w-9" />
+            <div>
+              <div className="text-sm font-bold text-white">CS Lords</div>
+              <div className="text-[11px] uppercase tracking-wider text-zinc-400">{role}</div>
+            </div>
+          </div>
+
+          <nav className="flex flex-col gap-1" aria-label="Admin navigation">
+            {navItems.map((item) => {
+              const active = section === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={async () => {
+                    setSection(item.id);
+                    setMobileNav(false);
+                    if (item.id === "exams") {
+                      const r = await fetch(`/api/exams/score?exam=cpp-year1&model=${examModel}`, { cache: "no-store" });
+                      if (r.ok) { const d = await r.json(); setExamScores(d.scores || []); }
+                    } else if (item.id === "announcements") {
+                      const r = await fetch("/api/admin/announcements", { cache: "no-store" });
+                      if (r.ok) { const d = await r.json(); setAnnList(d.announcements || []); }
+                    } else if (item.id === "requests") {
+                      const r = await fetch("/api/admin/requests", { cache: "no-store" });
+                      if (r.ok) { const d = await r.json(); setReqList(d.requests || []); }
+                    }
+                  }}
+                  className={`flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold transition ${
+                    active
+                      ? "bg-[#1E6EFF] text-white shadow-[0_0_16px_rgba(30,110,255,0.35)]"
+                      : "text-zinc-300 hover:bg-white/5 hover:text-white"
+                  }`}
+                >
+                  <span>{item.icon}</span>
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
         <button
           type="button"
           onClick={async () => {
             await fetch("/api/admin/logout", { method: "POST" }).catch(() => {});
             router.push("/admin/login");
           }}
-          className="ml-auto rounded-lg bg-red-500/20 px-4 py-2 font-semibold text-red-300 transition hover:bg-red-500/30"
+          className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-red-500/25 bg-red-500/10 px-3.5 py-2.5 text-xs font-semibold text-red-300 transition hover:bg-red-500/20"
         >
           Logout
         </button>
-      </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="min-w-0 flex-1 flex flex-col gap-6">
+        {section === "overview" && (
+          <div className="flex flex-col gap-5">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="rounded-xl border border-white/10 bg-[#101827] p-4">
+                <div className="text-[11px] font-semibold uppercase text-zinc-400">Academic Years</div>
+                <div className="mt-1 text-2xl font-extrabold text-white">{years.length}</div>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-[#101827] p-4">
+                <div className="text-[11px] font-semibold uppercase text-zinc-400">Subjects</div>
+                <div className="mt-1 text-2xl font-extrabold text-white">{subjects.length}</div>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-[#101827] p-4">
+                <div className="text-[11px] font-semibold uppercase text-zinc-400">Categories</div>
+                <div className="mt-1 text-2xl font-extrabold text-white">{totalCategories}</div>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-[#101827] p-4">
+                <div className="text-[11px] font-semibold uppercase text-zinc-400">Total Files</div>
+                <div className="mt-1 text-2xl font-extrabold text-[#3985FF]">{totalFiles}</div>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-[#101827] p-4">
+                <div className="text-[11px] font-semibold uppercase text-zinc-400">Staff Members</div>
+                <div className="mt-1 text-2xl font-extrabold text-white">{staffEmails.length}</div>
+              </div>
+              {permissions.canViewLogs && (
+                <>
+                  <div className="rounded-xl border border-white/10 bg-[#101827] p-4">
+                    <div className="text-[11px] font-semibold uppercase text-zinc-400">Total Visits</div>
+                    <div className="mt-1 text-2xl font-extrabold text-sky-400">{liveStats.totalVisits}</div>
+                  </div>
+                  <div className="rounded-xl border border-white/10 bg-[#101827] p-4">
+                    <div className="text-[11px] font-semibold uppercase text-zinc-400">Unique Visitors</div>
+                    <div className="mt-1 text-2xl font-extrabold text-emerald-400">{liveStats.uniqueVisitors ?? liveStats.uniqueIps}</div>
+                  </div>
+                  <div className="rounded-xl border border-white/10 bg-[#101827] p-4">
+                    <div className="text-[11px] font-semibold uppercase text-zinc-400">File Clicks</div>
+                    <div className="mt-1 text-2xl font-extrabold text-amber-400">{liveStats.totalClicks}</div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+
+      {section === "announcements" && (
+        <div className="flex flex-col gap-5">
+          {permissions.canAdd && (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setBusy(true);
+                setMsg("");
+                const r = await fetch("/api/admin/announcements", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ title: annTitle, content: annContent, category: annCategory, priority: annPriority }),
+                });
+                setBusy(false);
+                if (r.ok) {
+                  setMsg("Published announcement.");
+                  setAnnTitle("");
+                  setAnnContent("");
+                  const res = await fetch("/api/admin/announcements", { cache: "no-store" });
+                  if (res.ok) setAnnList((await res.json()).announcements || []);
+                } else {
+                  setMsg("Failed to publish announcement.");
+                }
+              }}
+              className="flex flex-col gap-3 rounded-xl border border-white/10 bg-[#101827] p-4"
+            >
+              <h2 className="font-semibold">📢 Publish Announcement</h2>
+              <div className="grid gap-2 sm:grid-cols-3">
+                <input required value={annTitle} onChange={(e) => setAnnTitle(e.target.value)} placeholder="Title" className="rounded-lg bg-black/60 p-2.5 text-sm sm:col-span-2" />
+                <select value={annPriority} onChange={(e) => setAnnPriority(e.target.value as "normal" | "important" | "urgent")} className="rounded-lg bg-black/60 p-2.5 text-sm">
+                  <option value="normal">Normal</option>
+                  <option value="important">Important</option>
+                  <option value="urgent">Urgent</option>
+                </select>
+              </div>
+              <textarea required rows={3} value={annContent} onChange={(e) => setAnnContent(e.target.value)} placeholder="Announcement details..." className="rounded-lg bg-black/60 p-2.5 text-sm" />
+              <div className="flex items-center justify-between gap-2">
+                <select value={annCategory} onChange={(e) => setAnnCategory(e.target.value)} className="rounded-lg bg-black/60 p-2 text-xs">
+                  <option value="General">General</option>
+                  <option value="Exams">Exams</option>
+                  <option value="Lectures">Lectures</option>
+                  <option value="Assignments">Assignments</option>
+                </select>
+                <button type="submit" disabled={busy} className="rounded-lg bg-[#1E6EFF] px-5 py-2 text-xs font-semibold text-white">Publish</button>
+              </div>
+            </form>
+          )}
+          <div className="rounded-xl border border-white/10 bg-[#101827] p-4">
+            <h3 className="mb-3 font-semibold">Published & Drafts ({annList.length})</h3>
+            {!annList.length ? (
+              <p className="text-xs text-zinc-400">No announcements yet.</p>
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {annList.map((a) => (
+                  <li key={a.id} className="flex items-center justify-between gap-3 rounded-lg bg-black/40 p-3 text-xs">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-white">{a.title}</div>
+                      <div className="truncate text-zinc-400">{a.priority.toUpperCase()} • {a.category}</div>
+                    </div>
+                    {permissions.canDelete && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await fetch("/api/admin/announcements", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: a.id }) });
+                          setAnnList(annList.filter((x) => x.id !== a.id));
+                        }}
+                        className="text-red-400 hover:text-red-300"
+                      >
+                        Delete
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
+
+      {section === "requests" && (
+        <div className="rounded-xl border border-white/10 bg-[#101827] p-4">
+          <h2 className="mb-3 font-semibold">🚩 Student Requests & Reports ({reqList.length})</h2>
+          {!reqList.length ? (
+            <p className="text-xs text-zinc-400">No student requests yet.</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {reqList.map((reqItem) => (
+                <li key={reqItem.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-black/40 p-3 text-xs">
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-white">{reqItem.title} <span className="ml-1 rounded bg-white/10 px-1.5 py-0.5 text-[10px]">{reqItem.type}</span></div>
+                    <div className="mt-0.5 text-zinc-400">{reqItem.description}</div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={reqItem.status}
+                      onChange={async (e) => {
+                        const status = e.target.value;
+                        await fetch("/api/admin/requests", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: reqItem.id, status }) });
+                        setReqList(reqList.map((x) => (x.id === reqItem.id ? { ...x, status } : x)));
+                      }}
+                      className="rounded bg-black/70 px-2 py-1 text-xs"
+                    >
+                      <option value="new">New</option>
+                      <option value="under_review">Under Review</option>
+                      <option value="in_progress">In Progress</option>
+                      <option value="resolved">Resolved</option>
+                      <option value="rejected">Rejected</option>
+                    </select>
+                    {permissions.canDelete && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await fetch("/api/admin/requests", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: reqItem.id }) });
+                          setReqList(reqList.filter((x) => x.id !== reqItem.id));
+                        }}
+                        className="text-red-400 hover:text-red-300"
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
 
       {section === "users" && role === "owner" && (
         <UsersManager allYears={allYears || years} allSubjects={allSubjects || subjects} />
@@ -642,6 +858,49 @@ export default function AdminPanel({
 
       {section === "content" && (
         <>
+      {/* Focused Content Sub-Navigation (Progressive Disclosure) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0B111C] p-2">
+        <div className="flex flex-wrap gap-1.5 text-xs">
+          <button
+            type="button"
+            onClick={() => setContentView("materials")}
+            className={`rounded-lg px-3 py-1.5 font-semibold transition ${contentView === "materials" ? "bg-[#1E6EFF] text-white" : "text-zinc-300 hover:bg-white/5"}`}
+          >
+            📄 Materials
+          </button>
+          <button
+            type="button"
+            onClick={() => setContentView("categories")}
+            className={`rounded-lg px-3 py-1.5 font-semibold transition ${contentView === "categories" ? "bg-[#1E6EFF] text-white" : "text-zinc-300 hover:bg-white/5"}`}
+          >
+            📁 Categories
+          </button>
+          {permissions.canManageSubjects && (
+            <button
+              type="button"
+              onClick={() => setContentView("subjects")}
+              className={`rounded-lg px-3 py-1.5 font-semibold transition ${contentView === "subjects" ? "bg-[#1E6EFF] text-white" : "text-zinc-300 hover:bg-white/5"}`}
+            >
+              📘 Subjects & Banner
+            </button>
+          )}
+          {permissions.canManageYears && (
+            <button
+              type="button"
+              onClick={() => setContentView("years")}
+              className={`rounded-lg px-3 py-1.5 font-semibold transition ${contentView === "years" ? "bg-[#1E6EFF] text-white" : "text-zinc-300 hover:bg-white/5"}`}
+            >
+              🎓 Years & Sections
+            </button>
+          )}
+        </div>
+        <span className="px-2 text-[11px] text-zinc-400">
+          {currentYearObj?.nameAr || yearSlug}
+          {currentSubject ? ` / ${currentSubject.name}` : ""}
+          {currentFolder ? ` / ${currentFolder.name}` : ""}
+        </span>
+      </div>
+
       {/* Year, Subject & Category Selectors */}
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="flex flex-col gap-1 text-sm">
@@ -701,7 +960,7 @@ export default function AdminPanel({
       </div>
 
       {/* Manage Academic Years */}
-      {permissions.canManageYears && (
+      {contentView === "years" && permissions.canManageYears && (
       <div className="rounded-xl border border-white/10 bg-black/30 p-4">
         <h2 className="mb-3 font-semibold">Academic Years</h2>
         <div className="mb-3 flex flex-wrap gap-2">
@@ -759,7 +1018,7 @@ export default function AdminPanel({
       )}
 
       {/* Manage Sections (Folders) in Selected Year */}
-      {permissions.canManageYears && (
+      {contentView === "years" && permissions.canManageYears && (
         <div className="rounded-xl border border-white/10 bg-black/30 p-4">
           <h2 className="mb-3 font-semibold">Sections in {currentYearObj?.nameAr || yearSlug}</h2>
           <div className="mb-3 flex flex-wrap gap-2">
@@ -796,7 +1055,7 @@ export default function AdminPanel({
       )}
 
       {/* Manage Subjects in Selected Year */}
-      {permissions.canManageSubjects && (
+      {contentView === "subjects" && permissions.canManageSubjects && (
       <div className="rounded-xl border border-white/10 bg-black/30 p-4">
         <h2 className="mb-3 font-semibold">Subjects in {years.find((y) => y.slug === yearSlug)?.nameAr || yearSlug}</h2>
         <div className="mb-3 flex flex-wrap gap-2">
@@ -891,7 +1150,7 @@ export default function AdminPanel({
       )}
 
       {/* Subject Banner Image */}
-      {currentSubject && permissions.canEdit && (
+      {contentView === "subjects" && currentSubject && permissions.canEdit && (
         <form onSubmit={saveBanner} className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-black/30 p-4">
           <span className="mr-2 text-sm font-semibold">Banner for {currentSubject.name}:</span>
           <input
@@ -909,7 +1168,7 @@ export default function AdminPanel({
       )}
 
       {/* Add File Section */}
-      {permissions.canAdd && (
+      {contentView === "materials" && permissions.canAdd && (
       <div className="rounded-xl border border-white/10 bg-black/30 p-4">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-semibold">Add File</h2>
@@ -1045,7 +1304,7 @@ export default function AdminPanel({
       </div>
 
       {/* Files in Selected Category */}
-      {currentFolder && (
+      {contentView === "materials" && currentFolder && (
         <div className="rounded-xl border border-white/10 bg-black/30 p-4">
           <h2 className="mb-3 font-semibold">
             Files in {currentSubject?.name} / {currentFolder.name}
@@ -1335,6 +1594,7 @@ export default function AdminPanel({
           {msg}
         </p>
       )}
+      </div>
     </div>
   );
 }
