@@ -1,3 +1,4 @@
+import { unstable_cache, revalidateTag } from "next/cache";
 import { storage } from "./storage";
 import { DEFAULT_STAFF_EMAILS, DEFAULT_YEARS, type Content, type StaffEmail, type YearItem } from "./years";
 export type { FileItem, Folder, Subject, YearSection, YearItem, StaffEmail, Content } from "./years";
@@ -9,8 +10,23 @@ export const getStaffEmails = (c: Content): StaffEmail[] =>
 export const getYears = (c: Content): YearItem[] =>
   [...(c.years?.length ? c.years : DEFAULT_YEARS)].sort((a, b) => a.order - b.order);
 
-export const getContent = () => storage.read<Content>("content.json", { subjects: [] });
-export const saveContent = (c: Content) => storage.write("content.json", c);
+const getCachedContent = unstable_cache(
+  async () => storage.read<Content>("content.json", { subjects: [] }),
+  ["study-hub-content"],
+  { revalidate: 60, tags: ["content"] }
+);
+
+export const getContent = () => getCachedContent();
+
+export const saveContent = async (c: Content) => {
+  const res = await storage.write("content.json", c);
+  try {
+    revalidateTag("content");
+  } catch {
+    // Ignore if called outside Next.js request context
+  }
+  return res;
+};
 
 export function parseDrive(raw: string): { url: string; download: string } | null {
   let u: URL;
