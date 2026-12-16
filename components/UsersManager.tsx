@@ -180,7 +180,12 @@ export default function UsersManager({ allYears, allSubjects }: { allYears: Year
       body: JSON.stringify({ id: u.id, disabled: !u.disabled }),
     });
     setBusy(false);
-    if (r.ok) void load();
+    if (r.ok) {
+      void load();
+    } else {
+      const d = await r.json().catch(() => ({}));
+      setMsg(d.error || "Failed to delete user.");
+    }
   }
 
   async function deleteUser(u: SafeUser) {
@@ -192,7 +197,12 @@ export default function UsersManager({ allYears, allSubjects }: { allYears: Year
       body: JSON.stringify({ id: u.id }),
     });
     setBusy(false);
-    if (r.ok) void load();
+    if (r.ok) {
+      void load();
+    } else {
+      const d = await r.json().catch(() => ({}));
+      setMsg(d.error || "Failed to delete user.");
+    }
   }
 
   async function saveEditPerms(id: string) {

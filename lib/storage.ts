@@ -128,7 +128,7 @@ export const storage: Adapter = {
       return;
     }
     if (name === "users.json") {
-      await fetch(sbUrl("admins?id=neq.__none__"), { method: "DELETE", headers: sbHdr() });
+      await fetch(sbUrl("admins?id=not.is.null"), { method: "DELETE", headers: sbHdr() });
       await sbPost("admins", (data.admins || []).map((a: any) => ({ id: a.id, username: a.username, password_hash: a.passwordHash, role: a.role, permissions: a.permissions || null, disabled: !!a.disabled, created_at: a.createdAt || new Date().toISOString() })));
       return;
     }
