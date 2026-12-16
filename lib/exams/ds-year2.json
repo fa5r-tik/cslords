@@ -1,0 +1,920 @@
+[
+  {
+    "id": "model-1",
+    "title": "Model 1",
+    "questions": [
+      {
+        "id": 1,
+        "question": "What is the main problem that C++ templates solve?",
+        "options": {
+          "A": "Infinite recursion",
+          "B": "Repeating the same code for different data types",
+          "C": "Slow input and output",
+          "D": "Memory leaks caused by pointers"
+        },
+        "answer": "B",
+        "explanation": "One generic definition works for many types."
+      },
+      {
+        "id": 2,
+        "question": "Given:\ntemplate<typename T>\nT maxValue(T a, T b) { return a > b ? a : b; }\nWhich call causes a compile-time error?",
+        "options": {
+          "A": "maxValue(3, 4)",
+          "B": "maxValue(2.5, 4.5)",
+          "C": "maxValue('A', 'Z')",
+          "D": "maxValue(3, 4.5)"
+        },
+        "answer": "D",
+        "explanation": "Both arguments must deduce the same type T; int and double conflict."
+      },
+      {
+        "id": 3,
+        "question": "Given vector<int> v{10, 20, 30}; what does v contain after v.insert(v.begin() + 1, 15);?",
+        "options": {
+          "A": "10 20 15 30",
+          "B": "10 15 20 30",
+          "C": "10 15 30",
+          "D": "15 10 20 30"
+        },
+        "answer": "B",
+        "explanation": "The element is inserted before position 1."
+      },
+      {
+        "id": 4,
+        "question": "Which principle does a stack follow?",
+        "options": {
+          "A": "Highest priority first",
+          "B": "Random access",
+          "C": "Last In, First Out (LIFO)",
+          "D": "First In, First Out (FIFO)"
+        },
+        "answer": "C",
+        "explanation": "The last pushed element is popped first."
+      },
+      {
+        "id": 5,
+        "question": "What is left in the stack, from bottom to top, after:\npush(8), push(3), pop(), push(2), push(5), pop(), pop(), push(9), push(1)",
+        "options": {
+          "A": "1 9 8",
+          "B": "8 2 9 1",
+          "C": "8 3 9 1",
+          "D": "8 9 1"
+        },
+        "answer": "D",
+        "explanation": "3, 5 and 2 are popped, leaving 8, then 9 and 1 are pushed."
+      },
+      {
+        "id": 6,
+        "question": "What is the value of the postfix expression: 6 2 3 + - 4 *",
+        "options": {
+          "A": "4",
+          "B": "-4",
+          "C": "28",
+          "D": "20"
+        },
+        "answer": "A",
+        "explanation": "(6 - (2 + 3)) * 4 = 4."
+      },
+      {
+        "id": 7,
+        "question": "What happens if a recursive function has no base case?",
+        "options": {
+          "A": "It returns 0 automatically",
+          "B": "It runs only once",
+          "C": "The compiler turns it into a loop",
+          "D": "It keeps calling itself until the call stack overflows"
+        },
+        "answer": "D",
+        "explanation": "The base case is what stops the recursion."
+      },
+      {
+        "id": 8,
+        "question": "What does f(5) return?\nint f(int n) {\n    if (n == 1) return 1;\n    return n + f(n - 1);\n}",
+        "options": {
+          "A": "15",
+          "B": "14",
+          "C": "120",
+          "D": "5"
+        },
+        "answer": "A",
+        "explanation": "5 + 4 + 3 + 2 + 1 = 15."
+      },
+      {
+        "id": 9,
+        "question": "What is the output of printBinary(13)?\nvoid printBinary(int n) {\n    if (n > 1) printBinary(n / 2);\n    cout << n % 2;\n}",
+        "options": {
+          "A": "1110",
+          "B": "1101",
+          "C": "0111",
+          "D": "1011"
+        },
+        "answer": "B",
+        "explanation": "Digits are printed after the recursive call, so the most significant bit comes first."
+      },
+      {
+        "id": 10,
+        "question": "A recursive function is called tail recursive when:",
+        "options": {
+          "A": "It calls another function that calls it back",
+          "B": "It has two recursive calls",
+          "C": "There are no pending operations after the recursive call returns",
+          "D": "Its base case is written last"
+        },
+        "answer": "C",
+        "explanation": "Nothing remains to be done on return."
+      },
+      {
+        "id": 11,
+        "question": "In a singly linked list, each node contains:",
+        "options": {
+          "A": "Only a pointer to the head",
+          "B": "An element and a pointer to the previous node only",
+          "C": "An element and its array index",
+          "D": "An element and a pointer to the next node"
+        },
+        "answer": "D",
+        "explanation": "A node stores data and the next link."
+      },
+      {
+        "id": 12,
+        "question": "A list is 20 -> 30 -> 40. Which two statements, in order, correctly insert newNode at the front?",
+        "options": {
+          "A": "newNode->next = head; head = newNode;",
+          "B": "head->next = newNode; head = newNode;",
+          "C": "head = newNode; newNode->next = head;",
+          "D": "newNode->next = head->next; head = newNode;"
+        },
+        "answer": "A",
+        "explanation": "Link to the old head before moving head."
+      },
+      {
+        "id": 13,
+        "question": "In a singly linked list with head, tail and size, what is the time complexity of removeLast()?",
+        "options": {
+          "A": "O(log n)",
+          "B": "O(1)",
+          "C": "O(n)",
+          "D": "O(n^2)"
+        },
+        "answer": "C",
+        "explanation": "We must traverse to the node before the tail."
+      },
+      {
+        "id": 14,
+        "question": "In a linked-list queue with front and rear pointers, where do enqueue and dequeue happen?",
+        "options": {
+          "A": "Enqueue at the rear, dequeue at the front",
+          "B": "Enqueue at the front, dequeue at the front",
+          "C": "Both happen in the middle",
+          "D": "Enqueue at the rear, dequeue at the rear"
+        },
+        "answer": "A",
+        "explanation": "A queue is FIFO."
+      },
+      {
+        "id": 15,
+        "question": "A queue is [10, 20, 30, 40, 50] (front on the left). What is it after rotating it k = 2 times?",
+        "options": {
+          "A": "[40, 50, 10, 20, 30]",
+          "B": "[20, 10, 30, 40, 50]",
+          "C": "[30, 40, 50, 10, 20]",
+          "D": "[50, 40, 30, 20, 10]"
+        },
+        "answer": "C",
+        "explanation": "Each rotation moves the front element to the rear."
+      },
+      {
+        "id": 16,
+        "question": "What is the main advantage of a doubly linked list over a singly linked list?",
+        "options": {
+          "A": "It uses less memory",
+          "B": "It can be traversed both forward and backward",
+          "C": "It allows direct access by index in O(1)",
+          "D": "It never needs a head pointer"
+        },
+        "answer": "B",
+        "explanation": "Each node has prev and next."
+      },
+      {
+        "id": 17,
+        "question": "In a binary tree, each node has at most:",
+        "options": {
+          "A": "1 child",
+          "B": "Any number of children",
+          "C": "3 children",
+          "D": "2 children"
+        },
+        "answer": "D",
+        "explanation": "This is the definition of a binary tree."
+      },
+      {
+        "id": 18,
+        "question": "Insert 45, 15, 79, 90, 10, 55, 12, 20, 50 into an empty BST. What is the preorder traversal?",
+        "options": {
+          "A": "12 10 20 15 50 55 90 79 45",
+          "B": "45 15 79 10 20 55 90 12 50",
+          "C": "10 12 15 20 45 50 55 79 90",
+          "D": "45 15 10 12 20 79 55 50 90"
+        },
+        "answer": "D",
+        "explanation": "Preorder is Root, Left, Right."
+      },
+      {
+        "id": 19,
+        "question": "Which traversal of a BST visits the elements in increasing order?",
+        "options": {
+          "A": "Postorder",
+          "B": "Inorder",
+          "C": "Preorder",
+          "D": "Breadth-first"
+        },
+        "answer": "B",
+        "explanation": "Inorder is Left, Root, Right."
+      },
+      {
+        "id": 20,
+        "question": "Using balance factor = height(right) - height(left), which values are allowed for every node in an AVL tree?",
+        "options": {
+          "A": "Any non-negative value",
+          "B": "-2, 0, +2",
+          "C": "-1, 0, +1",
+          "D": "0 only"
+        },
+        "answer": "C",
+        "explanation": "Subtree heights differ by at most 1."
+      },
+      {
+        "id": 21,
+        "question": "Inserting 30, 20, 10 into an empty AVL tree requires:",
+        "options": {
+          "A": "A single left rotation at 30 (RR case)",
+          "B": "A single right rotation at 30 (LL case)",
+          "C": "A left-right double rotation",
+          "D": "No rotation"
+        },
+        "answer": "B",
+        "explanation": "The tree is left-left heavy at 30."
+      },
+      {
+        "id": 22,
+        "question": "In an undirected graph, the degree of a vertex is:",
+        "options": {
+          "A": "The number of edges touching it",
+          "B": "The number of vertices in the graph",
+          "C": "The number of cycles in the graph",
+          "D": "The weight of its heaviest edge"
+        },
+        "answer": "A",
+        "explanation": "A self-loop adds 2 to the degree."
+      },
+      {
+        "id": 23,
+        "question": "How many edges does a complete simple graph with 6 vertices have?",
+        "options": {
+          "A": "15",
+          "B": "6",
+          "C": "30",
+          "D": "12"
+        },
+        "answer": "A",
+        "explanation": "n(n-1)/2 = 15."
+      },
+      {
+        "id": 24,
+        "question": "Which data structure is used by Breadth-First Search (BFS)?",
+        "options": {
+          "A": "Queue",
+          "B": "Priority queue",
+          "C": "Binary search tree",
+          "D": "Stack"
+        },
+        "answer": "A",
+        "explanation": "BFS visits level by level using FIFO order."
+      },
+      {
+        "id": 25,
+        "question": "Undirected graph edges: (0,1), (0,2), (0,3), (1,2), (1,4), (2,3). Starting at 2 and checking neighbors in ascending order, what is the DFS order?",
+        "options": {
+          "A": "2, 0, 3, 1, 4",
+          "B": "2, 1, 0, 3, 4",
+          "C": "2, 0, 1, 4, 3",
+          "D": "2, 0, 1, 3, 4"
+        },
+        "answer": "C",
+        "explanation": "2 -> 0 -> 1 -> 4, then backtrack to 0 and visit 3."
+      }
+    ]
+  },
+  {
+    "id": "model-2",
+    "title": "Model 2",
+    "questions": [
+      {
+        "id": 1,
+        "question": "Which is a correct header for a function template with two type parameters?",
+        "options": {
+          "A": "template <typename T1; typename T2>",
+          "B": "template (typename T1, T2)",
+          "C": "typename <template T1, T2>",
+          "D": "template <typename T1, typename T2>"
+        },
+        "answer": "D",
+        "explanation": "Parameters are comma-separated inside angle brackets."
+      },
+      {
+        "id": 2,
+        "question": "Where can a default type such as template<typename T = int> be used, according to the course?",
+        "options": {
+          "A": "In class templates",
+          "B": "Only in non-template classes",
+          "C": "Only in destructors",
+          "D": "Only in the main function"
+        },
+        "answer": "A",
+        "explanation": "The lecture states default types are used in class templates, not function templates."
+      },
+      {
+        "id": 3,
+        "question": "Which vector function removes the last element?",
+        "options": {
+          "A": "pop_back()",
+          "B": "push_back()",
+          "C": "erase_front()",
+          "D": "clear()"
+        },
+        "answer": "A",
+        "explanation": "clear() removes all elements."
+      },
+      {
+        "id": 4,
+        "question": "In an array-based stack where size counts the elements, what is the index of the top element?",
+        "options": {
+          "A": "size - 1",
+          "B": "size + 1",
+          "C": "0",
+          "D": "size"
+        },
+        "answer": "A",
+        "explanation": "peek() returns elements[size - 1]."
+      },
+      {
+        "id": 5,
+        "question": "In the two-stack algorithm that evaluates (1 + 2) * 4 - 3, what happens when ')' is scanned?",
+        "options": {
+          "A": "Operators are processed until '(' is found",
+          "B": "The expression is rejected",
+          "C": "')' is pushed onto the operator stack",
+          "D": "The operand stack is cleared"
+        },
+        "answer": "A",
+        "explanation": "This is Phase 1.5 of the algorithm."
+      },
+      {
+        "id": 6,
+        "question": "When checking balanced brackets with a stack, what is the result for the string {[(])} ?",
+        "options": {
+          "A": "Not balanced, because it starts with '{'",
+          "B": "Balanced, because the counts match",
+          "C": "Not balanced, because ']' does not match '(' at the top",
+          "D": "Balanced, because the stack ends empty"
+        },
+        "answer": "C",
+        "explanation": "When ']' arrives, the top is '('."
+      },
+      {
+        "id": 7,
+        "question": "How many calls to factorial are made to compute factorial(4), including the first call?\nint factorial(int n) {\n    if (n == 0) return 1;\n    return n * factorial(n - 1);\n}",
+        "options": {
+          "A": "24",
+          "B": "5",
+          "C": "4",
+          "D": "3"
+        },
+        "answer": "B",
+        "explanation": "Calls with n = 4, 3, 2, 1, 0."
+      },
+      {
+        "id": 8,
+        "question": "Given fib(0) = 0, fib(1) = 1 and fib(n) = fib(n-1) + fib(n-2), what is fib(7)?",
+        "options": {
+          "A": "7",
+          "B": "21",
+          "C": "8",
+          "D": "13"
+        },
+        "answer": "D",
+        "explanation": "0 1 1 2 3 5 8 13."
+      },
+      {
+        "id": 9,
+        "question": "What is printed by g(3)?\nvoid g(int n) {\n    if (n == 0) return;\n    g(n - 1);\n    cout << n;\n}",
+        "options": {
+          "A": "123",
+          "B": "3210",
+          "C": "0123",
+          "D": "321"
+        },
+        "answer": "A",
+        "explanation": "Printing happens while the calls return."
+      },
+      {
+        "id": 10,
+        "question": "What is the minimum number of moves to solve Tower of Hanoi with 4 disks?",
+        "options": {
+          "A": "15",
+          "B": "8",
+          "C": "7",
+          "D": "16"
+        },
+        "answer": "A",
+        "explanation": "2^4 - 1 = 15."
+      },
+      {
+        "id": 11,
+        "question": "What should head and tail be in an empty linked list?",
+        "options": {
+          "A": "head is NULL and tail is unchanged",
+          "B": "Both NULL",
+          "C": "head = 0 and tail = size",
+          "D": "Both point to a dummy value of -1"
+        },
+        "answer": "B",
+        "explanation": "The course convention for an empty list."
+      },
+      {
+        "id": 12,
+        "question": "What does this loop do?\nNode<T>* current = head;\nwhile (current != nullptr) {\n    cout << current->element << \" \";\n    current = current->next;\n}",
+        "options": {
+          "A": "Prints all elements except the last",
+          "B": "Deletes all nodes",
+          "C": "Prints all elements from head to tail",
+          "D": "Prints only the first element"
+        },
+        "answer": "C",
+        "explanation": "It stops after passing the last node."
+      },
+      {
+        "id": 13,
+        "question": "A list is 10 -> 20 -> 30 -> 40 -> 50. In removeAt(2), which statement unlinks node 30, where prev points to 20 and current to 30?",
+        "options": {
+          "A": "current->next = prev;",
+          "B": "current = prev->next->next;",
+          "C": "prev->next = current->next;",
+          "D": "prev = current->next;"
+        },
+        "answer": "C",
+        "explanation": "prev skips over current."
+      },
+      {
+        "id": 14,
+        "question": "In dequeue(), if front becomes nullptr after removing a node, what must be done?",
+        "options": {
+          "A": "Set front to rear",
+          "B": "Increase size",
+          "C": "Set rear to the deleted node",
+          "D": "Set rear to nullptr"
+        },
+        "answer": "D",
+        "explanation": "Otherwise rear would point to deleted memory."
+      },
+      {
+        "id": 15,
+        "question": "In a priority queue, which element is removed first?",
+        "options": {
+          "A": "The element inserted first, always",
+          "B": "The element with the highest priority",
+          "C": "The element inserted last, always",
+          "D": "A random element"
+        },
+        "answer": "B",
+        "explanation": "It has largest-in, first-out behavior."
+      },
+      {
+        "id": 16,
+        "question": "When inserting newNode at the front of a non-empty doubly linked list, which statement links the old head back to it?",
+        "options": {
+          "A": "head->next = newNode;",
+          "B": "newNode->prev = head;",
+          "C": "tail->prev = newNode;",
+          "D": "head->prev = newNode;"
+        },
+        "answer": "D",
+        "explanation": "It is done before head = newNode."
+      },
+      {
+        "id": 17,
+        "question": "In a doubly linked list with more than one node, what is the time complexity of removeLast() when a tail pointer is kept?",
+        "options": {
+          "A": "O(n)",
+          "B": "O(n^2)",
+          "C": "O(log n)",
+          "D": "O(1)"
+        },
+        "answer": "D",
+        "explanation": "tail->prev gives the previous node directly."
+      },
+      {
+        "id": 18,
+        "question": "A tree has 10 nodes. How many edges does it have?",
+        "options": {
+          "A": "11",
+          "B": "5",
+          "C": "9",
+          "D": "10"
+        },
+        "answer": "C",
+        "explanation": "Edges = nodes - 1."
+      },
+      {
+        "id": 19,
+        "question": "In a BST, where is the minimum element?",
+        "options": {
+          "A": "Always the root",
+          "B": "Always the last inserted node",
+          "C": "The leftmost node",
+          "D": "The rightmost node"
+        },
+        "answer": "C",
+        "explanation": "getMin() keeps going left."
+      },
+      {
+        "id": 20,
+        "question": "A BST is built by inserting 50, 30, 70, 20, 40. Deleting 50 by replacing it with the rightmost node of its left subtree gives which new root?",
+        "options": {
+          "A": "70",
+          "B": "40",
+          "C": "20",
+          "D": "30"
+        },
+        "answer": "B",
+        "explanation": "40 is the largest value in the left subtree."
+      },
+      {
+        "id": 21,
+        "question": "What is the worst-case time complexity of searching in a BST that is not balanced?",
+        "options": {
+          "A": "O(log n)",
+          "B": "O(1)",
+          "C": "O(n)",
+          "D": "O(n log n)"
+        },
+        "answer": "C",
+        "explanation": "The tree can degenerate into a chain."
+      },
+      {
+        "id": 22,
+        "question": "Inserting 5, 9, 8 into an empty AVL tree requires which rotations?",
+        "options": {
+          "A": "A single right rotation at 9",
+          "B": "Right rotation at 9, then left rotation at 5",
+          "C": "A single left rotation at 5",
+          "D": "Left rotation at 9, then right rotation at 5"
+        },
+        "answer": "B",
+        "explanation": "This is the RL case."
+      },
+      {
+        "id": 23,
+        "question": "Insert 10, 20, 30, 40, 50 into an empty AVL tree. What is the preorder traversal of the result?",
+        "options": {
+          "A": "10 20 30 40 50",
+          "B": "20 10 40 30 50",
+          "C": "30 20 10 40 50",
+          "D": "20 10 30 40 50"
+        },
+        "answer": "B",
+        "explanation": "Left rotations occur at 10 and later at 30."
+      },
+      {
+        "id": 24,
+        "question": "What is the memory requirement of an adjacency matrix for a graph with n vertices?",
+        "options": {
+          "A": "O(n)",
+          "B": "O(1)",
+          "C": "O(log n)",
+          "D": "O(n^2)"
+        },
+        "answer": "D",
+        "explanation": "It is an n x n table."
+      },
+      {
+        "id": 25,
+        "question": "Undirected graph edges: (0,1), (0,2), (0,3), (1,2), (1,4), (2,3). Starting at 3 with neighbors in ascending order, what is the BFS order?",
+        "options": {
+          "A": "3, 0, 2, 1, 4",
+          "B": "3, 2, 0, 1, 4",
+          "C": "3, 0, 1, 4, 2",
+          "D": "3, 0, 1, 2, 4"
+        },
+        "answer": "A",
+        "explanation": "Visit 3, then 0 and 2, then 1, then 4."
+      }
+    ]
+  },
+  {
+    "id": "model-3",
+    "title": "Model 3",
+    "questions": [
+      {
+        "id": 1,
+        "question": "In a template with a nontype parameter:\ntemplate<typename T, int capacity> class Stack;\nwhich declaration is correct?",
+        "options": {
+          "A": "Stack<double> s(int 50);",
+          "B": "Stack<double, int> s;",
+          "C": "Stack<50, double> s;",
+          "D": "Stack<double, 50> s;"
+        },
+        "answer": "D",
+        "explanation": "A type comes first, then a constant int value."
+      },
+      {
+        "id": 2,
+        "question": "What is the key difference between a C++ array and a vector?",
+        "options": {
+          "A": "The elements of an array cannot be changed",
+          "B": "An array can grow automatically",
+          "C": "A vector can grow automatically",
+          "D": "A vector stores only integers"
+        },
+        "answer": "C",
+        "explanation": "A vector is a resizable array."
+      },
+      {
+        "id": 3,
+        "question": "What is the benefit of unique_ptr?",
+        "options": {
+          "A": "It sorts the pointed data",
+          "B": "It automatically frees the memory when no longer used",
+          "C": "It makes arrays grow automatically",
+          "D": "It lets many pointers own the same object"
+        },
+        "answer": "B",
+        "explanation": "It is a smart pointer with automatic destruction."
+      },
+      {
+        "id": 4,
+        "question": "Elements 1, 2, 3 are pushed onto a stack in that order. Which sequence do three pops return?",
+        "options": {
+          "A": "3, 2, 1",
+          "B": "2, 3, 1",
+          "C": "1, 2, 3",
+          "D": "1, 3, 2"
+        },
+        "answer": "A",
+        "explanation": "LIFO order."
+      },
+      {
+        "id": 5,
+        "question": "The lab function sortStack moves elements between st and one temp stack, then moves all of temp back into st. After it finishes, which element is at the top of st?",
+        "options": {
+          "A": "The first one originally pushed",
+          "B": "The median",
+          "C": "The largest",
+          "D": "The smallest"
+        },
+        "answer": "D",
+        "explanation": "temp has the largest on top, so it is pushed back first and ends at the bottom."
+      },
+      {
+        "id": 6,
+        "question": "In a linked-list stack, what is the time complexity of push and pop?",
+        "options": {
+          "A": "O(1) for both",
+          "B": "O(1) push and O(n) pop",
+          "C": "O(n) for both",
+          "D": "O(log n) for both"
+        },
+        "answer": "A",
+        "explanation": "Both work only at the top."
+      },
+      {
+        "id": 7,
+        "question": "What does countChar(\"banana\", 'a') return?",
+        "options": {
+          "A": "1",
+          "B": "2",
+          "C": "6",
+          "D": "3"
+        },
+        "answer": "D",
+        "explanation": "The letter a appears three times."
+      },
+      {
+        "id": 8,
+        "question": "What are the base cases of recursive binary search on a sorted array?",
+        "options": {
+          "A": "high == size",
+          "B": "low == 0 only",
+          "C": "low > high, or the key equals the middle element",
+          "D": "The key is greater than the middle element"
+        },
+        "answer": "C",
+        "explanation": "Either the range is empty or the key is found."
+      },
+      {
+        "id": 9,
+        "question": "What does h(4) return?\nint h(int n) {\n    if (n <= 1) return 1;\n    return h(n - 1) + h(n - 2);\n}",
+        "options": {
+          "A": "8",
+          "B": "5",
+          "C": "4",
+          "D": "3"
+        },
+        "answer": "B",
+        "explanation": "h(2) = 2, h(3) = 3, h(4) = 5."
+      },
+      {
+        "id": 10,
+        "question": "Compared with iteration, recursion usually:",
+        "options": {
+          "A": "Uses no memory",
+          "B": "Cannot solve problems that loops solve",
+          "C": "Uses more memory because of call stack frames",
+          "D": "Never needs a stopping condition"
+        },
+        "answer": "C",
+        "explanation": "Every call allocates space for parameters and locals."
+      },
+      {
+        "id": 11,
+        "question": "Which special cases does removeAt(index) delegate to other functions?",
+        "options": {
+          "A": "index == 0 and index == size - 1",
+          "B": "Only index == size / 2",
+          "C": "index < 0 and index > size",
+          "D": "index == 1 and index == size"
+        },
+        "answer": "A",
+        "explanation": "They call removeFirst() and removeLast()."
+      },
+      {
+        "id": 12,
+        "question": "In add(index, element) of the lab, what happens when index >= size?",
+        "options": {
+          "A": "An exception is always thrown",
+          "B": "The element is appended at the end",
+          "C": "Nothing happens",
+          "D": "The element is inserted at the front"
+        },
+        "answer": "B",
+        "explanation": "The function calls append(element)."
+      },
+      {
+        "id": 13,
+        "question": "In a circular singly linked list, the last node points to:",
+        "options": {
+          "A": "The first node",
+          "B": "The previous node",
+          "C": "NULL",
+          "D": "Itself always"
+        },
+        "answer": "A",
+        "explanation": "There is no NULL at the end."
+      },
+      {
+        "id": 14,
+        "question": "What is the time complexity of addFirst() in a singly linked list?",
+        "options": {
+          "A": "O(1)",
+          "B": "O(n^2)",
+          "C": "O(log n)",
+          "D": "O(n)"
+        },
+        "answer": "A",
+        "explanation": "Only a few pointers change."
+      },
+      {
+        "id": 15,
+        "question": "The operations enqueue(5), enqueue(7), dequeue(), enqueue(9), dequeue() are applied to an empty queue. What remains?",
+        "options": {
+          "A": "5",
+          "B": "5 and 9",
+          "C": "7",
+          "D": "9"
+        },
+        "answer": "D",
+        "explanation": "5 leaves first, then 7."
+      },
+      {
+        "id": 16,
+        "question": "The lab removeFirst() for a doubly linked list executes head = head->next; head->prev = nullptr; before checking for an empty list. What happens when the list has exactly one node?",
+        "options": {
+          "A": "The list becomes empty safely",
+          "B": "tail is updated automatically",
+          "C": "A null pointer is dereferenced (usually a crash)",
+          "D": "The node is not removed"
+        },
+        "answer": "C",
+        "explanation": "head is nullptr, so head->prev is invalid. Check head before using it."
+      },
+      {
+        "id": 17,
+        "question": "What is the order of postorder traversal?",
+        "options": {
+          "A": "Left, Root, Right",
+          "B": "Left, Right, Root",
+          "C": "Root, Right, Left",
+          "D": "Root, Left, Right"
+        },
+        "answer": "B",
+        "explanation": "The root is visited last."
+      },
+      {
+        "id": 18,
+        "question": "What does the course insert(element) return if the element already exists in the BST?",
+        "options": {
+          "A": "false, and no node is added",
+          "B": "It replaces the root",
+          "C": "It deletes the existing node",
+          "D": "true, and a second copy is added"
+        },
+        "answer": "A",
+        "explanation": "Duplicates are not inserted by the code."
+      },
+      {
+        "id": 19,
+        "question": "What is the postorder traversal of the BST built by inserting 60, 55, 100, 45, 57, 67, 107?",
+        "options": {
+          "A": "45 57 55 67 107 100 60",
+          "B": "45 55 57 60 67 100 107",
+          "C": "60 55 45 57 100 67 107",
+          "D": "57 45 55 107 67 100 60"
+        },
+        "answer": "A",
+        "explanation": "Left, Right, Root."
+      },
+      {
+        "id": 20,
+        "question": "Insert 20, 25, 12, 3, 15, 14 into an empty AVL tree. What is the root after balancing?",
+        "options": {
+          "A": "14",
+          "B": "12",
+          "C": "15",
+          "D": "20"
+        },
+        "answer": "C",
+        "explanation": "An LR case at 20 makes 15 the root."
+      },
+      {
+        "id": 21,
+        "question": "In the lab code, the height of a missing (NULL) child is:",
+        "options": {
+          "A": "1",
+          "B": "0",
+          "C": "-1",
+          "D": "2"
+        },
+        "answer": "C",
+        "explanation": "So a leaf has height max(-1,-1) + 1 = 0."
+      },
+      {
+        "id": 22,
+        "question": "A node has BF = +2 and its right child has BF = -1 (BF = right - left). Which case is it?",
+        "options": {
+          "A": "LR",
+          "B": "LL",
+          "C": "RR",
+          "D": "RL"
+        },
+        "answer": "D",
+        "explanation": "Rotate right at the child, then left at the node."
+      },
+      {
+        "id": 23,
+        "question": "An undirected graph has 9 edges. What is the sum of the degrees of all its vertices?",
+        "options": {
+          "A": "8",
+          "B": "81",
+          "C": "9",
+          "D": "18"
+        },
+        "answer": "D",
+        "explanation": "The sum of degrees is twice the number of edges."
+      },
+      {
+        "id": 24,
+        "question": "A connected graph has 8 vertices. How many edges does any spanning tree of it have?",
+        "options": {
+          "A": "8",
+          "B": "7",
+          "C": "6",
+          "D": "28"
+        },
+        "answer": "B",
+        "explanation": "A spanning tree has n - 1 edges and no cycles."
+      },
+      {
+        "id": 25,
+        "question": "Which traversal guarantees a shortest path (fewest edges) from the start vertex in an unweighted graph?",
+        "options": {
+          "A": "Inorder traversal",
+          "B": "Breadth-First Search",
+          "C": "Depth-First Search",
+          "D": "Postorder traversal"
+        },
+        "answer": "B",
+        "explanation": "BFS explores by distance levels."
+      }
+    ]
+  }
+]

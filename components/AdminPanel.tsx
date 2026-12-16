@@ -51,6 +51,7 @@ export default function AdminPanel({
   const [annCategory, setAnnCategory] = useState("General");
   const [annPriority, setAnnPriority] = useState<"normal" | "important" | "urgent">("normal");
   const [reqList, setReqList] = useState<{ id: string; type: string; title: string; description: string; status: string; subject_slug?: string; created_at: string }[]>([]);
+  const [examSlug, setExamSlug] = useState("cpp-year1");
   const [examModel, setExamModel] = useState("model-1");
   const [examScores, setExamScores] = useState<{ id: string; student_name: string; score: number; total: number; created_at: string }[]>([]);
   const [staffName, setStaffName] = useState("");
@@ -520,7 +521,7 @@ export default function AdminPanel({
                     setSection(item.id);
                     setMobileNav(false);
                     if (item.id === "exams") {
-                      const r = await fetch(`/api/exams/score?exam=cpp-year1&model=${examModel}`, { cache: "no-store" });
+                      const r = await fetch(`/api/exams/score?exam=${examSlug}&model=${examModel}`, { cache: "no-store" });
                       if (r.ok) { const d = await r.json(); setExamScores(d.scores || []); }
                     } else if (item.id === "announcements") {
                       const r = await fetch("/api/admin/announcements", { cache: "no-store" });
@@ -744,7 +745,28 @@ export default function AdminPanel({
       {section === "exams" && (
         <div className="rounded-xl border border-white/10 bg-black/30 p-4">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-semibold">🏆 C++ (Year 1) Exam Leaderboard</h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-semibold">🏆 Exam Leaderboard</h2>
+              <div className="flex gap-1.5 text-xs">
+                {[
+                  { slug: "cpp-year1", label: "C++ (Year 1)" },
+                  { slug: "ds-year2", label: "Data Structures (Year 2)" },
+                ].map((ex) => (
+                  <button
+                    key={ex.slug}
+                    type="button"
+                    onClick={async () => {
+                      setExamSlug(ex.slug);
+                      const r = await fetch(`/api/exams/score?exam=${ex.slug}&model=${examModel}`, { cache: "no-store" });
+                      if (r.ok) { const d = await r.json(); setExamScores(d.scores || []); }
+                    }}
+                    className={`rounded-md px-2.5 py-1 font-semibold ${examSlug === ex.slug ? "bg-[#1E6EFF] text-white" : "bg-black/40 opacity-70"}`}
+                  >
+                    {ex.label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="flex gap-2 text-xs">
               {["model-1", "model-2", "model-3"].map((m) => (
                 <button
@@ -752,7 +774,7 @@ export default function AdminPanel({
                   type="button"
                   onClick={async () => {
                     setExamModel(m);
-                    const r = await fetch(`/api/exams/score?exam=cpp-year1&model=${m}`, { cache: "no-store" });
+                    const r = await fetch(`/api/exams/score?exam=${examSlug}&model=${m}`, { cache: "no-store" });
                     if (r.ok) { const d = await r.json(); setExamScores(d.scores || []); }
                   }}
                   className={`rounded-md px-3 py-1.5 font-semibold ${examModel === m ? "bg-white/20" : "bg-black/40 opacity-70"}`}

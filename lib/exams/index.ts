@@ -1,4 +1,5 @@
 import cppYear1 from "./cpp-year1.json";
+import dsYear2 from "./ds-year2.json";
 
 export type ExamQuestion = {
   id: number;
@@ -30,6 +31,13 @@ export const EXAMS: ExamBank[] = [
     subject: "Structure of Programming (C++)",
     year: "Year 1",
     models: cppYear1 as ExamModel[],
+  },
+  {
+    slug: "ds-year2",
+    title: "Data Structures — Exam Question Bank",
+    subject: "Data Structures",
+    year: "Year 2",
+    models: dsYear2 as ExamModel[],
   },
 ];
 
