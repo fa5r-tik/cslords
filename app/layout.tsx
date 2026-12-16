@@ -9,6 +9,7 @@ import Navbar from "@/components/Navbar";
 import Tracker from "@/components/Tracker";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
+import { isDatabaseHealthy } from "@/lib/storage";
 
 const cairo = Cairo({ subsets: ["arabic", "latin"], variable: "--font-cairo", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -21,8 +22,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = getLang();
+  const dbOk = await isDatabaseHealthy();
   return (
     <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={`${cairo.variable} ${inter.variable}`}>
       <body className="font-sans">
@@ -31,7 +33,31 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Tracker />
         <Navbar lang={lang} />
         <AnnouncementAlert lang={lang} />
-        <main className="mx-auto max-w-6xl px-4 pb-16 pt-6">{children}</main>
+        <main className="mx-auto max-w-6xl px-4 pb-16 pt-6">
+          {!dbOk ? (
+            <div className="glass-panel mx-auto my-16 max-w-md p-8 text-center">
+              <div className="mb-3 text-4xl">⚠️</div>
+              <h1 className="text-xl font-bold text-white">
+                {lang === "ar" ? "هناك مشكلة تقنية وجاري الحل" : "Service Temporarily Unavailable"}
+              </h1>
+              <p className="mt-2 text-sm text-zinc-300">
+                {lang === "ar"
+                  ? "هناك مشكلة جاري الحل — تواصل مع @mix.host"
+                  : "We are experiencing a temporary database issue. Please contact @mix.host"}
+              </p>
+              <a
+                href="https://wa.me/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500"
+              >
+                💬 {lang === "ar" ? "تواصل عبر واتساب" : "Contact on WhatsApp"}
+              </a>
+            </div>
+          ) : (
+            children
+          )}
+        </main>
         <footer className="mx-auto mt-12 max-w-6xl rounded-t-2xl border-t border-white/20 bg-black/40 px-6 pt-10 pb-28 text-center backdrop-blur-md sm:pb-10">
           {<p className="mb-3 text-xs opacity-70">{t(lang).privacy}</p>}
           <p className="mb-5 text-base font-bold text-white">

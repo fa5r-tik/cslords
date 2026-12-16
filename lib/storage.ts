@@ -194,6 +194,16 @@ export async function getVisitCounts(): Promise<{ totalVisits: number; totalClic
   return { totalVisits, totalClicks };
 }
 
+export async function isDatabaseHealthy(): Promise<boolean> {
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) return false;
+  try {
+    const r = await fetch(sbUrl("years?select=slug&limit=1"), { headers: sbHdr(), cache: "no-store" });
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
+
 export async function logVisit(entry: Record<string, unknown>) {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) return;
   const row: Record<string, unknown> = {
