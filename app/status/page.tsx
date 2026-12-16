@@ -18,7 +18,7 @@ export default async function StatusPage() {
       detail: "Operational",
     },
     {
-      name: lang === "ar" ? "قاعدة البيانات (Supabase)" : "Database (Supabase PostgreSQL)",
+      name: lang === "ar" ? "قاعدة البيانات (Supabase)" : "Database PostgreSQL",
       ok: dbOk,
       detail: dbOk ? `Operational (${latency}ms)` : "Degraded / Unreachable",
     },
@@ -54,17 +54,16 @@ export default async function StatusPage() {
             <p className="mt-1 text-xs text-zinc-400">Powered by Mix Host</p>
           </div>
           <span
-            className={`rounded-full px-3 py-1 text-xs font-bold ${
-              allOk ? "bg-emerald-500/20 text-emerald-300" : "bg-red-500/20 text-red-300"
-            }`}
+            className={`rounded-full px-3 py-1 text-xs font-bold ${allOk ? "bg-emerald-500/20 text-emerald-300" : "bg-red-500/20 text-red-300"
+              }`}
           >
             {allOk
               ? lang === "ar"
                 ? "● جميع الأنظمة تعمل"
                 : "● All Systems Operational"
               : lang === "ar"
-              ? "● توجد مشكلة تقنية"
-              : "● Partial Outage"}
+                ? "● توجد مشكلة تقنية"
+                : "● Partial Outage"}
           </span>
         </div>
 
