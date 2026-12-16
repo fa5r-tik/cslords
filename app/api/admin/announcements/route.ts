@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { audit, clientIp, getPermissions, getSession } from "@/lib/auth";
+import { maybeQueueApproval } from "@/lib/approvals";
 
 const createSchema = z.object({
   title: z.string().trim().min(2).max(200),
@@ -46,6 +47,15 @@ export async function POST(req: Request) {
 
   const b = createSchema.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+
+  const queued = await maybeQueueApproval(req, s, perms, {
+    action: "announcements.add",
+    endpoint: "/api/admin/announcements",
+    method: "POST",
+    payload: b.data,
+    summary: `Publish announcement: ${b.data.title}`,
+  });
+  if (queued) return queued;
 
   const r = await fetch(`${process.env.SUPABASE_URL}/rest/v1/announcements`, {
     method: "POST",

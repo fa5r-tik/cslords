@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { audit, clientIp, getPermissions, getSession, hasScope } from "@/lib/auth";
+import { maybeQueueApproval } from "@/lib/approvals";
 import { fileType, getContent, parseLink, saveContent } from "@/lib/content";
 
 const singleSchema = z.object({
@@ -38,6 +39,17 @@ export async function POST(req: Request) {
   const perms = await getPermissions(s);
   if (!perms.canAdd) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const raw = await req.json().catch(() => null);
+  if (raw && typeof raw === "object") {
+    const label = "name" in raw && typeof raw.name === "string" ? raw.name : "bulk files";
+    const queued = await maybeQueueApproval(req, s, perms, {
+      action: "files.add",
+      endpoint: "/api/admin/files",
+      method: "POST",
+      payload: raw as Record<string, unknown>,
+      summary: `Add file(s): ${label} (${(raw as Record<string, unknown>).subject || ""}/${(raw as Record<string, unknown>).folder || ""})`,
+    });
+    if (queued) return queued;
+  }
 
   // Single file add: { subject, folder, name, link, description? }
   const single = singleSchema.safeParse(raw);

@@ -41,7 +41,8 @@ export default function AdminPanel({
   stats?: { uniqueIps: number; uniqueVisitors?: number; totalVisits: number; totalClicks: number; onlineNow?: number };
 }) {
   const router = useRouter();
-  const [section, setSection] = useState<"overview" | "content" | "staff" | "announcements" | "requests" | "logs" | "exams" | "users">("overview");
+  const [section, setSection] = useState<"overview" | "content" | "staff" | "announcements" | "requests" | "logs" | "exams" | "users" | "approvals">("overview");
+  const [approvalsList, setApprovalsList] = useState<{ id: string; requestedBy: string; action: string; summary: string; status: string; createdAt: string; reviewedBy?: string }[]>([]);
   const [contentView, setContentView] = useState<"materials" | "categories" | "subjects" | "years">("materials");
   const [mobileNav, setMobileNav] = useState(false);
   const [annList, setAnnList] = useState<{ id: string; title: string; content: string; category: string; priority: string; pinned: boolean; created_at: string }[]>([]);
@@ -476,6 +477,7 @@ export default function AdminPanel({
     { id: "logs" as const, label: "Live Analytics", icon: "📊", show: permissions.canViewLogs },
     { id: "exams" as const, label: "Exam Leaderboard", icon: "🏆", show: true },
     { id: "users" as const, label: "Users & Permissions", icon: "👥", show: role === "owner" },
+    { id: "approvals" as const, label: "Pending Approvals", icon: "⏳", show: role === "owner" },
   ].filter((n) => n.show);
 
   return (
@@ -529,6 +531,9 @@ export default function AdminPanel({
                     } else if (item.id === "requests") {
                       const r = await fetch("/api/admin/requests", { cache: "no-store" });
                       if (r.ok) { const d = await r.json(); setReqList(d.requests || []); }
+                    } else if (item.id === "approvals") {
+                      const r = await fetch("/api/admin/approvals", { cache: "no-store" });
+                      if (r.ok) { const d = await r.json(); setApprovalsList(d.approvals || []); }
                     }
                   }}
                   className={`flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold transition ${
@@ -740,6 +745,102 @@ export default function AdminPanel({
 
       {section === "users" && role === "owner" && (
         <UsersManager allYears={allYears || years} allSubjects={allSubjects || subjects} />
+      )}
+
+      {section === "approvals" && role === "owner" && (
+        <div className="rounded-xl border border-white/10 bg-[#101827] p-4">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="font-semibold">⏳ Pending Approvals (طلبات موافقة المالك)</h2>
+            <button
+              type="button"
+              onClick={async () => {
+                const r = await fetch("/api/admin/approvals", { cache: "no-store" });
+                if (r.ok) setApprovalsList((await r.json()).approvals || []);
+              }}
+              className="rounded-md bg-white/10 px-3 py-1 text-xs hover:bg-white/20"
+            >
+              Refresh
+            </button>
+          </div>
+          {!approvalsList.length ? (
+            <p className="text-xs opacity-60">No approval requests yet.</p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {approvalsList.map((ap) => (
+                <div key={ap.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/40 p-3 text-xs">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-white">{ap.requestedBy}</span>
+                      <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] opacity-80">{ap.action}</span>
+                      <span
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                          ap.status === "pending"
+                            ? "bg-amber-500/20 text-amber-300"
+                            : ap.status === "approved"
+                              ? "bg-emerald-500/20 text-emerald-300"
+                              : "bg-red-500/20 text-red-300"
+                        }`}
+                      >
+                        {ap.status}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-zinc-300">{ap.summary}</p>
+                    <p className="mt-0.5 text-[10px] opacity-50">{new Date(ap.createdAt).toLocaleString()}</p>
+                  </div>
+                  {ap.status === "pending" && (
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={async () => {
+                          setBusy(true);
+                          const r = await fetch("/api/admin/approvals", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ id: ap.id, decision: "approve" }),
+                          });
+                          setBusy(false);
+                          if (r.ok) {
+                            const d = await r.json();
+                            setApprovalsList(d.approvals || []);
+                            setMsg("Approved and executed.");
+                            router.refresh();
+                          } else {
+                            setMsg("Failed to approve.");
+                          }
+                        }}
+                        className="rounded-md bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-500"
+                      >
+                        ✓ Approve
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={async () => {
+                          setBusy(true);
+                          const r = await fetch("/api/admin/approvals", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ id: ap.id, decision: "reject" }),
+                          });
+                          setBusy(false);
+                          if (r.ok) {
+                            const d = await r.json();
+                            setApprovalsList(d.approvals || []);
+                            setMsg("Rejected.");
+                          }
+                        }}
+                        className="rounded-md bg-red-600/80 px-3 py-1.5 font-semibold text-white hover:bg-red-500"
+                      >
+                        ✕ Reject
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       )}
 
       {section === "exams" && (

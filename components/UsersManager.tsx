@@ -22,6 +22,7 @@ const DEFAULT_EDITOR_PERMS: Permissions = {
   canManageYears: false,
   canManageSubjects: false,
   canViewLogs: false,
+  requiresApproval: false,
 };
 
 export default function UsersManager({ allYears, allSubjects }: { allYears: YearItem[]; allSubjects: Subject[] }) {
@@ -243,12 +244,13 @@ export default function UsersManager({ allYears, allSubjects }: { allYears: Year
               ["canManageYears", "Manage Years"],
               ["canManageSubjects", "Manage Subjects"],
               ["canViewLogs", "View Site Logs"],
+              ["requiresApproval", "Requires Owner Approval (يحتاج موافقة المالك)"],
             ] as const
           ).map(([key, label]) => (
             <label key={key} className="flex cursor-pointer items-center gap-2">
               <input
                 type="checkbox"
-                checked={perms[key]}
+                checked={!!perms[key]}
                 onChange={(e) => setPerms({ ...perms, [key]: e.target.checked })}
               />
               <span>{label}</span>
@@ -281,6 +283,7 @@ export default function UsersManager({ allYears, allSubjects }: { allYears: Year
                       u.permissions.canEdit && "Edit",
                       u.permissions.canDelete && "Delete",
                       u.permissions.canViewLogs && "Logs",
+                      u.permissions.requiresApproval && "⏳ Approval Required",
                     ]
                       .filter(Boolean)
                       .join(", ") || "Read-only"}
@@ -334,10 +337,11 @@ export default function UsersManager({ allYears, allSubjects }: { allYears: Year
                         ["canManageYears", "Manage Years"],
                         ["canManageSubjects", "Manage Subjects"],
                         ["canViewLogs", "View Logs"],
+                        ["requiresApproval", "Requires Approval"],
                       ] as const
                     ).map(([key, label]) => (
                       <label key={key} className="flex cursor-pointer items-center gap-1.5">
-                        <input type="checkbox" checked={editPerms[key]} onChange={(e) => setEditPerms({ ...editPerms, [key]: e.target.checked })} />
+                        <input type="checkbox" checked={!!editPerms[key]} onChange={(e) => setEditPerms({ ...editPerms, [key]: e.target.checked })} />
                         <span>{label}</span>
                       </label>
                     ))}
