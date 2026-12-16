@@ -12,28 +12,35 @@ export default function AnnouncementAlert({ lang }: { lang: Lang }) {
 
   useEffect(() => {
     if (pathname?.startsWith("/admin")) return;
-    if (pathname === "/announcements") {
-      // Mark all fetched announcements as read when visiting /announcements
-      fetch("/api/announcements", { cache: "no-store" })
+
+    const check = () => {
+      if (document.visibilityState !== "visible") return;
+      if (pathname === "/announcements") {
+        fetch("/api/announcements", { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : { announcements: [] }))
+          .then((d) => {
+            const ids = (d.announcements || []).map((a: Ann) => a.id);
+            if (ids.length) localStorage.setItem("cslords_read_announcements", JSON.stringify(ids));
+            setUnread([]);
+          })
+          .catch(() => {});
+        return;
+      }
+
+      fetch(`/api/announcements?t=${Date.now()}`, { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : { announcements: [] }))
         .then((d) => {
-          const ids = (d.announcements || []).map((a: Ann) => a.id);
-          if (ids.length) localStorage.setItem("cslords_read_announcements", JSON.stringify(ids));
-          setUnread([]);
+          const all = (d.announcements || []) as Ann[];
+          const readRaw = JSON.parse(localStorage.getItem("cslords_read_announcements") || "[]");
+          const readSet = new Set<string>(Array.isArray(readRaw) ? readRaw : []);
+          setUnread(all.filter((a) => !readSet.has(a.id)));
         })
         .catch(() => {});
-      return;
-    }
+    };
 
-    fetch("/api/announcements", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : { announcements: [] }))
-      .then((d) => {
-        const all = (d.announcements || []) as Ann[];
-        const readRaw = JSON.parse(localStorage.getItem("cslords_read_announcements") || "[]");
-        const readSet = new Set<string>(Array.isArray(readRaw) ? readRaw : []);
-        setUnread(all.filter((a) => !readSet.has(a.id)));
-      })
-      .catch(() => {});
+    check();
+    const id = setInterval(check, 10_000);
+    return () => clearInterval(id);
   }, [pathname]);
 
   if (pathname?.startsWith("/admin") || !unread.length) return null;
