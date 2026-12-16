@@ -43,6 +43,9 @@ export default function AdminPanel({
   const router = useRouter();
   const [section, setSection] = useState<"overview" | "content" | "staff" | "announcements" | "requests" | "logs" | "exams" | "users" | "approvals">("overview");
   const [approvalsList, setApprovalsList] = useState<{ id: string; requestedBy: string; action: string; summary: string; payload?: Record<string, unknown>; status: string; createdAt: string; reviewedBy?: string }[]>([]);
+  const [approvalTypeFilter, setApprovalTypeFilter] = useState<"all" | "add" | "edit" | "delete">("all");
+  const [approvalStatusFilter, setApprovalStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("all");
+  const [approvalSectionFilter, setApprovalSectionFilter] = useState<"all" | "files" | "announcements">("all");
   const [contentView, setContentView] = useState<"materials" | "categories" | "subjects" | "years">("materials");
   const [mobileNav, setMobileNav] = useState(false);
   const [annList, setAnnList] = useState<{ id: string; title: string; content: string; category: string; priority: string; pinned: boolean; created_at: string }[]>([]);
@@ -762,7 +765,7 @@ export default function AdminPanel({
 
       {section === "approvals" && role === "owner" && (
         <div className="rounded-xl border border-white/10 bg-[#101827] p-4">
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-semibold">⏳ Pending Approvals (طلبات موافقة المالك)</h2>
             <button
               type="button"
@@ -775,11 +778,44 @@ export default function AdminPanel({
               Refresh
             </button>
           </div>
-          {!approvalsList.length ? (
-            <p className="text-xs opacity-60">No approval requests yet.</p>
+          <div className="mb-4 flex flex-wrap gap-2 text-xs">
+            <select value={approvalTypeFilter} onChange={(e) => setApprovalTypeFilter(e.target.value as any)} className="rounded-lg bg-black/60 px-2.5 py-1.5">
+              <option value="all">All Actions (كل العمليات)</option>
+              <option value="add">Add (إضافة)</option>
+              <option value="edit">Edit (تعديل)</option>
+              <option value="delete">Delete (مسح)</option>
+            </select>
+            <select value={approvalStatusFilter} onChange={(e) => setApprovalStatusFilter(e.target.value as any)} className="rounded-lg bg-black/60 px-2.5 py-1.5">
+              <option value="all">All Statuses (كل الحالات)</option>
+              <option value="pending">Pending (معلق)</option>
+              <option value="approved">Approved (مقبول)</option>
+              <option value="rejected">Rejected (مرفوض)</option>
+            </select>
+            <select value={approvalSectionFilter} onChange={(e) => setApprovalSectionFilter(e.target.value as any)} className="rounded-lg bg-black/60 px-2.5 py-1.5">
+              <option value="all">All Sections (كل الأقسام)</option>
+              <option value="files">Files (الملفات)</option>
+              <option value="announcements">Announcements (الإعلانات)</option>
+            </select>
+          </div>
+          {!approvalsList.filter((ap) => {
+            if (approvalTypeFilter !== "all" && !ap.action.includes(approvalTypeFilter)) return false;
+            if (approvalStatusFilter !== "all" && ap.status !== approvalStatusFilter) return false;
+            if (approvalSectionFilter !== "all" && !ap.action.startsWith(approvalSectionFilter)) return false;
+            return true;
+          }).length ? (
+            <p className="text-xs opacity-60">No matching approval requests.</p>
           ) : (
             <div className="flex flex-col gap-2">
-              {approvalsList.map((ap) => (
+              {approvalsList
+                .filter((ap) => {
+                  if (approvalTypeFilter !== "all" && !ap.action.includes(approvalTypeFilter)) return false;
+                  if (approvalStatusFilter !== "all" && ap.status !== approvalStatusFilter) return false;
+                  if (approvalSectionFilter !== "all" && !ap.action.startsWith(approvalSectionFilter)) return false;
+                  return true;
+                })
+                .map((ap) => {
+                  const subObj = typeof ap.payload?.subject === "string" ? subjects.find((s) => s.slug === ap.payload?.subject) : undefined;
+                  return (
                 <div key={ap.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/40 p-3 text-xs">
                   <div>
                     <div className="flex items-center gap-2">
@@ -814,7 +850,7 @@ export default function AdminPanel({
                         {(typeof ap.payload.subject === "string" || typeof ap.payload.folder === "string") && (
                           <div>
                             <span className="text-zinc-400">Target:</span>{" "}
-                            <span>{[ap.payload.subject, ap.payload.folder].filter(Boolean).join(" / ")}</span>
+                            <span>{[subObj?.year, ap.payload.subject, ap.payload.folder].filter(Boolean).join(" / ")}</span>
                           </div>
                         )}
                         {typeof ap.payload.lines === "string" && ap.payload.lines && (
@@ -880,7 +916,8 @@ export default function AdminPanel({
                     </div>
                   )}
                 </div>
-              ))}
+                  );
+                })}
             </div>
           )}
         </div>
@@ -1765,9 +1802,10 @@ export default function AdminPanel({
       )}
 
       {msg && (
-        <p role="status" className="rounded-lg bg-white/10 p-3 text-sm">
-          {msg}
-        </p>
+        <div role="status" className="fixed left-1/2 top-4 z-50 flex w-[92%] max-w-lg -translate-x-1/2 items-center justify-between gap-3 rounded-xl border border-[#1E6EFF]/50 bg-[#0B111C]/95 px-4 py-3 text-sm font-medium text-white shadow-2xl backdrop-blur">
+          <span>{msg}</span>
+          <button type="button" onClick={() => setMsg("")} className="rounded px-2 py-0.5 text-xs text-zinc-400 hover:bg-white/10 hover:text-white">✕</button>
+        </div>
       )}
       </div>
     </div>
