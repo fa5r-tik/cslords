@@ -134,6 +134,9 @@ export default function AdminPanel({
   const [logTab, setLogTab] = useState<"by_ip" | "visits" | "audit">("by_ip");
   const [liveVisits, setLiveVisits] = useState<Record<string, unknown>[]>(visitLogs);
   const [liveAudit, setLiveAudit] = useState<Record<string, unknown>[]>(auditLogs);
+  const [auditUserFilter, setAuditUserFilter] = useState("all");
+  const [auditActionFilter, setAuditActionFilter] = useState("all");
+  const [auditSearch, setAuditSearch] = useState("");
   const [liveStats, setLiveStats] = useState(stats);
   const [msg, setMsg] = useState("");
 
@@ -1684,8 +1687,20 @@ export default function AdminPanel({
           ) : logTab === "audit" ? (
             (() => {
               if (!liveAudit.length) return <p className="p-3 text-center opacity-60">No admin actions recorded yet.</p>;
+              const uniqueUsers = Array.from(new Set(liveAudit.map((e) => String(e.username || "unknown")))).sort();
+              const q = auditSearch.trim().toLowerCase();
+              const filteredAudit = liveAudit.filter((entry) => {
+                const u = String(entry.username || "unknown");
+                const act = String(entry.action || "").toLowerCase();
+                const tgt = String(entry.target || "").toLowerCase();
+                const ip = String(entry.ip || "").toLowerCase();
+                if (auditUserFilter !== "all" && u !== auditUserFilter) return false;
+                if (auditActionFilter !== "all" && !act.includes(auditActionFilter)) return false;
+                if (q && !u.toLowerCase().includes(q) && !act.includes(q) && !tgt.includes(q) && !ip.includes(q)) return false;
+                return true;
+              });
               const byUser = new Map<string, Record<string, unknown>[]>();
-              for (const entry of liveAudit) {
+              for (const entry of filteredAudit) {
                 const u = String(entry.username || "unknown");
                 const list = byUser.get(u) || [];
                 list.push(entry);
@@ -1693,6 +1708,29 @@ export default function AdminPanel({
               }
               return (
                 <div className="flex flex-col gap-3">
+                  <div className="flex flex-wrap gap-2 text-xs">
+                    <select value={auditUserFilter} onChange={(e) => setAuditUserFilter(e.target.value)} className="rounded-lg bg-black/60 px-2.5 py-1.5">
+                      <option value="all">All Users (كل اليوزرات)</option>
+                      {uniqueUsers.map((u) => (
+                        <option key={u} value={u}>{u}</option>
+                      ))}
+                    </select>
+                    <select value={auditActionFilter} onChange={(e) => setAuditActionFilter(e.target.value)} className="rounded-lg bg-black/60 px-2.5 py-1.5">
+                      <option value="all">All Actions (كل العمليات)</option>
+                      <option value="add">Add (إضافة)</option>
+                      <option value="edit">Edit / Update (تعديل)</option>
+                      <option value="delete">Delete (مسح)</option>
+                      <option value="login">Login (تسجيل دخول)</option>
+                      <option value="approval">Approvals (الموافقات)</option>
+                    </select>
+                    <input
+                      value={auditSearch}
+                      onChange={(e) => setAuditSearch(e.target.value)}
+                      placeholder="Search action, target, or IP..."
+                      className="min-w-[180px] flex-1 rounded-lg bg-black/60 px-3 py-1.5"
+                    />
+                  </div>
+                  {!filteredAudit.length && <p className="p-3 text-center opacity-60">No matching admin actions.</p>}
                   {Array.from(byUser.entries()).map(([user, actions]) => {
                     const buckets = new Map<string, Record<string, unknown>[]>();
                     for (const entry of actions) {
