@@ -42,7 +42,7 @@ export default function AdminPanel({
 }) {
   const router = useRouter();
   const [section, setSection] = useState<"overview" | "content" | "staff" | "announcements" | "requests" | "logs" | "exams" | "users" | "approvals">("overview");
-  const [approvalsList, setApprovalsList] = useState<{ id: string; requestedBy: string; action: string; summary: string; status: string; createdAt: string; reviewedBy?: string }[]>([]);
+  const [approvalsList, setApprovalsList] = useState<{ id: string; requestedBy: string; action: string; summary: string; payload?: Record<string, unknown>; status: string; createdAt: string; reviewedBy?: string }[]>([]);
   const [contentView, setContentView] = useState<"materials" | "categories" | "subjects" | "years">("materials");
   const [mobileNav, setMobileNav] = useState(false);
   const [annList, setAnnList] = useState<{ id: string; title: string; content: string; category: string; priority: string; pinned: boolean; created_at: string }[]>([]);
@@ -468,6 +468,19 @@ export default function AdminPanel({
   const totalCategories = subjects.reduce((acc, s) => acc + s.folders.length, 0);
   const totalFiles = subjects.reduce((acc, s) => acc + s.folders.reduce((a, f) => a + f.files.length, 0), 0);
 
+  const pendingApprovalsCount = approvalsList.filter((a) => a.status === "pending").length;
+
+  useEffect(() => {
+    if (role === "owner") {
+      fetch("/api/admin/approvals", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d?.approvals) setApprovalsList(d.approvals);
+        })
+        .catch(() => {});
+    }
+  }, [role]);
+
   const navItems = [
     { id: "overview" as const, label: "Overview", icon: "🏠", show: true },
     { id: "content" as const, label: "Content Management", icon: "📁", show: true },
@@ -477,7 +490,7 @@ export default function AdminPanel({
     { id: "logs" as const, label: "Live Analytics", icon: "📊", show: permissions.canViewLogs },
     { id: "exams" as const, label: "Exam Leaderboard", icon: "🏆", show: role === "owner" || !!permissions.canViewLeaderboard },
     { id: "users" as const, label: "Users & Permissions", icon: "👥", show: role === "owner" },
-    { id: "approvals" as const, label: "Pending Approvals", icon: "⏳", show: role === "owner" },
+    { id: "approvals" as const, label: pendingApprovalsCount > 0 ? `Pending Approvals (${pendingApprovalsCount})` : "Pending Approvals", icon: "⏳", show: role === "owner" },
   ].filter((n) => n.show);
 
   return (
@@ -785,7 +798,37 @@ export default function AdminPanel({
                       </span>
                     </div>
                     <p className="mt-1 text-zinc-300">{ap.summary}</p>
-                    <p className="mt-0.5 text-[10px] opacity-50">{new Date(ap.createdAt).toLocaleString()}</p>
+                    {ap.payload && (
+                      <div className="mt-2 space-y-1 rounded-md border border-white/10 bg-black/50 p-2 text-[11px] text-zinc-300">
+                        {typeof ap.payload.name === "string" && ap.payload.name && (
+                          <div><span className="text-zinc-400">Name:</span> <span className="font-semibold text-white">{ap.payload.name}</span></div>
+                        )}
+                        {typeof ap.payload.link === "string" && ap.payload.link && (
+                          <div className="truncate">
+                            <span className="text-zinc-400">Link:</span>{" "}
+                            <a href={ap.payload.link} target="_blank" rel="noreferrer" className="text-[#3985FF] underline hover:text-white">
+                              {ap.payload.link}
+                            </a>
+                          </div>
+                        )}
+                        {(typeof ap.payload.subject === "string" || typeof ap.payload.folder === "string") && (
+                          <div>
+                            <span className="text-zinc-400">Target:</span>{" "}
+                            <span>{[ap.payload.subject, ap.payload.folder].filter(Boolean).join(" / ")}</span>
+                          </div>
+                        )}
+                        {typeof ap.payload.lines === "string" && ap.payload.lines && (
+                          <pre className="mt-1 max-h-24 overflow-auto whitespace-pre-wrap rounded bg-black/60 p-1.5 text-[10px] text-zinc-300">{ap.payload.lines}</pre>
+                        )}
+                        {typeof ap.payload.actionUrl === "string" && ap.payload.actionUrl && (
+                          <div className="truncate">
+                            <span className="text-zinc-400">URL:</span>{" "}
+                            <a href={ap.payload.actionUrl} target="_blank" rel="noreferrer" className="text-[#3985FF] underline">{ap.payload.actionUrl}</a>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    <p className="mt-1 text-[10px] opacity-50">{new Date(ap.createdAt).toLocaleString()}</p>
                   </div>
                   {ap.status === "pending" && (
                     <div className="flex gap-2">
