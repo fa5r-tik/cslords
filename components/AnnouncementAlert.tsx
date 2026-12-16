@@ -39,7 +39,7 @@ export default function AnnouncementAlert({ lang }: { lang: Lang }) {
     };
 
     check();
-    const id = setInterval(check, 10_000);
+    const id = setInterval(check, 60_000);
     return () => clearInterval(id);
   }, [pathname]);
 

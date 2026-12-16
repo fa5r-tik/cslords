@@ -1,0 +1,953 @@
+DATA STRUCTURES - MCQ QUESTION BANK
+
+INSTRUCTIONS FOR THE AI AGENT (website builder):
+- There are 3 exam models, 25 questions each (75 total).
+- Every question has 4 options (A-D) and exactly one correct answer.
+- Fields: ID, TOPIC, QUESTION, A, B, C, D, ANSWER, EXPLANATION. Questions are separated by a line containing ---
+- QUESTION may span several lines (C++ code). Keep line breaks and indentation; show code in a monospace font.
+- Treat all text as plain text (escape HTML characters such as < > &).
+- Show ANSWER and EXPLANATION only after the student submits.
+
+========================================
+MODEL 1
+========================================
+
+ID: M1-Q01
+TOPIC: Templates
+QUESTION:
+What is the main problem that C++ templates solve?
+A) Infinite recursion
+B) Repeating the same code for different data types
+C) Slow input and output
+D) Memory leaks caused by pointers
+ANSWER: B
+EXPLANATION: One generic definition works for many types.
+---
+
+ID: M1-Q02
+TOPIC: Templates
+QUESTION:
+Given:
+template<typename T>
+T maxValue(T a, T b) { return a > b ? a : b; }
+Which call causes a compile-time error?
+A) maxValue(3, 4)
+B) maxValue(2.5, 4.5)
+C) maxValue('A', 'Z')
+D) maxValue(3, 4.5)
+ANSWER: D
+EXPLANATION: Both arguments must deduce the same type T; int and double conflict.
+---
+
+ID: M1-Q03
+TOPIC: Vector
+QUESTION:
+Given vector<int> v{10, 20, 30}; what does v contain after v.insert(v.begin() + 1, 15);?
+A) 10 20 15 30
+B) 10 15 20 30
+C) 10 15 30
+D) 15 10 20 30
+ANSWER: B
+EXPLANATION: The element is inserted before position 1.
+---
+
+ID: M1-Q04
+TOPIC: Stack
+QUESTION:
+Which principle does a stack follow?
+A) Highest priority first
+B) Random access
+C) Last In, First Out (LIFO)
+D) First In, First Out (FIFO)
+ANSWER: C
+EXPLANATION: The last pushed element is popped first.
+---
+
+ID: M1-Q05
+TOPIC: Stack
+QUESTION:
+What is left in the stack, from bottom to top, after:
+push(8), push(3), pop(), push(2), push(5), pop(), pop(), push(9), push(1)
+A) 1 9 8
+B) 8 2 9 1
+C) 8 3 9 1
+D) 8 9 1
+ANSWER: D
+EXPLANATION: 3, 5 and 2 are popped, leaving 8, then 9 and 1 are pushed.
+---
+
+ID: M1-Q06
+TOPIC: Stack
+QUESTION:
+What is the value of the postfix expression: 6 2 3 + - 4 *
+A) 4
+B) -4
+C) 28
+D) 20
+ANSWER: A
+EXPLANATION: (6 - (2 + 3)) * 4 = 4.
+---
+
+ID: M1-Q07
+TOPIC: Recursion
+QUESTION:
+What happens if a recursive function has no base case?
+A) It returns 0 automatically
+B) It runs only once
+C) The compiler turns it into a loop
+D) It keeps calling itself until the call stack overflows
+ANSWER: D
+EXPLANATION: The base case is what stops the recursion.
+---
+
+ID: M1-Q08
+TOPIC: Recursion
+QUESTION:
+What does f(5) return?
+int f(int n) {
+    if (n == 1) return 1;
+    return n + f(n - 1);
+}
+A) 15
+B) 14
+C) 120
+D) 5
+ANSWER: A
+EXPLANATION: 5 + 4 + 3 + 2 + 1 = 15.
+---
+
+ID: M1-Q09
+TOPIC: Recursion
+QUESTION:
+What is the output of printBinary(13)?
+void printBinary(int n) {
+    if (n > 1) printBinary(n / 2);
+    cout << n % 2;
+}
+A) 1110
+B) 1101
+C) 0111
+D) 1011
+ANSWER: B
+EXPLANATION: Digits are printed after the recursive call, so the most significant bit comes first.
+---
+
+ID: M1-Q10
+TOPIC: Recursion
+QUESTION:
+A recursive function is called tail recursive when:
+A) It calls another function that calls it back
+B) It has two recursive calls
+C) There are no pending operations after the recursive call returns
+D) Its base case is written last
+ANSWER: C
+EXPLANATION: Nothing remains to be done on return.
+---
+
+ID: M1-Q11
+TOPIC: Linked List
+QUESTION:
+In a singly linked list, each node contains:
+A) Only a pointer to the head
+B) An element and a pointer to the previous node only
+C) An element and its array index
+D) An element and a pointer to the next node
+ANSWER: D
+EXPLANATION: A node stores data and the next link.
+---
+
+ID: M1-Q12
+TOPIC: Linked List
+QUESTION:
+A list is 20 -> 30 -> 40. Which two statements, in order, correctly insert newNode at the front?
+A) newNode->next = head; head = newNode;
+B) head->next = newNode; head = newNode;
+C) head = newNode; newNode->next = head;
+D) newNode->next = head->next; head = newNode;
+ANSWER: A
+EXPLANATION: Link to the old head before moving head.
+---
+
+ID: M1-Q13
+TOPIC: Linked List
+QUESTION:
+In a singly linked list with head, tail and size, what is the time complexity of removeLast()?
+A) O(log n)
+B) O(1)
+C) O(n)
+D) O(n^2)
+ANSWER: C
+EXPLANATION: We must traverse to the node before the tail.
+---
+
+ID: M1-Q14
+TOPIC: Queue
+QUESTION:
+In a linked-list queue with front and rear pointers, where do enqueue and dequeue happen?
+A) Enqueue at the rear, dequeue at the front
+B) Enqueue at the front, dequeue at the front
+C) Both happen in the middle
+D) Enqueue at the rear, dequeue at the rear
+ANSWER: A
+EXPLANATION: A queue is FIFO.
+---
+
+ID: M1-Q15
+TOPIC: Queue
+QUESTION:
+A queue is [10, 20, 30, 40, 50] (front on the left). What is it after rotating it k = 2 times?
+A) [40, 50, 10, 20, 30]
+B) [20, 10, 30, 40, 50]
+C) [30, 40, 50, 10, 20]
+D) [50, 40, 30, 20, 10]
+ANSWER: C
+EXPLANATION: Each rotation moves the front element to the rear.
+---
+
+ID: M1-Q16
+TOPIC: Doubly Linked List
+QUESTION:
+What is the main advantage of a doubly linked list over a singly linked list?
+A) It uses less memory
+B) It can be traversed both forward and backward
+C) It allows direct access by index in O(1)
+D) It never needs a head pointer
+ANSWER: B
+EXPLANATION: Each node has prev and next.
+---
+
+ID: M1-Q17
+TOPIC: Binary Tree
+QUESTION:
+In a binary tree, each node has at most:
+A) 1 child
+B) Any number of children
+C) 3 children
+D) 2 children
+ANSWER: D
+EXPLANATION: This is the definition of a binary tree.
+---
+
+ID: M1-Q18
+TOPIC: BST
+QUESTION:
+Insert 45, 15, 79, 90, 10, 55, 12, 20, 50 into an empty BST. What is the preorder traversal?
+A) 12 10 20 15 50 55 90 79 45
+B) 45 15 79 10 20 55 90 12 50
+C) 10 12 15 20 45 50 55 79 90
+D) 45 15 10 12 20 79 55 50 90
+ANSWER: D
+EXPLANATION: Preorder is Root, Left, Right.
+---
+
+ID: M1-Q19
+TOPIC: BST
+QUESTION:
+Which traversal of a BST visits the elements in increasing order?
+A) Postorder
+B) Inorder
+C) Preorder
+D) Breadth-first
+ANSWER: B
+EXPLANATION: Inorder is Left, Root, Right.
+---
+
+ID: M1-Q20
+TOPIC: AVL
+QUESTION:
+Using balance factor = height(right) - height(left), which values are allowed for every node in an AVL tree?
+A) Any non-negative value
+B) -2, 0, +2
+C) -1, 0, +1
+D) 0 only
+ANSWER: C
+EXPLANATION: Subtree heights differ by at most 1.
+---
+
+ID: M1-Q21
+TOPIC: AVL
+QUESTION:
+Inserting 30, 20, 10 into an empty AVL tree requires:
+A) A single left rotation at 30 (RR case)
+B) A single right rotation at 30 (LL case)
+C) A left-right double rotation
+D) No rotation
+ANSWER: B
+EXPLANATION: The tree is left-left heavy at 30.
+---
+
+ID: M1-Q22
+TOPIC: Graph
+QUESTION:
+In an undirected graph, the degree of a vertex is:
+A) The number of edges touching it
+B) The number of vertices in the graph
+C) The number of cycles in the graph
+D) The weight of its heaviest edge
+ANSWER: A
+EXPLANATION: A self-loop adds 2 to the degree.
+---
+
+ID: M1-Q23
+TOPIC: Graph
+QUESTION:
+How many edges does a complete simple graph with 6 vertices have?
+A) 15
+B) 6
+C) 30
+D) 12
+ANSWER: A
+EXPLANATION: n(n-1)/2 = 15.
+---
+
+ID: M1-Q24
+TOPIC: Graph Traversal
+QUESTION:
+Which data structure is used by Breadth-First Search (BFS)?
+A) Queue
+B) Priority queue
+C) Binary search tree
+D) Stack
+ANSWER: A
+EXPLANATION: BFS visits level by level using FIFO order.
+---
+
+ID: M1-Q25
+TOPIC: Graph Traversal
+QUESTION:
+Undirected graph edges: (0,1), (0,2), (0,3), (1,2), (1,4), (2,3). Starting at 2 and checking neighbors in ascending order, what is the DFS order?
+A) 2, 0, 3, 1, 4
+B) 2, 1, 0, 3, 4
+C) 2, 0, 1, 4, 3
+D) 2, 0, 1, 3, 4
+ANSWER: C
+EXPLANATION: 2 -> 0 -> 1 -> 4, then backtrack to 0 and visit 3.
+---
+
+========================================
+MODEL 2
+========================================
+
+ID: M2-Q01
+TOPIC: Templates
+QUESTION:
+Which is a correct header for a function template with two type parameters?
+A) template <typename T1; typename T2>
+B) template (typename T1, T2)
+C) typename <template T1, T2>
+D) template <typename T1, typename T2>
+ANSWER: D
+EXPLANATION: Parameters are comma-separated inside angle brackets.
+---
+
+ID: M2-Q02
+TOPIC: Templates
+QUESTION:
+Where can a default type such as template<typename T = int> be used, according to the course?
+A) In class templates
+B) Only in non-template classes
+C) Only in destructors
+D) Only in the main function
+ANSWER: A
+EXPLANATION: The lecture states default types are used in class templates, not function templates.
+---
+
+ID: M2-Q03
+TOPIC: Vector
+QUESTION:
+Which vector function removes the last element?
+A) pop_back()
+B) push_back()
+C) erase_front()
+D) clear()
+ANSWER: A
+EXPLANATION: clear() removes all elements.
+---
+
+ID: M2-Q04
+TOPIC: Stack
+QUESTION:
+In an array-based stack where size counts the elements, what is the index of the top element?
+A) size - 1
+B) size + 1
+C) 0
+D) size
+ANSWER: A
+EXPLANATION: peek() returns elements[size - 1].
+---
+
+ID: M2-Q05
+TOPIC: Stack
+QUESTION:
+In the two-stack algorithm that evaluates (1 + 2) * 4 - 3, what happens when ')' is scanned?
+A) Operators are processed until '(' is found
+B) The expression is rejected
+C) ')' is pushed onto the operator stack
+D) The operand stack is cleared
+ANSWER: A
+EXPLANATION: This is Phase 1.5 of the algorithm.
+---
+
+ID: M2-Q06
+TOPIC: Stack
+QUESTION:
+When checking balanced brackets with a stack, what is the result for the string {[(])} ?
+A) Not balanced, because it starts with '{'
+B) Balanced, because the counts match
+C) Not balanced, because ']' does not match '(' at the top
+D) Balanced, because the stack ends empty
+ANSWER: C
+EXPLANATION: When ']' arrives, the top is '('.
+---
+
+ID: M2-Q07
+TOPIC: Recursion
+QUESTION:
+How many calls to factorial are made to compute factorial(4), including the first call?
+int factorial(int n) {
+    if (n == 0) return 1;
+    return n * factorial(n - 1);
+}
+A) 24
+B) 5
+C) 4
+D) 3
+ANSWER: B
+EXPLANATION: Calls with n = 4, 3, 2, 1, 0.
+---
+
+ID: M2-Q08
+TOPIC: Recursion
+QUESTION:
+Given fib(0) = 0, fib(1) = 1 and fib(n) = fib(n-1) + fib(n-2), what is fib(7)?
+A) 7
+B) 21
+C) 8
+D) 13
+ANSWER: D
+EXPLANATION: 0 1 1 2 3 5 8 13.
+---
+
+ID: M2-Q09
+TOPIC: Recursion
+QUESTION:
+What is printed by g(3)?
+void g(int n) {
+    if (n == 0) return;
+    g(n - 1);
+    cout << n;
+}
+A) 123
+B) 3210
+C) 0123
+D) 321
+ANSWER: A
+EXPLANATION: Printing happens while the calls return.
+---
+
+ID: M2-Q10
+TOPIC: Recursion
+QUESTION:
+What is the minimum number of moves to solve Tower of Hanoi with 4 disks?
+A) 15
+B) 8
+C) 7
+D) 16
+ANSWER: A
+EXPLANATION: 2^4 - 1 = 15.
+---
+
+ID: M2-Q11
+TOPIC: Linked List
+QUESTION:
+What should head and tail be in an empty linked list?
+A) head is NULL and tail is unchanged
+B) Both NULL
+C) head = 0 and tail = size
+D) Both point to a dummy value of -1
+ANSWER: B
+EXPLANATION: The course convention for an empty list.
+---
+
+ID: M2-Q12
+TOPIC: Linked List
+QUESTION:
+What does this loop do?
+Node<T>* current = head;
+while (current != nullptr) {
+    cout << current->element << " ";
+    current = current->next;
+}
+A) Prints all elements except the last
+B) Deletes all nodes
+C) Prints all elements from head to tail
+D) Prints only the first element
+ANSWER: C
+EXPLANATION: It stops after passing the last node.
+---
+
+ID: M2-Q13
+TOPIC: Linked List
+QUESTION:
+A list is 10 -> 20 -> 30 -> 40 -> 50. In removeAt(2), which statement unlinks node 30, where prev points to 20 and current to 30?
+A) current->next = prev;
+B) current = prev->next->next;
+C) prev->next = current->next;
+D) prev = current->next;
+ANSWER: C
+EXPLANATION: prev skips over current.
+---
+
+ID: M2-Q14
+TOPIC: Queue
+QUESTION:
+In dequeue(), if front becomes nullptr after removing a node, what must be done?
+A) Set front to rear
+B) Increase size
+C) Set rear to the deleted node
+D) Set rear to nullptr
+ANSWER: D
+EXPLANATION: Otherwise rear would point to deleted memory.
+---
+
+ID: M2-Q15
+TOPIC: Priority Queue
+QUESTION:
+In a priority queue, which element is removed first?
+A) The element inserted first, always
+B) The element with the highest priority
+C) The element inserted last, always
+D) A random element
+ANSWER: B
+EXPLANATION: It has largest-in, first-out behavior.
+---
+
+ID: M2-Q16
+TOPIC: Doubly Linked List
+QUESTION:
+When inserting newNode at the front of a non-empty doubly linked list, which statement links the old head back to it?
+A) head->next = newNode;
+B) newNode->prev = head;
+C) tail->prev = newNode;
+D) head->prev = newNode;
+ANSWER: D
+EXPLANATION: It is done before head = newNode.
+---
+
+ID: M2-Q17
+TOPIC: Doubly Linked List
+QUESTION:
+In a doubly linked list with more than one node, what is the time complexity of removeLast() when a tail pointer is kept?
+A) O(n)
+B) O(n^2)
+C) O(log n)
+D) O(1)
+ANSWER: D
+EXPLANATION: tail->prev gives the previous node directly.
+---
+
+ID: M2-Q18
+TOPIC: Tree
+QUESTION:
+A tree has 10 nodes. How many edges does it have?
+A) 11
+B) 5
+C) 9
+D) 10
+ANSWER: C
+EXPLANATION: Edges = nodes - 1.
+---
+
+ID: M2-Q19
+TOPIC: BST
+QUESTION:
+In a BST, where is the minimum element?
+A) Always the root
+B) Always the last inserted node
+C) The leftmost node
+D) The rightmost node
+ANSWER: C
+EXPLANATION: getMin() keeps going left.
+---
+
+ID: M2-Q20
+TOPIC: BST
+QUESTION:
+A BST is built by inserting 50, 30, 70, 20, 40. Deleting 50 by replacing it with the rightmost node of its left subtree gives which new root?
+A) 70
+B) 40
+C) 20
+D) 30
+ANSWER: B
+EXPLANATION: 40 is the largest value in the left subtree.
+---
+
+ID: M2-Q21
+TOPIC: BST
+QUESTION:
+What is the worst-case time complexity of searching in a BST that is not balanced?
+A) O(log n)
+B) O(1)
+C) O(n)
+D) O(n log n)
+ANSWER: C
+EXPLANATION: The tree can degenerate into a chain.
+---
+
+ID: M2-Q22
+TOPIC: AVL
+QUESTION:
+Inserting 5, 9, 8 into an empty AVL tree requires which rotations?
+A) A single right rotation at 9
+B) Right rotation at 9, then left rotation at 5
+C) A single left rotation at 5
+D) Left rotation at 9, then right rotation at 5
+ANSWER: B
+EXPLANATION: This is the RL case.
+---
+
+ID: M2-Q23
+TOPIC: AVL
+QUESTION:
+Insert 10, 20, 30, 40, 50 into an empty AVL tree. What is the preorder traversal of the result?
+A) 10 20 30 40 50
+B) 20 10 40 30 50
+C) 30 20 10 40 50
+D) 20 10 30 40 50
+ANSWER: B
+EXPLANATION: Left rotations occur at 10 and later at 30.
+---
+
+ID: M2-Q24
+TOPIC: Graph
+QUESTION:
+What is the memory requirement of an adjacency matrix for a graph with n vertices?
+A) O(n)
+B) O(1)
+C) O(log n)
+D) O(n^2)
+ANSWER: D
+EXPLANATION: It is an n x n table.
+---
+
+ID: M2-Q25
+TOPIC: Graph Traversal
+QUESTION:
+Undirected graph edges: (0,1), (0,2), (0,3), (1,2), (1,4), (2,3). Starting at 3 with neighbors in ascending order, what is the BFS order?
+A) 3, 0, 2, 1, 4
+B) 3, 2, 0, 1, 4
+C) 3, 0, 1, 4, 2
+D) 3, 0, 1, 2, 4
+ANSWER: A
+EXPLANATION: Visit 3, then 0 and 2, then 1, then 4.
+---
+
+========================================
+MODEL 3
+========================================
+
+ID: M3-Q01
+TOPIC: Templates
+QUESTION:
+In a template with a nontype parameter:
+template<typename T, int capacity> class Stack;
+which declaration is correct?
+A) Stack<double> s(int 50);
+B) Stack<double, int> s;
+C) Stack<50, double> s;
+D) Stack<double, 50> s;
+ANSWER: D
+EXPLANATION: A type comes first, then a constant int value.
+---
+
+ID: M3-Q02
+TOPIC: Vector
+QUESTION:
+What is the key difference between a C++ array and a vector?
+A) The elements of an array cannot be changed
+B) An array can grow automatically
+C) A vector can grow automatically
+D) A vector stores only integers
+ANSWER: C
+EXPLANATION: A vector is a resizable array.
+---
+
+ID: M3-Q03
+TOPIC: Smart Pointers
+QUESTION:
+What is the benefit of unique_ptr?
+A) It sorts the pointed data
+B) It automatically frees the memory when no longer used
+C) It makes arrays grow automatically
+D) It lets many pointers own the same object
+ANSWER: B
+EXPLANATION: It is a smart pointer with automatic destruction.
+---
+
+ID: M3-Q04
+TOPIC: Stack
+QUESTION:
+Elements 1, 2, 3 are pushed onto a stack in that order. Which sequence do three pops return?
+A) 3, 2, 1
+B) 2, 3, 1
+C) 1, 2, 3
+D) 1, 3, 2
+ANSWER: A
+EXPLANATION: LIFO order.
+---
+
+ID: M3-Q05
+TOPIC: Stack
+QUESTION:
+The lab function sortStack moves elements between st and one temp stack, then moves all of temp back into st. After it finishes, which element is at the top of st?
+A) The first one originally pushed
+B) The median
+C) The largest
+D) The smallest
+ANSWER: D
+EXPLANATION: temp has the largest on top, so it is pushed back first and ends at the bottom.
+---
+
+ID: M3-Q06
+TOPIC: Stack
+QUESTION:
+In a linked-list stack, what is the time complexity of push and pop?
+A) O(1) for both
+B) O(1) push and O(n) pop
+C) O(n) for both
+D) O(log n) for both
+ANSWER: A
+EXPLANATION: Both work only at the top.
+---
+
+ID: M3-Q07
+TOPIC: Recursion
+QUESTION:
+What does countChar("banana", 'a') return?
+A) 1
+B) 2
+C) 6
+D) 3
+ANSWER: D
+EXPLANATION: The letter a appears three times.
+---
+
+ID: M3-Q08
+TOPIC: Recursion
+QUESTION:
+What are the base cases of recursive binary search on a sorted array?
+A) high == size
+B) low == 0 only
+C) low > high, or the key equals the middle element
+D) The key is greater than the middle element
+ANSWER: C
+EXPLANATION: Either the range is empty or the key is found.
+---
+
+ID: M3-Q09
+TOPIC: Recursion
+QUESTION:
+What does h(4) return?
+int h(int n) {
+    if (n <= 1) return 1;
+    return h(n - 1) + h(n - 2);
+}
+A) 8
+B) 5
+C) 4
+D) 3
+ANSWER: B
+EXPLANATION: h(2) = 2, h(3) = 3, h(4) = 5.
+---
+
+ID: M3-Q10
+TOPIC: Recursion
+QUESTION:
+Compared with iteration, recursion usually:
+A) Uses no memory
+B) Cannot solve problems that loops solve
+C) Uses more memory because of call stack frames
+D) Never needs a stopping condition
+ANSWER: C
+EXPLANATION: Every call allocates space for parameters and locals.
+---
+
+ID: M3-Q11
+TOPIC: Linked List
+QUESTION:
+Which special cases does removeAt(index) delegate to other functions?
+A) index == 0 and index == size - 1
+B) Only index == size / 2
+C) index < 0 and index > size
+D) index == 1 and index == size
+ANSWER: A
+EXPLANATION: They call removeFirst() and removeLast().
+---
+
+ID: M3-Q12
+TOPIC: Linked List
+QUESTION:
+In add(index, element) of the lab, what happens when index >= size?
+A) An exception is always thrown
+B) The element is appended at the end
+C) Nothing happens
+D) The element is inserted at the front
+ANSWER: B
+EXPLANATION: The function calls append(element).
+---
+
+ID: M3-Q13
+TOPIC: Linked List
+QUESTION:
+In a circular singly linked list, the last node points to:
+A) The first node
+B) The previous node
+C) NULL
+D) Itself always
+ANSWER: A
+EXPLANATION: There is no NULL at the end.
+---
+
+ID: M3-Q14
+TOPIC: Linked List
+QUESTION:
+What is the time complexity of addFirst() in a singly linked list?
+A) O(1)
+B) O(n^2)
+C) O(log n)
+D) O(n)
+ANSWER: A
+EXPLANATION: Only a few pointers change.
+---
+
+ID: M3-Q15
+TOPIC: Queue
+QUESTION:
+The operations enqueue(5), enqueue(7), dequeue(), enqueue(9), dequeue() are applied to an empty queue. What remains?
+A) 5
+B) 5 and 9
+C) 7
+D) 9
+ANSWER: D
+EXPLANATION: 5 leaves first, then 7.
+---
+
+ID: M3-Q16
+TOPIC: Doubly Linked List
+QUESTION:
+The lab removeFirst() for a doubly linked list executes head = head->next; head->prev = nullptr; before checking for an empty list. What happens when the list has exactly one node?
+A) The list becomes empty safely
+B) tail is updated automatically
+C) A null pointer is dereferenced (usually a crash)
+D) The node is not removed
+ANSWER: C
+EXPLANATION: head is nullptr, so head->prev is invalid. Check head before using it.
+---
+
+ID: M3-Q17
+TOPIC: Binary Tree
+QUESTION:
+What is the order of postorder traversal?
+A) Left, Root, Right
+B) Left, Right, Root
+C) Root, Right, Left
+D) Root, Left, Right
+ANSWER: B
+EXPLANATION: The root is visited last.
+---
+
+ID: M3-Q18
+TOPIC: BST
+QUESTION:
+What does the course insert(element) return if the element already exists in the BST?
+A) false, and no node is added
+B) It replaces the root
+C) It deletes the existing node
+D) true, and a second copy is added
+ANSWER: A
+EXPLANATION: Duplicates are not inserted by the code.
+---
+
+ID: M3-Q19
+TOPIC: BST
+QUESTION:
+What is the postorder traversal of the BST built by inserting 60, 55, 100, 45, 57, 67, 107?
+A) 45 57 55 67 107 100 60
+B) 45 55 57 60 67 100 107
+C) 60 55 45 57 100 67 107
+D) 57 45 55 107 67 100 60
+ANSWER: A
+EXPLANATION: Left, Right, Root.
+---
+
+ID: M3-Q20
+TOPIC: AVL
+QUESTION:
+Insert 20, 25, 12, 3, 15, 14 into an empty AVL tree. What is the root after balancing?
+A) 14
+B) 12
+C) 15
+D) 20
+ANSWER: C
+EXPLANATION: An LR case at 20 makes 15 the root.
+---
+
+ID: M3-Q21
+TOPIC: AVL
+QUESTION:
+In the lab code, the height of a missing (NULL) child is:
+A) 1
+B) 0
+C) -1
+D) 2
+ANSWER: C
+EXPLANATION: So a leaf has height max(-1,-1) + 1 = 0.
+---
+
+ID: M3-Q22
+TOPIC: AVL
+QUESTION:
+A node has BF = +2 and its right child has BF = -1 (BF = right - left). Which case is it?
+A) LR
+B) LL
+C) RR
+D) RL
+ANSWER: D
+EXPLANATION: Rotate right at the child, then left at the node.
+---
+
+ID: M3-Q23
+TOPIC: Graph
+QUESTION:
+An undirected graph has 9 edges. What is the sum of the degrees of all its vertices?
+A) 8
+B) 81
+C) 9
+D) 18
+ANSWER: D
+EXPLANATION: The sum of degrees is twice the number of edges.
+---
+
+ID: M3-Q24
+TOPIC: Spanning Tree
+QUESTION:
+A connected graph has 8 vertices. How many edges does any spanning tree of it have?
+A) 8
+B) 7
+C) 6
+D) 28
+ANSWER: B
+EXPLANATION: A spanning tree has n - 1 edges and no cycles.
+---
+
+ID: M3-Q25
+TOPIC: Graph Traversal
+QUESTION:
+Which traversal guarantees a shortest path (fewest edges) from the start vertex in an unweighted graph?
+A) Inorder traversal
+B) Breadth-First Search
+C) Depth-First Search
+D) Postorder traversal
+ANSWER: B
+EXPLANATION: BFS explores by distance levels.
+---

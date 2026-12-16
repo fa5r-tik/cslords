@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-export default function AutoRefresh({ ms = 5000 }: { ms?: number }) {
+export default function AutoRefresh({ ms = 30000 }: { ms?: number }) {
   const router = useRouter();
   useEffect(() => {
     const id = setInterval(() => {
