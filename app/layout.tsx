@@ -90,14 +90,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             >
               💬 {lang === "ar" ? "واتساب Mix Host" : "Mix Host WhatsApp"}
             </a>
-            <Link
-              href="/status"
-              className="glass rounded-full px-5 py-2.5 transition hover:bg-white/15"
-            >
-              🟢 {lang === "ar" ? "حالة النظام" : "System Status"}
-            </Link>
           </div>
         </footer>
+        <Link
+          href="/status"
+          aria-label={lang === "ar" ? "حالة النظام" : "System Status"}
+          className="fixed bottom-16 left-4 z-40 flex items-center gap-2 rounded-full border border-emerald-400/30 bg-[#090D14]/90 px-3.5 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition hover:border-emerald-400/70 sm:bottom-20 sm:left-6 sm:px-4 sm:py-2.5 sm:text-sm"
+        >
+          <span>🟢</span>
+          <span className="hidden sm:inline">{lang === "ar" ? "حالة النظام" : "System Status"}</span>
+        </Link>
         <Link
           href="/staff"
           aria-label={lang === "ar" ? "إيميلات الدكاترة والمعيدين" : "Doctors & TAs Emails"}
