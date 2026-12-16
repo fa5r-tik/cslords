@@ -471,11 +471,11 @@ export default function AdminPanel({
   const navItems = [
     { id: "overview" as const, label: "Overview", icon: "🏠", show: true },
     { id: "content" as const, label: "Content Management", icon: "📁", show: true },
-    { id: "announcements" as const, label: "Announcements", icon: "📢", show: true },
-    { id: "requests" as const, label: "Student Requests", icon: "🚩", show: true },
-    { id: "staff" as const, label: "Staff Emails", icon: "📧", show: true },
+    { id: "announcements" as const, label: "Announcements", icon: "📢", show: role === "owner" || !!permissions.canManageAnnouncements },
+    { id: "requests" as const, label: "Student Requests", icon: "🚩", show: role === "owner" || !!permissions.canManageRequests },
+    { id: "staff" as const, label: "Staff Emails", icon: "📧", show: role === "owner" || !!permissions.canManageStaff },
     { id: "logs" as const, label: "Live Analytics", icon: "📊", show: permissions.canViewLogs },
-    { id: "exams" as const, label: "Exam Leaderboard", icon: "🏆", show: true },
+    { id: "exams" as const, label: "Exam Leaderboard", icon: "🏆", show: role === "owner" || !!permissions.canViewLeaderboard },
     { id: "users" as const, label: "Users & Permissions", icon: "👥", show: role === "owner" },
     { id: "approvals" as const, label: "Pending Approvals", icon: "⏳", show: role === "owner" },
   ].filter((n) => n.show);

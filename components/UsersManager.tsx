@@ -22,6 +22,10 @@ const DEFAULT_EDITOR_PERMS: Permissions = {
   canManageYears: false,
   canManageSubjects: false,
   canViewLogs: false,
+  canManageAnnouncements: false,
+  canManageStaff: false,
+  canManageRequests: false,
+  canViewLeaderboard: false,
   requiresApproval: false,
 };
 
@@ -244,6 +248,10 @@ export default function UsersManager({ allYears, allSubjects }: { allYears: Year
               ["canManageYears", "Manage Years"],
               ["canManageSubjects", "Manage Subjects"],
               ["canViewLogs", "View Site Logs"],
+              ["canManageAnnouncements", "Manage Announcements"],
+              ["canManageStaff", "Manage Staff Emails"],
+              ["canManageRequests", "Manage Student Requests"],
+              ["canViewLeaderboard", "View Exam Leaderboard"],
               ["requiresApproval", "Requires Owner Approval (يحتاج موافقة المالك)"],
             ] as const
           ).map(([key, label]) => (
@@ -337,6 +345,10 @@ export default function UsersManager({ allYears, allSubjects }: { allYears: Year
                         ["canManageYears", "Manage Years"],
                         ["canManageSubjects", "Manage Subjects"],
                         ["canViewLogs", "View Logs"],
+                        ["canManageAnnouncements", "Announcements"],
+                        ["canManageStaff", "Staff"],
+                        ["canManageRequests", "Requests"],
+                        ["canViewLeaderboard", "Leaderboard"],
                         ["requiresApproval", "Requires Approval"],
                       ] as const
                     ).map(([key, label]) => (

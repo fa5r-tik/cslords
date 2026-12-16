@@ -13,6 +13,10 @@ export type Permissions = {
   canManageYears: boolean;
   canManageSubjects: boolean;
   canViewLogs: boolean;
+  canManageAnnouncements?: boolean;
+  canManageStaff?: boolean;
+  canManageRequests?: boolean;
+  canViewLeaderboard?: boolean;
   requiresApproval?: boolean;
 };
 
@@ -26,6 +30,10 @@ export const FULL_PERMISSIONS: Permissions = {
   canManageYears: true,
   canManageSubjects: true,
   canViewLogs: true,
+  canManageAnnouncements: true,
+  canManageStaff: true,
+  canManageRequests: true,
+  canViewLeaderboard: true,
   requiresApproval: false,
 };
 

@@ -14,6 +14,10 @@ const permsSchema = z.object({
   canManageYears: z.boolean().default(false),
   canManageSubjects: z.boolean().default(false),
   canViewLogs: z.boolean().default(false),
+  canManageAnnouncements: z.boolean().default(false),
+  canManageStaff: z.boolean().default(false),
+  canManageRequests: z.boolean().default(false),
+  canViewLeaderboard: z.boolean().default(false),
   requiresApproval: z.boolean().default(false),
 });
 

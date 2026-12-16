@@ -43,7 +43,7 @@ export async function POST(req: Request) {
   const s = await getSession();
   if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const perms = await getPermissions(s);
-  if (!perms.canAdd) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (s.role !== "owner" && !perms.canManageAnnouncements) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const b = createSchema.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
