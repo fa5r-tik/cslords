@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AutoRefresh from "@/components/AutoRefresh";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import { isDatabaseHealthy } from "@/lib/storage";
@@ -33,6 +34,7 @@ export default async function StatusPage() {
 
   return (
     <div className="py-2">
+      <AutoRefresh ms={5000} />
       <nav className="glass-panel mb-6 flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
         <Link href="/" className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 font-semibold transition hover:bg-white/20">
           <span>{lang === "ar" ? "→" : "←"}</span>
