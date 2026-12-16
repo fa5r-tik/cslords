@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Cairo, Inter } from "next/font/google";
 import Background from "@/components/Background";
 import DisclaimerBanner from "@/components/DisclaimerBanner";
-import LangToggle from "@/components/LangToggle";
+import Navbar from "@/components/Navbar";
 import Tracker from "@/components/Tracker";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
@@ -28,19 +28,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <DisclaimerBanner lang={lang} />
         <Background />
         <Tracker />
-        <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <Link href="/" className="flex items-center gap-2 font-bold">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/bg/196a78fc-93a8-463a-a8eb-c907eea75276.png" alt="Cs Lords" width={40} height={40} className="rounded-lg object-cover" /> Cs Lords
-          </Link>
-          <div className="flex items-center gap-2">
-            <Link href="/gpa" className="glass rounded-full px-3.5 py-1.5 text-xs font-semibold transition hover:bg-white/15">
-              🧮 GPA Calculator
-            </Link>
-            <LangToggle lang={lang} />
-          </div>
-        </header>
-        <main className="mx-auto max-w-6xl px-4 pb-16">{children}</main>
+        <Navbar lang={lang} />
+        <main className="mx-auto max-w-6xl px-4 pb-16 pt-6">{children}</main>
         <footer className="mx-auto mt-12 max-w-6xl rounded-t-2xl border-t border-white/20 bg-black/40 px-6 pt-10 pb-28 text-center backdrop-blur-md sm:pb-10">
           {<p className="mb-3 text-xs opacity-70">{t(lang).privacy}</p>}
           <p className="mb-5 text-base font-bold text-white">
@@ -77,29 +66,25 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </footer>
         <Link
           href="/staff"
-          className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-full border border-sky-400/40 bg-black/80 px-4 py-2.5 text-xs font-semibold text-white shadow-2xl backdrop-blur-md transition hover:scale-105 sm:bottom-6 sm:left-6 sm:text-sm"
+          aria-label={lang === "ar" ? "إيميلات الدكاترة والمعيدين" : "Doctors & TAs Emails"}
+          className="fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-full border border-white/15 bg-[#090D14]/90 px-3.5 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition hover:border-[#1E6EFF]/60 sm:bottom-6 sm:left-6 sm:px-4 sm:py-2.5 sm:text-sm"
         >
           <span>📧</span>
-          <span>{lang === "ar" ? "إيميلات الدكاترة" : "Doctors & TAs"}</span>
+          <span className="hidden sm:inline">{lang === "ar" ? "إيميلات الدكاترة" : "Doctors & TAs"}</span>
         </Link>
         <Link
           href="/whatsapp"
-          className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2 transition hover:scale-105 sm:bottom-6 sm:right-6"
+          aria-label="Cs Lords WhatsApp Groups"
+          className="fixed bottom-4 right-4 z-40 flex items-center gap-2.5 rounded-full border border-emerald-400/35 bg-[#090D14]/90 p-1.5 pr-3.5 shadow-lg backdrop-blur-md transition hover:border-emerald-400/70 sm:bottom-6 sm:right-6"
           dir="ltr"
         >
-          <span className="relative flex items-center gap-2 rounded-2xl rounded-br-sm border border-emerald-400/40 bg-black/85 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xl backdrop-blur-md animate-bounce">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            cs lords whatsapp group
-          </span>
-          <span className="relative flex items-center justify-center">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400/40" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/bg/196a78fc-93a8-463a-a8eb-c907eea75276%20(1).png"
-              alt="Cs Lords"
-              className="relative h-14 w-14 rounded-full border-2 border-emerald-400/60 object-cover shadow-2xl sm:h-16 sm:w-16"
-            />
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/bg/196a78fc-93a8-463a-a8eb-c907eea75276%20(1).png"
+            alt="Cs Lords"
+            className="h-9 w-9 rounded-full object-cover sm:h-11 sm:w-11"
+          />
+          <span className="hidden text-xs font-semibold text-white sm:inline">WhatsApp Groups</span>
         </Link>
       </body>
     </html>

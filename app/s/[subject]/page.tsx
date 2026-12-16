@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ResourceTracker from "@/components/ResourceTracker";
 import { getContent, getYear, getYears } from "@/lib/content";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
@@ -35,12 +36,27 @@ export default async function SubjectPage({ params }: { params: { subject: strin
           <span className="opacity-50">/</span>
           <span className="font-semibold text-white">{lang === "ar" && s.nameAr ? s.nameAr : s.name}</span>
         </div>
+        <ResourceTracker id={`sub:${s.slug}`} kind="subject" title={lang === "ar" && s.nameAr ? s.nameAr : s.name} href={`/s/${s.slug}`} />
       </nav>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {[...s.folders].sort((a, b) => a.order - b.order).map((f) => (
-          <Link key={f.id} href={`/s/${s.slug}/${f.slug}`} className="glass p-8 text-center">
-            <div className="text-5xl">📁</div><div className="mt-3 text-xl font-bold">{f.name}</div>
-            <div className="text-xs opacity-70">{f.files.length} {t(lang).files}</div>
+          <Link
+            key={f.id}
+            href={`/s/${s.slug}/${f.slug}`}
+            className="glass-card glass-hover flex items-center justify-between gap-4 p-5"
+          >
+            <div className="flex min-w-0 items-center gap-3.5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#1E6EFF]/25 bg-[#1E6EFF]/10 text-2xl">
+                📁
+              </span>
+              <div className="min-w-0">
+                <div className="truncate text-base font-bold text-white">{f.name}</div>
+                <div className="text-xs text-zinc-400">
+                  {f.files.length} {t(lang).files}
+                </div>
+              </div>
+            </div>
+            <span className="text-xs font-semibold text-zinc-400">{lang === "ar" ? "←" : "→"}</span>
           </Link>
         ))}
       </div>
