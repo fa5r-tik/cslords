@@ -95,8 +95,12 @@ export const storage: Adapter = {
         })),
       } as T;
     }
+    if (name === "approvals.json") {
+      const rows = await sbGet<any[]>("audit_logs?action=eq.__approvals_store__&order=ts.desc&limit=1");
+      return (rows?.[0]?.after_data || fallback) as T;
+    }
     if (name === "audit-log.json") {
-      const rows = await sbGet<any[]>("audit_logs?order=ts.desc");
+      const rows = await sbGet<any[]>("audit_logs?action=neq.__approvals_store__&order=ts.desc");
       if (!rows) return fallback;
       return rows.reverse().map((x) => ({ ts: x.ts, action: x.action, username: x.username, target: x.target, after: x.after_data, ip: x.ip, ua: x.ua })) as T;
     }
@@ -135,6 +139,11 @@ export const storage: Adapter = {
     if (name === "audit-log.json" && Array.isArray(data) && data.length) {
       const last = data[data.length - 1];
       await sbPost("audit_logs", [{ ts: last.ts || new Date().toISOString(), action: last.action || "action", username: last.username || null, target: last.target || null, after_data: last.after || null, ip: last.ip || null, ua: last.ua || null }], "return=minimal");
+      return;
+    }
+    if (name === "approvals.json") {
+      await fetch(sbUrl("audit_logs?action=eq.__approvals_store__"), { method: "DELETE", headers: sbHdr() });
+      await sbPost("audit_logs", [{ ts: new Date().toISOString(), action: "__approvals_store__", username: "system", target: "approvals", after_data: data }], "return=minimal");
       return;
     }
   },
