@@ -1,5 +1,5 @@
 {
-  "regions": ["fra1"],
+  "regions": ["arn1"],
   "git": {
     "deploymentEnabled": {
       "data": false
