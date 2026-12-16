@@ -115,8 +115,11 @@ export const storage: Adapter = {
     if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) throw new Error("Missing SUPABASE_URL or SUPABASE_KEY");
     if (name === "content.json") {
       const years = data.years || [];
-      await fetch(sbUrl("years?slug=neq.__none__"), { method: "DELETE", headers: sbHdr() });
       await sbPost("years", years.map((y: any) => ({ slug: y.slug, name: y.name, name_ar: y.nameAr || null, sort_order: y.order || 0 })));
+      if (years.length) {
+        const keep = years.map((y: any) => `"${String(y.slug).replace(/"/g, "")}"`).join(",");
+        await fetch(sbUrl(`years?slug=not.in.(${encodeURIComponent(keep)})`), { method: "DELETE", headers: sbHdr() });
+      }
       const sections = years.flatMap((y: any) => (y.sections || []).map((s: any) => ({ id: s.id, year_slug: y.slug, slug: s.slug, name: s.name, name_ar: s.nameAr || null, sort_order: s.order || 0 })));
       await sbPost("sections", sections);
       const subjects = (data.subjects || []).map((s: any) => ({ id: s.id, slug: s.slug, year_slug: s.year || "year-1", section_slug: s.section || null, name: s.name, name_ar: s.nameAr || null, image: s.image || "", sort_order: s.order || 0 }));
