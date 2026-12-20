@@ -129,13 +129,31 @@ export async function PATCH(req: Request) {
 
   const subject = c.subjects[idx];
   if (!hasScope(perms, subject.year, subject.slug)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  if (b.data.image !== undefined) subject.image = b.data.image;
-  if (b.data.name !== undefined) subject.name = b.data.name;
-  if (b.data.nameAr !== undefined) subject.nameAr = b.data.nameAr || undefined;
-  if (b.data.year !== undefined) subject.year = b.data.year;
+  const details: string[] = [];
+  if (b.data.image !== undefined && b.data.image !== subject.image) {
+    subject.image = b.data.image;
+    details.push(b.data.image ? "Updated banner" : "Cleared banner");
+  }
+  if (b.data.name !== undefined) {
+    if (b.data.name !== subject.name) details.push(`Rename: ${subject.name} -> ${b.data.name}`);
+    subject.name = b.data.name;
+  }
+  if (b.data.nameAr !== undefined) {
+    subject.nameAr = b.data.nameAr || undefined;
+    details.push(`AR: ${b.data.nameAr || "(cleared)"}`);
+  }
+  if (b.data.year !== undefined) {
+    if (b.data.year !== subject.year) details.push(`Year: ${b.data.year}`);
+    subject.year = b.data.year;
+  }
   if (b.data.section !== undefined) {
-    if (b.data.section) subject.section = b.data.section;
-    else delete subject.section;
+    if (b.data.section) {
+      subject.section = b.data.section;
+      details.push(`Section: ${b.data.section}`);
+    } else {
+      delete subject.section;
+      details.push("Cleared section");
+    }
   }
 
   if (b.data.direction) {
@@ -150,6 +168,7 @@ export async function PATCH(req: Request) {
       if (subject.order === other.order) {
         subject.order = b.data.direction === "up" ? tmp - 1 : tmp + 1;
       }
+      details.push(`Move ${b.data.direction}: ${subject.name}`);
     }
   }
 
@@ -158,6 +177,7 @@ export async function PATCH(req: Request) {
     action: "subjects.update",
     username: s.username,
     target: subject.slug,
+    after: details.length ? details : [subject.name],
     ip: clientIp(req.headers),
     ua: req.headers.get("user-agent"),
   });

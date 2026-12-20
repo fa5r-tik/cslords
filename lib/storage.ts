@@ -314,6 +314,16 @@ export type SecurityEventItem = {
   ua: string | null;
 };
 
+export type BlockedIpItem = {
+  ip: string;
+  reason: string;
+  blockedBy: string;
+  strikeCount: number;
+  expiresAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type SecurityIpGroup = {
   ip: string;
   totalAttempts: number;
@@ -323,6 +333,7 @@ export type SecurityIpGroup = {
   failedCount: number;
   firstTs: string;
   lastTs: string;
+  isBlockedNow: boolean;
   userAgents: string[];
   events: SecurityEventItem[];
 };
@@ -335,8 +346,10 @@ export type SecurityAnalytics = {
     xssAttempts: number;
     blockedAttempts: number;
     failedLogins: number;
+    activeBlocks: number;
     latestTs: string | null;
   };
+  blockedIps: BlockedIpItem[];
   byIp: SecurityIpGroup[];
 };
 
@@ -348,8 +361,10 @@ export const EMPTY_SECURITY_ANALYTICS: SecurityAnalytics = {
     xssAttempts: 0,
     blockedAttempts: 0,
     failedLogins: 0,
+    activeBlocks: 0,
     latestTs: null,
   },
+  blockedIps: [],
   byIp: [],
 };
 
@@ -366,6 +381,7 @@ export async function getSecurityAnalytics(): Promise<SecurityAnalytics> {
       const d = await r.json();
       if (d && d.totals) {
         const t = d.totals as Record<string, unknown>;
+        const rawBlocks = Array.isArray(d.blocked_ips) ? d.blocked_ips : [];
         const rawByIp = Array.isArray(d.by_ip) ? d.by_ip : [];
         return {
           totals: {
@@ -375,8 +391,18 @@ export async function getSecurityAnalytics(): Promise<SecurityAnalytics> {
             xssAttempts: toNum(t.xss_attempts),
             blockedAttempts: toNum(t.blocked_attempts),
             failedLogins: toNum(t.failed_logins),
+            activeBlocks: toNum(t.active_blocks ?? rawBlocks.length),
             latestTs: t.latest_ts ? String(t.latest_ts) : null,
           },
+          blockedIps: rawBlocks.map((b: Record<string, unknown>) => ({
+            ip: String(b.ip || ""),
+            reason: String(b.reason || ""),
+            blockedBy: String(b.blocked_by || "auto"),
+            strikeCount: toNum(b.strike_count),
+            expiresAt: b.expires_at ? String(b.expires_at) : null,
+            createdAt: String(b.created_at || ""),
+            updatedAt: String(b.updated_at || ""),
+          })),
           byIp: rawByIp.map((g: Record<string, unknown>) => ({
             ip: String(g.ip || "unknown"),
             totalAttempts: toNum(g.total_attempts),
@@ -386,6 +412,7 @@ export async function getSecurityAnalytics(): Promise<SecurityAnalytics> {
             failedCount: toNum(g.failed_count),
             firstTs: String(g.first_ts || ""),
             lastTs: String(g.last_ts || ""),
+            isBlockedNow: Boolean(g.is_blocked_now),
             userAgents: Array.isArray(g.user_agents) ? g.user_agents.map(String) : [],
             events: Array.isArray(g.events)
               ? g.events.map((e: Record<string, unknown>) => ({
@@ -405,6 +432,93 @@ export async function getSecurityAnalytics(): Promise<SecurityAnalytics> {
     console.error("getSecurityAnalytics RPC error:", err);
   }
   return EMPTY_SECURITY_ANALYTICS;
+}
+
+export type FileActivityItem = {
+  id: number;
+  ts: string;
+  action: string;
+  username: string;
+  target: string | null;
+  after: string[];
+  ip: string | null;
+  ua: string | null;
+};
+
+export type FileActivityLogs = {
+  totals: {
+    totalEvents: number;
+    fileAdds: number;
+    filesAddedItems: number;
+    fileUpdates: number;
+    fileDeletes: number;
+    contentChanges: number;
+    approvals: number;
+    latestTs: string | null;
+  };
+  logs: FileActivityItem[];
+};
+
+export const EMPTY_FILE_ACTIVITY: FileActivityLogs = {
+  totals: {
+    totalEvents: 0,
+    fileAdds: 0,
+    filesAddedItems: 0,
+    fileUpdates: 0,
+    fileDeletes: 0,
+    contentChanges: 0,
+    approvals: 0,
+    latestTs: null,
+  },
+  logs: [],
+};
+
+export async function getFileActivityLogs(): Promise<FileActivityLogs> {
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) return EMPTY_FILE_ACTIVITY;
+  try {
+    const r = await fetch(sbUrl("rpc/get_file_activity_logs"), {
+      method: "POST",
+      headers: sbHdr(),
+      body: JSON.stringify({}),
+      cache: "no-store",
+    });
+    if (r.ok) {
+      const d = await r.json();
+      if (d && d.totals) {
+        const t = d.totals as Record<string, unknown>;
+        const rawLogs = Array.isArray(d.logs) ? d.logs : [];
+        return {
+          totals: {
+            totalEvents: toNum(t.total_events),
+            fileAdds: toNum(t.file_adds),
+            filesAddedItems: toNum(t.files_added_items),
+            fileUpdates: toNum(t.file_updates),
+            fileDeletes: toNum(t.file_deletes),
+            contentChanges: toNum(t.content_changes),
+            approvals: toNum(t.approvals),
+            latestTs: t.latest_ts ? String(t.latest_ts) : null,
+          },
+          logs: rawLogs.map((l: Record<string, unknown>) => ({
+            id: toNum(l.id),
+            ts: String(l.ts || ""),
+            action: String(l.action || ""),
+            username: String(l.username || "unknown"),
+            target: l.target ? String(l.target) : null,
+            after: Array.isArray(l.after)
+              ? l.after.map((v) => (typeof v === "string" ? v : JSON.stringify(v)))
+              : l.after && typeof l.after === "string"
+              ? [l.after]
+              : [],
+            ip: l.ip ? String(l.ip) : null,
+            ua: l.ua ? String(l.ua) : null,
+          })),
+        };
+      }
+    }
+  } catch (err) {
+    console.error("getFileActivityLogs RPC error:", err);
+  }
+  return EMPTY_FILE_ACTIVITY;
 }
 
 /** Shared server-side analytics builder for Overview & Live Analytics (uses RPC first, with IP-based log fallback). */

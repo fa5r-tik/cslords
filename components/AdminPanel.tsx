@@ -3,12 +3,13 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Permissions } from "@/lib/auth";
 import type { Lang } from "@/lib/i18n";
-import { EMPTY_SECURITY_ANALYTICS, type SecurityAnalytics } from "@/lib/storage";
+import { EMPTY_FILE_ACTIVITY, EMPTY_SECURITY_ANALYTICS, type FileActivityLogs, type SecurityAnalytics } from "@/lib/storage";
 import type { StaffEmail, Subject, YearItem } from "@/lib/years";
 import Logo from "./Logo";
 import TeamManager from "./TeamManager";
 import UsersManager from "./UsersManager";
 import DailyAnalyticsTab from "./DailyAnalyticsTab";
+import FileLogsTab from "./FileLogsTab";
 import SecurityAttacksTab from "./SecurityAttacksTab";
 import YearAnalyticsSection, { type DashboardStats } from "./YearAnalyticsSection";
 
@@ -36,6 +37,7 @@ export default function AdminPanel({
   visitLogs = [],
   stats = { uniqueIps: 0, uniqueVisitors: 0, totalVisits: 0, totalClicks: 0, onlineNow: 0 },
   securityAnalytics = EMPTY_SECURITY_ANALYTICS,
+  fileActivity = EMPTY_FILE_ACTIVITY,
 }: {
   lang?: Lang;
   role?: string;
@@ -49,6 +51,7 @@ export default function AdminPanel({
   visitLogs?: Record<string, unknown>[];
   stats?: DashboardStats;
   securityAnalytics?: SecurityAnalytics;
+  fileActivity?: FileActivityLogs;
 }) {
   const isAr = lang === "ar";
   const router = useRouter();
@@ -142,7 +145,7 @@ export default function AdminPanel({
   const [fileRows, setFileRows] = useState([{ name: "", link: "" }]);
   const [lines, setLines] = useState("");
   const [newCategory, setNewCategory] = useState("");
-  const [logTab, setLogTab] = useState<"daily" | "by_ip" | "visits" | "security" | "audit">("daily");
+  const [logTab, setLogTab] = useState<"daily" | "by_ip" | "visits" | "files" | "security" | "audit">("daily");
   const [ipYearFilter, setIpYearFilter] = useState<string>("all");
   const [liveVisits, setLiveVisits] = useState<Record<string, unknown>[]>(visitLogs);
   const [liveAudit, setLiveAudit] = useState<Record<string, unknown>[]>(auditLogs);
@@ -151,7 +154,23 @@ export default function AdminPanel({
   const [auditSearch, setAuditSearch] = useState("");
   const [liveStats, setLiveStats] = useState(stats);
   const [liveSecurity, setLiveSecurity] = useState<SecurityAnalytics>(securityAnalytics);
+  const [liveFileLogs, setLiveFileLogs] = useState<FileActivityLogs>(fileActivity);
   const [msg, setMsg] = useState("");
+
+  const refreshLogsNow = async () => {
+    try {
+      const r = await fetch(`/api/admin/logs?t=${Date.now()}`, { cache: "no-store" });
+      if (!r.ok) return;
+      const d = await r.json();
+      if (Array.isArray(d.visitLogs)) setLiveVisits(d.visitLogs);
+      if (Array.isArray(d.auditLogs)) setLiveAudit(d.auditLogs);
+      if (d.stats) setLiveStats(d.stats);
+      if (d.securityAnalytics) setLiveSecurity(d.securityAnalytics);
+      if (d.fileActivity) setLiveFileLogs(d.fileActivity);
+    } catch {
+      // ignore refresh errors
+    }
+  };
 
   useEffect(() => {
     if (!permissions.canViewLogs) return;
@@ -161,15 +180,7 @@ export default function AdminPanel({
       if (inFlight || !active || document.visibilityState !== "visible") return;
       inFlight = true;
       try {
-        const r = await fetch(`/api/admin/logs?t=${Date.now()}`, { cache: "no-store" });
-        if (!r.ok || !active) return;
-        const d = await r.json();
-        if (Array.isArray(d.visitLogs)) setLiveVisits(d.visitLogs);
-        if (Array.isArray(d.auditLogs)) setLiveAudit(d.auditLogs);
-        if (d.stats) setLiveStats(d.stats);
-        if (d.securityAnalytics) setLiveSecurity(d.securityAnalytics);
-      } catch {
-        // ignore polling errors
+        await refreshLogsNow();
       } finally {
         inFlight = false;
       }
@@ -1667,6 +1678,22 @@ export default function AdminPanel({
             </button>
             <button
               type="button"
+              onClick={() => setLogTab("files")}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 ${
+                logTab === "files"
+                  ? "bg-emerald-600 font-semibold text-white"
+                  : "bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25"
+              }`}
+            >
+              <span>{isAr ? "📁 سجل الملفات" : "📁 File Logs"}</span>
+              {liveFileLogs.totals.totalEvents > 0 && (
+                <span className="rounded-full bg-black/40 px-1.5 py-0.5 text-[10px] font-bold">
+                  {liveFileLogs.totals.totalEvents}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
               onClick={() => setLogTab("security")}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 ${
                 logTab === "security"
@@ -1764,8 +1791,19 @@ export default function AdminPanel({
             );
           }
 
+          if (logTab === "files") {
+            return <FileLogsTab data={liveFileLogs} lang={lang} />;
+          }
+
           if (logTab === "security") {
-            return <SecurityAttacksTab data={liveSecurity} lang={lang} />;
+            return (
+              <SecurityAttacksTab
+                data={liveSecurity}
+                lang={lang}
+                canManageBlocks={role === "owner" || (permissions.canViewLogs && permissions.canEdit)}
+                onRefresh={refreshLogsNow}
+              />
+            );
           }
 
           return (
@@ -1906,7 +1944,13 @@ export default function AdminPanel({
                 const tgt = String(entry.target || "").toLowerCase();
                 const ip = String(entry.ip || "").toLowerCase();
                 if (auditUserFilter !== "all" && u !== auditUserFilter) return false;
-                if (auditActionFilter !== "all" && !act.includes(auditActionFilter)) return false;
+                if (auditActionFilter !== "all") {
+                  if (auditActionFilter === "edit") {
+                    if (!act.includes("edit") && !act.includes("update")) return false;
+                  } else if (!act.includes(auditActionFilter)) {
+                    return false;
+                  }
+                }
                 if (q && !u.toLowerCase().includes(q) && !act.includes(q) && !tgt.includes(q) && !ip.includes(q)) return false;
                 return true;
               });

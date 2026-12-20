@@ -1,7 +1,7 @@
 import { getContent, getStaffEmails, getYears } from "@/lib/content";
 import { getPermissions, getSession, hasScope } from "@/lib/auth";
 import { getLang } from "@/lib/lang";
-import { EMPTY_SECURITY_ANALYTICS, getDashboardStats, getSecurityAnalytics, storage } from "@/lib/storage";
+import { EMPTY_FILE_ACTIVITY, EMPTY_SECURITY_ANALYTICS, getDashboardStats, getFileActivityLogs, getSecurityAnalytics, storage } from "@/lib/storage";
 import { redirect } from "next/navigation";
 import AdminPanel from "@/components/AdminPanel";
 
@@ -42,13 +42,14 @@ export default async function Admin() {
     general: { uniqueVisitors: 0, totalEvents: 0 },
     daily: [],
   };
-  const [auditLogs, visitLogs, securityAnalytics] = perms.canViewLogs
+  const [auditLogs, visitLogs, securityAnalytics, fileActivity] = perms.canViewLogs
     ? await Promise.all([
         storage.read<LogEntry[]>("audit-log.json", []),
         storage.read<LogEntry[]>(monthKey, []),
         getSecurityAnalytics(),
+        getFileActivityLogs(),
       ])
-    : [[], [], EMPTY_SECURITY_ANALYTICS];
+    : [[], [], EMPTY_SECURITY_ANALYTICS, EMPTY_FILE_ACTIVITY];
   const stats = perms.canViewLogs ? await getDashboardStats(visitLogs, allYears, content.subjects) : emptyStats;
   return (
     <div className="glass p-6">
@@ -74,6 +75,7 @@ export default async function Admin() {
         visitLogs={[...visitLogs].reverse()}
         stats={stats}
         securityAnalytics={securityAnalytics}
+        fileActivity={fileActivity}
       />
     </div>
   );

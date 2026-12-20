@@ -127,18 +127,66 @@ async function loadUsers() {
 const DUMMY = bcrypt.hashSync("dummy-password", 12);
 const ipFails = new Map<string, { n: number; attackHits: number; until: number; lastBlockedLogAt: number }>();
 
-async function countRecentFailuresByIp(ip: string, windowMinutes = 15): Promise<number> {
+const isLoopback = (ip: string) => !ip || ip === "unknown" || ip === "127.0.0.1" || ip === "::1";
+
+function isHighConfidenceExploit(username: string): boolean {
+  return /(\b(?:elt|sleep|benchmark|extractvalue|updatexml)\s*\(|\bunion\s+(?:all\s+)?select\b|\bwaitfor\s+delay\b|\binformation_schema\b|<\s*script)/i.test(
+    username
+  );
+}
+
+async function isIpBlockedInDb(ip: string): Promise<boolean> {
   const url = process.env.SUPABASE_URL;
   const sbKey = process.env.SUPABASE_KEY;
-  if (!url || !sbKey || !ip || ip === "unknown") return 0;
+  if (!url || !sbKey || isLoopback(ip)) return false;
+  try {
+    const r = await fetch(
+      `${url}/rest/v1/blocked_ips?ip=eq.${encodeURIComponent(ip)}&active=eq.true&select=ip,expires_at&limit=1`,
+      {
+        headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` },
+        cache: "no-store",
+        signal: AbortSignal.timeout(2000),
+      }
+    );
+    if (!r.ok) return false;
+    const rows = (await r.json()) as Array<{ expires_at?: string | null }>;
+    if (!rows.length) return false;
+    const exp = rows[0].expires_at;
+    return !exp || new Date(exp).getTime() > Date.now();
+  } catch {
+    return false;
+  }
+}
+
+async function triggerPersistentBan(ip: string, reason: string, baseMinutes = 30): Promise<void> {
+  const url = process.env.SUPABASE_URL;
+  const sbKey = process.env.SUPABASE_KEY;
+  if (!url || !sbKey || isLoopback(ip)) return;
+  try {
+    await fetch(`${url}/rest/v1/rpc/record_security_ban`, {
+      method: "POST",
+      headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ target_ip: ip, ban_reason: reason, base_minutes: baseMinutes }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(2500),
+    });
+  } catch {
+    // Non-fatal: in-memory lock still protects this instance
+  }
+}
+
+async function countRecentFailuresByIp(ip: string, windowMinutes = 10): Promise<number> {
+  const url = process.env.SUPABASE_URL;
+  const sbKey = process.env.SUPABASE_KEY;
+  if (!url || !sbKey || isLoopback(ip)) return 0;
   try {
     const since = new Date(Date.now() - windowMinutes * 60_000).toISOString();
-    const q = `audit_logs?select=id&ip=eq.${encodeURIComponent(ip)}&action=in.(failed-login,sqli-attempt,xss-attempt,rate-limited,locked-login,security-alert)&ts=gte.${encodeURIComponent(since)}`;
+    const q = `audit_logs?select=id&ip=eq.${encodeURIComponent(ip)}&action=in.(failed-login,sqli-attempt,xss-attempt,rate-limited,locked-login,security-alert,ip-blocked)&ts=gte.${encodeURIComponent(since)}`;
     const r = await fetch(`${url}/rest/v1/${q}`, {
       method: "HEAD",
       headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, Prefer: "count=exact" },
       cache: "no-store",
-      signal: AbortSignal.timeout(2500),
+      signal: AbortSignal.timeout(2000),
     });
     if (!r.ok) return 0;
     const range = r.headers.get("content-range") || "";
@@ -154,47 +202,81 @@ export async function login(username: string, password: string, ip: string) {
   const payloadKind = classifyLoginPayload(username);
   const f = ipFails.get(ip);
 
+  // 1. Instant persistent blocklist check (0-second enforcement after dashboard ban or auto-ban)
+  if (await isIpBlockedInDb(ip)) {
+    const shouldAudit = !f || now - f.lastBlockedLogAt >= 30_000;
+    ipFails.set(ip, { n: (f?.n || 0) + 1, attackHits: f?.attackHits || 0, until: now + 30 * 60_000, lastBlockedLogAt: shouldAudit ? now : f?.lastBlockedLogAt || 0 });
+    return {
+      ok: false as const,
+      locked: true,
+      hardBlocked: true,
+      reason: payloadKind !== "normal" ? payloadKind : ("ip-blocked" as const),
+      skipAudit: !shouldAudit,
+    };
+  }
+
   if (f && f.until > now) {
     const shouldAudit = now - f.lastBlockedLogAt >= 30_000;
     if (shouldAudit) ipFails.set(ip, { ...f, lastBlockedLogAt: now });
-    return { ok: false as const, locked: true, reason: payloadKind !== "normal" ? payloadKind : ("rate-limited" as const), skipAudit: !shouldAudit };
+    return {
+      ok: false as const,
+      locked: true,
+      hardBlocked: false,
+      reason: payloadKind !== "normal" ? payloadKind : ("rate-limited" as const),
+      skipAudit: !shouldAudit,
+    };
   }
 
-  // Persistent DB rate limit check across serverless cold starts (locks by IP, regardless of username changes)
-  const dbRecentFails = await countRecentFailuresByIp(ip, 15);
-  if (dbRecentFails >= 8) {
-    const lockUntil = now + 15 * 60_000;
+  // 2. Persistent cross-instance DB rate limit across ALL failure types (6 fails in 10 mins)
+  const dbRecentFails = await countRecentFailuresByIp(ip, 10);
+  if (dbRecentFails >= 6) {
+    const lockUntil = now + 30 * 60_000;
     const shouldAudit = !f || now - f.lastBlockedLogAt >= 30_000;
     ipFails.set(ip, { n: dbRecentFails, attackHits: f?.attackHits || 0, until: lockUntil, lastBlockedLogAt: shouldAudit ? now : f?.lastBlockedLogAt || 0 });
-    return { ok: false as const, locked: true, reason: payloadKind !== "normal" ? payloadKind : ("rate-limited" as const), skipAudit: !shouldAudit };
+    await triggerPersistentBan(ip, `Auto-banned after ${dbRecentFails} failed/suspicious login attempts in 10m`, 30);
+    return {
+      ok: false as const,
+      locked: true,
+      hardBlocked: true,
+      reason: payloadKind !== "normal" ? payloadKind : ("rate-limited" as const),
+      skipAudit: !shouldAudit,
+    };
   }
 
-  // Reject SQLi/XSS payloads immediately before touching DB user table or running bcrypt
+  // 3. Reject SQLi/XSS payloads immediately before touching users or running bcrypt
   if (payloadKind !== "normal") {
     const attackHits = (f?.attackHits || 0) + 1;
     const n = (f?.n || 0) + 1;
-    const locked = attackHits >= 2 || n >= 8;
+    const instantExploit = isHighConfidenceExploit(username);
+    const shouldBan = instantExploit || attackHits >= 2 || n >= 6;
     ipFails.set(ip, {
       n,
       attackHits,
-      until: locked ? now + 30 * 60_000 : 0,
-      lastBlockedLogAt: locked ? now : f?.lastBlockedLogAt || 0,
+      until: shouldBan ? now + 30 * 60_000 : 0,
+      lastBlockedLogAt: shouldBan ? now : f?.lastBlockedLogAt || 0,
     });
-    return { ok: false as const, locked, reason: payloadKind, skipAudit: false };
+    if (shouldBan) {
+      await triggerPersistentBan(ip, `Auto-banned for ${payloadKind} probe`, 60);
+    }
+    return { ok: false as const, locked: shouldBan, hardBlocked: shouldBan, reason: payloadKind, skipAudit: false };
   }
 
+  // 4. Normal credential verification (only runs for clean usernames under threshold)
   const user = (await loadUsers()).admins.find((a) => a.username === username && !a.disabled);
-  const ok = await bcrypt.compare(password, user?.passwordHash || DUMMY); // constant-time-ish, runs even for unknown users
+  const ok = await bcrypt.compare(password, user?.passwordHash || DUMMY); // constant-time-ish
   if (!ok || !user) {
     const n = (f?.n || 0) + 1;
-    const locked = n >= 8;
+    const shouldLock = n >= 6;
     ipFails.set(ip, {
       n,
       attackHits: f?.attackHits || 0,
-      until: locked ? now + 15 * 60_000 : 0,
-      lastBlockedLogAt: locked ? now : f?.lastBlockedLogAt || 0,
+      until: shouldLock ? now + 30 * 60_000 : 0,
+      lastBlockedLogAt: shouldLock ? now : f?.lastBlockedLogAt || 0,
     });
-    return { ok: false as const, locked, reason: "failed-login" as const, skipAudit: false };
+    if (shouldLock) {
+      await triggerPersistentBan(ip, `Auto-banned after ${n} failed login attempts`, 30);
+    }
+    return { ok: false as const, locked: shouldLock, hardBlocked: shouldLock, reason: "failed-login" as const, skipAudit: false };
   }
   ipFails.delete(ip);
   return { ok: true as const, user };

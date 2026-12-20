@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPermissions, getSession } from "@/lib/auth";
-import { getDashboardStats, getSecurityAnalytics, storage } from "@/lib/storage";
+import { getDashboardStats, getFileActivityLogs, getSecurityAnalytics, storage } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -11,10 +11,11 @@ export async function GET() {
   if (!perms.canViewLogs) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const monthKey = `visit-log-${new Date().toISOString().slice(0, 7)}.json`;
-  const [auditLogs, visitLogs, securityAnalytics] = await Promise.all([
+  const [auditLogs, visitLogs, securityAnalytics, fileActivity] = await Promise.all([
     storage.read<Record<string, unknown>[]>("audit-log.json", []),
     storage.read<Record<string, unknown>[]>(monthKey, []),
     getSecurityAnalytics(),
+    getFileActivityLogs(),
   ]);
 
   const stats = await getDashboardStats(visitLogs);
@@ -24,5 +25,6 @@ export async function GET() {
     visitLogs: [...visitLogs].reverse(),
     stats,
     securityAnalytics,
+    fileActivity,
   });
 }

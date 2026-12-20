@@ -19,8 +19,10 @@ export async function POST(req: Request) {
         });
       } catch {}
     }
-    const status = r.locked ? 429 : r.reason !== "failed-login" ? 400 : 401;
-    const message = r.locked
+    const status = r.hardBlocked ? 403 : r.locked ? 429 : r.reason !== "failed-login" ? 400 : 401;
+    const message = r.hardBlocked
+      ? "Access denied. Your IP has been temporarily or permanently blocked."
+      : r.locked
       ? "Too many attempts. Try again later."
       : r.reason !== "failed-login"
       ? "Invalid characters in username."

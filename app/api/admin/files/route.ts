@@ -77,7 +77,7 @@ export async function POST(req: Request) {
       action: "files.add",
       username: s.username,
       target: `${single.data.subject}/${single.data.folder}`,
-      after: [single.data.name],
+      after: [single.data.name, parsed.url],
       ip: clientIp(req.headers),
       ua: req.headers.get("user-agent"),
     });
@@ -177,20 +177,37 @@ export async function PATCH(req: Request) {
   const idx = folder.files.findIndex((f) => f.id === b.data.fileId);
   if (idx === -1) return NextResponse.json({ error: "File not found" }, { status: 404 });
 
+  const oldName = folder.files[idx].name;
+  const details: string[] = [];
+  let resultIdx = idx;
+
   if (b.data.name !== undefined) {
     folder.files[idx].name = b.data.name;
     folder.files[idx].type = fileType(b.data.name);
+    if (b.data.name !== oldName) {
+      details.push(`Rename: ${oldName} -> ${b.data.name}`);
+    }
   }
 
   if (b.data.direction) {
     const swapIdx = b.data.direction === "up" ? idx - 1 : idx + 1;
     if (swapIdx >= 0 && swapIdx < folder.files.length) {
+      const movedName = folder.files[idx].name;
       [folder.files[idx], folder.files[swapIdx]] = [folder.files[swapIdx], folder.files[idx]];
+      resultIdx = swapIdx;
+      details.push(`Move ${b.data.direction}: ${movedName}`);
     }
   }
 
   await saveContent(c);
-  await audit({ action: "files.update", username: s.username, target: `${b.data.subject}/${b.data.folder}`, ip: clientIp(req.headers), ua: req.headers.get("user-agent") });
+  await audit({
+    action: "files.update",
+    username: s.username,
+    target: `${b.data.subject}/${b.data.folder}`,
+    after: details.length ? details : [folder.files[resultIdx].name],
+    ip: clientIp(req.headers),
+    ua: req.headers.get("user-agent"),
+  });
   revalidatePath("/", "layout");
-  return NextResponse.json({ file: folder.files[idx] });
+  return NextResponse.json({ file: folder.files[resultIdx] });
 }

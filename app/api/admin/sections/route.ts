@@ -74,21 +74,39 @@ export async function PATCH(req: Request) {
   const idx = year.sections.findIndex((sec) => sec.slug === b.data.section);
   if (idx === -1) return NextResponse.json({ error: "Section not found" }, { status: 404 });
 
-  if (b.data.name !== undefined) year.sections[idx].name = b.data.name;
-  if (b.data.nameAr !== undefined) year.sections[idx].nameAr = b.data.nameAr || undefined;
+  const details: string[] = [];
+  let resultIdx = idx;
+  if (b.data.name !== undefined) {
+    if (b.data.name !== year.sections[idx].name) details.push(`Rename: ${year.sections[idx].name} -> ${b.data.name}`);
+    year.sections[idx].name = b.data.name;
+  }
+  if (b.data.nameAr !== undefined) {
+    year.sections[idx].nameAr = b.data.nameAr || undefined;
+    details.push(`AR: ${b.data.nameAr || "(cleared)"}`);
+  }
 
   if (b.data.direction) {
     const swapIdx = b.data.direction === "up" ? idx - 1 : idx + 1;
     if (swapIdx >= 0 && swapIdx < year.sections.length) {
+      const movedName = year.sections[idx].name;
       [year.sections[idx], year.sections[swapIdx]] = [year.sections[swapIdx], year.sections[idx]];
       year.sections.forEach((sec, i) => { sec.order = i + 1; });
+      resultIdx = swapIdx;
+      details.push(`Move ${b.data.direction}: ${movedName}`);
     }
   }
 
   await saveContent(c);
-  await audit({ action: "sections.update", username: s.username, target: `${year.slug}/${b.data.section}`, ip: clientIp(req.headers), ua: req.headers.get("user-agent") });
+  await audit({
+    action: "sections.update",
+    username: s.username,
+    target: `${year.slug}/${b.data.section}`,
+    after: details.length ? details : [year.sections[resultIdx].name],
+    ip: clientIp(req.headers),
+    ua: req.headers.get("user-agent"),
+  });
   revalidatePath("/", "layout");
-  return NextResponse.json({ section: year.sections[idx] });
+  return NextResponse.json({ section: year.sections[resultIdx] });
 }
 
 export async function DELETE(req: Request) {

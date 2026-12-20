@@ -110,14 +110,25 @@ export async function PATCH(req: Request) {
   const idx = c.years.findIndex((y) => y.slug === b.data.year);
   if (idx === -1) return NextResponse.json({ error: "Year not found" }, { status: 404 });
 
-  if (b.data.name !== undefined) c.years[idx].name = b.data.name;
-  if (b.data.nameAr !== undefined) c.years[idx].nameAr = b.data.nameAr || undefined;
+  const details: string[] = [];
+  let resultIdx = idx;
+  if (b.data.name !== undefined) {
+    if (b.data.name !== c.years[idx].name) details.push(`Rename: ${c.years[idx].name} -> ${b.data.name}`);
+    c.years[idx].name = b.data.name;
+  }
+  if (b.data.nameAr !== undefined) {
+    c.years[idx].nameAr = b.data.nameAr || undefined;
+    details.push(`AR: ${b.data.nameAr || "(cleared)"}`);
+  }
 
   if (b.data.direction) {
     const swapIdx = b.data.direction === "up" ? idx - 1 : idx + 1;
     if (swapIdx >= 0 && swapIdx < c.years.length) {
+      const movedName = c.years[idx].name;
       [c.years[idx], c.years[swapIdx]] = [c.years[swapIdx], c.years[idx]];
       c.years.forEach((y, i) => { y.order = i + 1; });
+      resultIdx = swapIdx;
+      details.push(`Move ${b.data.direction}: ${movedName}`);
     }
   }
 
@@ -126,7 +137,14 @@ export async function PATCH(req: Request) {
   } catch (err) {
     return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to save" }, { status: 500 });
   }
-  await audit({ action: "years.update", username: s.username, target: b.data.year, ip: clientIp(req.headers), ua: req.headers.get("user-agent") });
+  await audit({
+    action: "years.update",
+    username: s.username,
+    target: b.data.year,
+    after: details.length ? details : [c.years[resultIdx].name],
+    ip: clientIp(req.headers),
+    ua: req.headers.get("user-agent"),
+  });
   revalidatePath("/", "layout");
-  return NextResponse.json({ year: c.years[idx] });
+  return NextResponse.json({ year: c.years[resultIdx] });
 }

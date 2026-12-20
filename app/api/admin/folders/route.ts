@@ -110,18 +110,35 @@ export async function PATCH(req: Request) {
   const idx = subject.folders.findIndex((f) => f.slug === b.data.folder);
   if (idx === -1) return NextResponse.json({ error: "Category not found" }, { status: 404 });
 
-  if (b.data.name !== undefined) subject.folders[idx].name = b.data.name;
+  const oldName = subject.folders[idx].name;
+  const details: string[] = [];
+  let resultIdx = idx;
+
+  if (b.data.name !== undefined) {
+    subject.folders[idx].name = b.data.name;
+    if (b.data.name !== oldName) details.push(`Rename: ${oldName} -> ${b.data.name}`);
+  }
 
   if (b.data.direction) {
     const swapIdx = b.data.direction === "up" ? idx - 1 : idx + 1;
     if (swapIdx >= 0 && swapIdx < subject.folders.length) {
+      const movedName = subject.folders[idx].name;
       [subject.folders[idx], subject.folders[swapIdx]] = [subject.folders[swapIdx], subject.folders[idx]];
       subject.folders.forEach((f, i) => { f.order = i + 1; });
+      resultIdx = swapIdx;
+      details.push(`Move ${b.data.direction}: ${movedName}`);
     }
   }
 
   await saveContent(c);
-  await audit({ action: "folders.update", username: s.username, target: `${b.data.subject}/${b.data.folder}`, ip: clientIp(req.headers), ua: req.headers.get("user-agent") });
+  await audit({
+    action: "folders.update",
+    username: s.username,
+    target: `${b.data.subject}/${b.data.folder}`,
+    after: details.length ? details : [subject.folders[resultIdx].name],
+    ip: clientIp(req.headers),
+    ua: req.headers.get("user-agent"),
+  });
   revalidatePath("/", "layout");
-  return NextResponse.json({ folder: subject.folders[idx] });
+  return NextResponse.json({ folder: subject.folders[resultIdx] });
 }
