@@ -2,11 +2,10 @@
 -- Safe to run on production: does NOT drop tables or delete historical rows.
 
 ALTER TABLE public.visit_logs
-  ADD COLUMN IF NOT EXISTS visitor_id TEXT,
-  ADD COLUMN IF NOT EXISTS session_id TEXT;
+ADD COLUMN IF NOT EXISTS visitor_id TEXT,
+ADD COLUMN IF NOT EXISTS session_id TEXT;
 
-CREATE INDEX IF NOT EXISTS idx_visit_logs_visitor_ts
-  ON public.visit_logs(visitor_id, ts DESC);
+CREATE INDEX IF NOT EXISTS idx_visit_logs_visitor_ts ON public.visit_logs (visitor_id, ts DESC);
 
 CREATE INDEX IF NOT EXISTS idx_visit_logs_type
   ON public.visit_logs(type);

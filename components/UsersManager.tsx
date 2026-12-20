@@ -49,10 +49,12 @@ export default function UsersManager({
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editUsername, setEditUsername] = useState("");
   const [editPerms, setEditPerms] = useState<Permissions>(DEFAULT_EDITOR_PERMS);
   const [editPassword, setEditPassword] = useState("");
   const [showEditPw, setShowEditPw] = useState(false);
-  const [pwEditId, setPwEditId] = useState<string | null>(null);
+  const [credEditId, setCredEditId] = useState<string | null>(null);
+  const [editCredUsername, setEditCredUsername] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [showNewPw, setShowNewPw] = useState(false);
 
@@ -233,15 +235,21 @@ export default function UsersManager({
     }
   }
 
-  async function saveEditPerms(id: string) {
+  async function saveEditPerms(u: SafeUser) {
     setMsg("");
     setErr("");
+    const trimmedUser = editUsername.trim();
+    if (trimmedUser.length < 2) {
+      setErr(isAr ? "اسم المستخدم يجب أن لا يقل عن حرفين." : "Username must be at least 2 characters.");
+      return;
+    }
     if (editPassword.length > 0 && editPassword.trim().length < 4) {
       setErr(isAr ? "كلمة المرور يجب أن لا تقل عن 4 أحرف." : "Password must be at least 4 characters.");
       return;
     }
     setBusy(true);
-    const payload: Record<string, unknown> = { id, permissions: editPerms };
+    const payload: Record<string, unknown> = { id: u.id, permissions: editPerms };
+    if (trimmedUser !== u.username) payload.username = trimmedUser;
     if (editPassword.trim().length >= 4) payload.password = editPassword;
     const r = await fetch("/api/admin/users", {
       method: "PATCH",
@@ -251,44 +259,62 @@ export default function UsersManager({
     const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (r.ok) {
-      setMsg(
-        editPassword
-          ? isAr ? "تم تحديث الصلاحيات وكلمة المرور." : "Updated permissions and password."
-          : isAr ? "تم تحديث الصلاحيات." : "Updated user permissions."
-      );
+      setMsg(isAr ? `تم حفظ تعديلات "${trimmedUser}".` : `Updated "${trimmedUser}".`);
       setEditingId(null);
+      setEditUsername("");
       setEditPassword("");
       setShowEditPw(false);
       void load();
     } else {
-      setErr(d.error || (isAr ? "فشل تحديث الصلاحيات." : "Failed to update permissions."));
+      setErr(d.error || (isAr ? "فشل تحديث بيانات المستخدم." : "Failed to update user."));
     }
   }
 
-  async function savePassword(u: SafeUser, e: React.FormEvent) {
+  async function saveCredentials(u: SafeUser, e: React.FormEvent) {
     e.preventDefault();
     setMsg("");
     setErr("");
-    if (newPassword.trim().length < 4) {
+    const trimmedUser = editCredUsername.trim();
+    const userChanged = trimmedUser !== u.username;
+    const pwProvided = newPassword.length > 0;
+    if (trimmedUser.length < 2) {
+      setErr(isAr ? "اسم المستخدم يجب أن لا يقل عن حرفين." : "Username must be at least 2 characters.");
+      return;
+    }
+    if (pwProvided && newPassword.trim().length < 4) {
       setErr(isAr ? "كلمة المرور الجديدة يجب أن لا تقل عن 4 أحرف." : "New password must be at least 4 characters.");
       return;
     }
+    if (!userChanged && !pwProvided) {
+      setErr(isAr ? "عدّل اسم المستخدم أو أدخل كلمة مرور جديدة." : "Change the username or enter a new password.");
+      return;
+    }
     setBusy(true);
+    const payload: Record<string, unknown> = { id: u.id };
+    if (userChanged) payload.username = trimmedUser;
+    if (pwProvided) payload.password = newPassword;
     const r = await fetch("/api/admin/users", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: u.id, password: newPassword }),
+      body: JSON.stringify(payload),
     });
     const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (r.ok) {
-      setMsg(isAr ? `تم تغيير كلمة المرور للمستخدم "${u.username}".` : `Password updated for "${u.username}".`);
-      setPwEditId(null);
+      setMsg(
+        userChanged && pwProvided
+          ? isAr ? `تم تحديث اليوزر نيم والباسورد إلى "${trimmedUser}".` : `Updated username & password for "${trimmedUser}".`
+          : userChanged
+          ? isAr ? `تم تغيير اليوزر نيم إلى "${trimmedUser}".` : `Renamed "${u.username}" to "${trimmedUser}".`
+          : isAr ? `تم تغيير كلمة المرور للمستخدم "${u.username}".` : `Password updated for "${u.username}".`
+      );
+      setCredEditId(null);
+      setEditCredUsername("");
       setNewPassword("");
       setShowNewPw(false);
       void load();
     } else {
-      setErr(d.error || (isAr ? "فشل تحديث كلمة المرور." : "Failed to update password."));
+      setErr(d.error || (isAr ? "فشل تحديث الحساب." : "Failed to update account."));
     }
   }
 
@@ -412,24 +438,26 @@ export default function UsersManager({
                     type="button"
                     disabled={busy}
                     onClick={() => {
-                      if (pwEditId === u.id) {
-                        setPwEditId(null);
+                      if (credEditId === u.id) {
+                        setCredEditId(null);
+                        setEditCredUsername("");
                         setNewPassword("");
                         setShowNewPw(false);
                       } else {
-                        setPwEditId(u.id);
+                        setCredEditId(u.id);
+                        setEditCredUsername(u.username);
                         setNewPassword("");
                         setShowNewPw(false);
                         setEditingId(null);
                       }
                     }}
                     className={`rounded px-2.5 py-1 font-medium ${
-                      pwEditId === u.id ? "bg-amber-500 text-black font-semibold" : "bg-amber-500/20 text-amber-200 hover:bg-amber-500/30"
+                      credEditId === u.id ? "bg-amber-500 text-black font-semibold" : "bg-amber-500/20 text-amber-200 hover:bg-amber-500/30"
                     }`}
                   >
-                    {pwEditId === u.id
-                      ? isAr ? "إغلاق الباسورد" : "Close Password"
-                      : isAr ? "🔑 تغيير الباسورد" : "🔑 Password"}
+                    {credEditId === u.id
+                      ? isAr ? "إغلاق" : "Close"
+                      : isAr ? "🔑 اليوزر والباسورد" : "🔑 User & Password"}
                   </button>
                   <button
                     type="button"
@@ -437,14 +465,16 @@ export default function UsersManager({
                     onClick={() => {
                       if (editingId === u.id) {
                         setEditingId(null);
+                        setEditUsername("");
                         setEditPassword("");
                         setShowEditPw(false);
                       } else {
                         setEditingId(u.id);
+                        setEditUsername(u.username);
                         setEditPerms(u.permissions || DEFAULT_EDITOR_PERMS);
                         setEditPassword("");
                         setShowEditPw(false);
-                        setPwEditId(null);
+                        setCredEditId(null);
                       }
                     }}
                     className="rounded bg-sky-500/20 px-2.5 py-1 text-sky-300 hover:bg-sky-500/30"
@@ -471,45 +501,57 @@ export default function UsersManager({
                   </button>
                 </div>
               )}
-              {pwEditId === u.id && (
+              {credEditId === u.id && (
                 <form
-                  onSubmit={(e) => savePassword(u, e)}
-                  className="mt-2 flex w-full flex-col gap-2 rounded-lg border border-amber-400/30 bg-amber-500/[0.06] p-3 sm:flex-row sm:items-center"
+                  onSubmit={(e) => saveCredentials(u, e)}
+                  className="mt-2 flex w-full flex-col gap-2.5 rounded-lg border border-amber-400/30 bg-amber-500/[0.06] p-3"
                 >
-                  <span className="text-xs font-semibold text-amber-200">
-                    {isAr ? `كلمة مرور جديدة لـ ${u.username}:` : `New password for ${u.username}:`}
-                  </span>
-                  <div className="relative flex-1">
-                    <input
-                      type={showNewPw ? "text" : "password"}
-                      required
-                      minLength={4}
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      placeholder={isAr ? "أدخل الباسورد الجديد (4 أحرف على الأقل)" : "Enter new password (min 4 chars)"}
-                      className="w-full rounded-lg border border-white/15 bg-black/60 px-3 py-2 pe-10 text-xs text-white outline-none focus:border-amber-400"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowNewPw((v) => !v)}
-                      aria-label={showNewPw ? "Hide password" : "Show password"}
-                      className="absolute inset-y-0 end-2.5 flex items-center text-xs text-zinc-400 hover:text-white"
-                    >
-                      {showNewPw ? "🙈" : "👁️"}
-                    </button>
+                  <div className="text-xs font-semibold text-amber-200">
+                    {isAr ? `تعديل بيانات الدخول لـ ${u.username}:` : `Edit login credentials for ${u.username}:`}
                   </div>
-                  <div className="flex gap-2">
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <input
+                      type="text"
+                      required
+                      minLength={2}
+                      maxLength={64}
+                      value={editCredUsername}
+                      onChange={(e) => setEditCredUsername(e.target.value)}
+                      placeholder={isAr ? "اسم المستخدم (Username)" : "Username"}
+                      className="rounded-lg border border-white/15 bg-black/60 px-3 py-2 text-xs text-white outline-none focus:border-amber-400"
+                    />
+                    <div className="relative">
+                      <input
+                        type={showNewPw ? "text" : "password"}
+                        minLength={4}
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        placeholder={isAr ? "باسورد جديد (اتركه فارغاً للإبقاء)" : "New password (leave blank to keep)"}
+                        className="w-full rounded-lg border border-white/15 bg-black/60 px-3 py-2 pe-10 text-xs text-white outline-none focus:border-amber-400"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowNewPw((v) => !v)}
+                        aria-label={showNewPw ? "Hide password" : "Show password"}
+                        className="absolute inset-y-0 end-2.5 flex items-center text-xs text-zinc-400 hover:text-white"
+                      >
+                        {showNewPw ? "🙈" : "👁️"}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
                     <button
                       type="submit"
                       disabled={busy}
                       className="rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-black hover:bg-amber-400 disabled:opacity-50"
                     >
-                      {isAr ? "حفظ الباسورد" : "Save Password"}
+                      {isAr ? "حفظ التغييرات" : "Save Credentials"}
                     </button>
                     <button
                       type="button"
                       onClick={() => {
-                        setPwEditId(null);
+                        setCredEditId(null);
+                        setEditCredUsername("");
                         setNewPassword("");
                         setShowNewPw(false);
                       }}
@@ -522,6 +564,41 @@ export default function UsersManager({
               )}
               {editingId === u.id && (
                 <div className="mt-3 w-full space-y-3 border-t border-white/10 pt-3">
+                  <div className="grid gap-2 rounded-lg border border-white/10 bg-black/40 p-2.5 sm:grid-cols-2">
+                    <label className="flex flex-col gap-1 text-[11px] font-medium text-zinc-300">
+                      <span>{isAr ? "اسم المستخدم (Username):" : "Username:"}</span>
+                      <input
+                        type="text"
+                        required
+                        minLength={2}
+                        maxLength={64}
+                        value={editUsername}
+                        onChange={(e) => setEditUsername(e.target.value)}
+                        className="rounded-lg border border-white/10 bg-black/60 px-3 py-1.5 text-xs text-white outline-none focus:border-[#1E6EFF]"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 text-[11px] font-medium text-zinc-300">
+                      <span>{isAr ? "تغيير الباسورد (اختياري):" : "New Password (optional):"}</span>
+                      <div className="relative">
+                        <input
+                          type={showEditPw ? "text" : "password"}
+                          minLength={4}
+                          value={editPassword}
+                          onChange={(e) => setEditPassword(e.target.value)}
+                          placeholder={isAr ? "اتركه فارغاً للإبقاء على الحالي" : "Leave blank to keep current"}
+                          className="w-full rounded-lg border border-white/10 bg-black/60 px-3 py-1.5 pe-9 text-xs text-white outline-none focus:border-[#1E6EFF]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowEditPw((v) => !v)}
+                          aria-label={showEditPw ? "Hide password" : "Show password"}
+                          className="absolute inset-y-0 end-2.5 flex items-center text-xs text-zinc-400 hover:text-white"
+                        >
+                          {showEditPw ? "🙈" : "👁️"}
+                        </button>
+                      </div>
+                    </label>
+                  </div>
                   <ScopePicker value={editPerms} onChange={setEditPerms} />
                   <div className="flex flex-wrap gap-3 rounded-lg bg-black/40 p-2.5">
                     {(
@@ -545,30 +622,7 @@ export default function UsersManager({
                       </label>
                     ))}
                   </div>
-                  <div className="flex flex-col gap-2 rounded-lg border border-white/10 bg-black/40 p-2.5 sm:flex-row sm:items-center">
-                    <span className="text-[11px] font-medium text-zinc-300">
-                      {isAr ? "تغيير الباسورد (اختياري):" : "New Password (optional):"}
-                    </span>
-                    <div className="relative flex-1">
-                      <input
-                        type={showEditPw ? "text" : "password"}
-                        minLength={4}
-                        value={editPassword}
-                        onChange={(e) => setEditPassword(e.target.value)}
-                        placeholder={isAr ? "اتركه فارغاً للإبقاء على الحالي" : "Leave blank to keep current password"}
-                        className="w-full rounded-lg border border-white/10 bg-black/60 px-3 py-1.5 pe-9 text-xs text-white outline-none focus:border-[#1E6EFF]"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowEditPw((v) => !v)}
-                        aria-label={showEditPw ? "Hide password" : "Show password"}
-                        className="absolute inset-y-0 end-2.5 flex items-center text-xs text-zinc-400 hover:text-white"
-                      >
-                        {showEditPw ? "🙈" : "👁️"}
-                      </button>
-                    </div>
-                  </div>
-                  <button type="button" disabled={busy} onClick={() => saveEditPerms(u.id)} className="glass px-4 py-1.5 font-semibold">
+                  <button type="button" disabled={busy} onClick={() => saveEditPerms(u)} className="glass px-4 py-1.5 font-semibold">
                     {isAr ? "حفظ التعديلات" : "Save Changes"}
                   </button>
                 </div>

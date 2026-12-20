@@ -29,6 +29,7 @@ const createSchema = z.object({
 
 const patchSchema = z.object({
   id: z.string().min(1),
+  username: z.string().trim().min(2).max(64).optional(),
   disabled: z.boolean().optional(),
   password: z.string().min(4).max(200).refine((v) => v.trim().length >= 4).optional(),
   permissions: permsSchema.optional(),
@@ -89,14 +90,24 @@ export async function PATCH(req: Request) {
   if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
   if (user.role === "owner") return NextResponse.json({ error: "Cannot modify owner" }, { status: 400 });
 
+  const oldUsername = user.username;
+  if (b.data.username && b.data.username !== user.username) {
+    if (db.admins.some((a) => a.id !== user.id && a.username.toLowerCase() === b.data.username!.toLowerCase())) {
+      return NextResponse.json({ error: "Username already exists" }, { status: 409 });
+    }
+    user.username = b.data.username;
+  }
   if (b.data.disabled !== undefined) user.disabled = b.data.disabled;
   if (b.data.permissions) user.permissions = b.data.permissions;
   if (b.data.password) user.passwordHash = await bcrypt.hash(b.data.password, 12);
 
   await storage.write("users.json", db);
   const auditAction =
-    b.data.password && !b.data.permissions && b.data.disabled === undefined ? "users.password" : "users.update";
-  await audit({ action: auditAction, username: s.username, target: user.username, ip: clientIp(req.headers), ua: req.headers.get("user-agent") });
+    b.data.password && !b.data.permissions && b.data.disabled === undefined && !b.data.username
+      ? "users.password"
+      : "users.update";
+  const auditTarget = oldUsername !== user.username ? `${oldUsername} -> ${user.username}` : user.username;
+  await audit({ action: auditAction, username: s.username, target: auditTarget, ip: clientIp(req.headers), ua: req.headers.get("user-agent") });
 
   const { passwordHash: _, ...safeUser } = user;
   return NextResponse.json({ user: safeUser });
