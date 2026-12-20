@@ -2,10 +2,12 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Permissions } from "@/lib/auth";
+import type { Lang } from "@/lib/i18n";
 import type { StaffEmail, Subject, YearItem } from "@/lib/years";
 import Logo from "./Logo";
 import TeamManager from "./TeamManager";
 import UsersManager from "./UsersManager";
+import YearAnalyticsSection, { type DashboardStats } from "./YearAnalyticsSection";
 
 const ALL_PERMS: Permissions = {
   years: ["*"],
@@ -19,6 +21,7 @@ const ALL_PERMS: Permissions = {
 };
 
 export default function AdminPanel({
+  lang = "en",
   role = "owner",
   permissions = ALL_PERMS,
   years,
@@ -30,6 +33,7 @@ export default function AdminPanel({
   visitLogs = [],
   stats = { uniqueIps: 0, uniqueVisitors: 0, totalVisits: 0, totalClicks: 0, onlineNow: 0 },
 }: {
+  lang?: Lang;
   role?: string;
   permissions?: Permissions;
   years: YearItem[];
@@ -39,8 +43,9 @@ export default function AdminPanel({
   staffEmails?: StaffEmail[];
   auditLogs?: Record<string, unknown>[];
   visitLogs?: Record<string, unknown>[];
-  stats?: { uniqueIps: number; uniqueVisitors?: number; totalVisits: number; totalClicks: number; onlineNow?: number };
+  stats?: DashboardStats;
 }) {
+  const isAr = lang === "ar";
   const router = useRouter();
   const [section, setSection] = useState<"overview" | "content" | "staff" | "team" | "announcements" | "requests" | "logs" | "exams" | "users" | "approvals">("overview");
   const [approvalsList, setApprovalsList] = useState<{ id: string; requestedBy: string; action: string; summary: string; payload?: Record<string, unknown>; status: string; createdAt: string; reviewedBy?: string }[]>([]);
@@ -494,16 +499,23 @@ export default function AdminPanel({
   }, [role]);
 
   const navItems = [
-    { id: "overview" as const, label: "Overview", icon: "🏠", show: true },
-    { id: "content" as const, label: "Content Management", icon: "📁", show: true },
-    { id: "announcements" as const, label: "Announcements", icon: "📢", show: role === "owner" || !!permissions.canManageAnnouncements },
-    { id: "requests" as const, label: "Student Requests", icon: "🚩", show: role === "owner" || !!permissions.canManageRequests },
-    { id: "staff" as const, label: "Staff Emails", icon: "📧", show: role === "owner" || !!permissions.canManageStaff },
-    { id: "logs" as const, label: "Live Analytics", icon: "📊", show: permissions.canViewLogs },
-    { id: "exams" as const, label: "Exam Leaderboard", icon: "🏆", show: role === "owner" || !!permissions.canViewLeaderboard },
-    { id: "users" as const, label: "Users & Permissions", icon: "👥", show: role === "owner" },
-    { id: "team" as const, label: "Team & Admins Page", icon: "👑", show: role === "owner" },
-    { id: "approvals" as const, label: pendingApprovalsCount > 0 ? `Pending Approvals (${pendingApprovalsCount})` : "Pending Approvals", icon: "⏳", show: role === "owner" },
+    { id: "overview" as const, label: isAr ? "نظرة عامة" : "Overview", icon: "🏠", show: true },
+    { id: "content" as const, label: isAr ? "إدارة المحتوى" : "Content Management", icon: "📁", show: true },
+    { id: "announcements" as const, label: isAr ? "الإعلانات" : "Announcements", icon: "📢", show: role === "owner" || !!permissions.canManageAnnouncements },
+    { id: "requests" as const, label: isAr ? "طلبات الطلاب" : "Student Requests", icon: "🚩", show: role === "owner" || !!permissions.canManageRequests },
+    { id: "staff" as const, label: isAr ? "إيميلات الدكاترة والمعيدين" : "Staff Emails", icon: "📧", show: role === "owner" || !!permissions.canManageStaff },
+    { id: "logs" as const, label: isAr ? "التحليلات المباشرة" : "Live Analytics", icon: "📊", show: permissions.canViewLogs },
+    { id: "exams" as const, label: isAr ? "نتائج الامتحانات" : "Exam Leaderboard", icon: "🏆", show: role === "owner" || !!permissions.canViewLeaderboard },
+    { id: "users" as const, label: isAr ? "المستخدمون والصلاحيات" : "Users & Permissions", icon: "👥", show: role === "owner" },
+    { id: "team" as const, label: isAr ? "صفحة الفريق والأدمنز" : "Team & Admins Page", icon: "👑", show: role === "owner" },
+    {
+      id: "approvals" as const,
+      label: isAr
+        ? pendingApprovalsCount > 0 ? `طلبات الموافقة (${pendingApprovalsCount})` : "طلبات الموافقة"
+        : pendingApprovalsCount > 0 ? `Pending Approvals (${pendingApprovalsCount})` : "Pending Approvals",
+      icon: "⏳",
+      show: role === "owner",
+    },
   ].filter((n) => n.show);
 
   return (
@@ -512,14 +524,14 @@ export default function AdminPanel({
       <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0B111C] p-3 lg:hidden">
         <div className="flex items-center gap-2.5">
           <Logo className="h-8 w-8" />
-          <span className="text-sm font-bold text-white">CS Lords Admin</span>
+          <span className="text-sm font-bold text-white">{isAr ? "لوحة تحكم CS Lords" : "CS Lords Admin"}</span>
         </div>
         <button
           type="button"
           onClick={() => setMobileNav((v) => !v)}
           className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white"
         >
-          {mobileNav ? "✕ Close" : "☰ Menu"}
+          {mobileNav ? (isAr ? "✕ إغلاق" : "✕ Close") : (isAr ? "☰ القائمة" : "☰ Menu")}
         </button>
       </div>
 
@@ -594,42 +606,50 @@ export default function AdminPanel({
           <div className="flex flex-col gap-5">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-xl border border-white/10 bg-[#101827] p-4">
-                <div className="text-[11px] font-semibold uppercase text-zinc-400">Academic Years</div>
+                <div className="text-[11px] font-semibold uppercase text-zinc-400">{isAr ? "السنين الدراسية" : "Academic Years"}</div>
                 <div className="mt-1 text-2xl font-extrabold text-white">{years.length}</div>
               </div>
               <div className="rounded-xl border border-white/10 bg-[#101827] p-4">
-                <div className="text-[11px] font-semibold uppercase text-zinc-400">Subjects</div>
+                <div className="text-[11px] font-semibold uppercase text-zinc-400">{isAr ? "المواد" : "Subjects"}</div>
                 <div className="mt-1 text-2xl font-extrabold text-white">{subjects.length}</div>
               </div>
               <div className="rounded-xl border border-white/10 bg-[#101827] p-4">
-                <div className="text-[11px] font-semibold uppercase text-zinc-400">Categories</div>
+                <div className="text-[11px] font-semibold uppercase text-zinc-400">{isAr ? "الأقسام" : "Categories"}</div>
                 <div className="mt-1 text-2xl font-extrabold text-white">{totalCategories}</div>
               </div>
               <div className="rounded-xl border border-white/10 bg-[#101827] p-4">
-                <div className="text-[11px] font-semibold uppercase text-zinc-400">Total Files</div>
+                <div className="text-[11px] font-semibold uppercase text-zinc-400">{isAr ? "إجمالي الملفات" : "Total Files"}</div>
                 <div className="mt-1 text-2xl font-extrabold text-[#3985FF]">{totalFiles}</div>
               </div>
               <div className="rounded-xl border border-white/10 bg-[#101827] p-4">
-                <div className="text-[11px] font-semibold uppercase text-zinc-400">Staff Members</div>
+                <div className="text-[11px] font-semibold uppercase text-zinc-400">{isAr ? "أعضاء التدريس" : "Staff Members"}</div>
                 <div className="mt-1 text-2xl font-extrabold text-white">{staffEmails.length}</div>
               </div>
               {permissions.canViewLogs && (
                 <>
                   <div className="rounded-xl border border-white/10 bg-[#101827] p-4">
-                    <div className="text-[11px] font-semibold uppercase text-zinc-400">Total Visits</div>
+                    <div className="text-[11px] font-semibold uppercase text-zinc-400">{isAr ? "إجمالي الزيارات" : "Total Visits"}</div>
                     <div className="mt-1 text-2xl font-extrabold text-sky-400">{liveStats.totalVisits}</div>
                   </div>
                   <div className="rounded-xl border border-white/10 bg-[#101827] p-4">
-                    <div className="text-[11px] font-semibold uppercase text-zinc-400">Unique Visitors</div>
+                    <div className="text-[11px] font-semibold uppercase text-zinc-400">{isAr ? "الزوار الفريدون" : "Unique Visitors"}</div>
                     <div className="mt-1 text-2xl font-extrabold text-emerald-400">{liveStats.uniqueVisitors ?? liveStats.uniqueIps}</div>
                   </div>
                   <div className="rounded-xl border border-white/10 bg-[#101827] p-4">
-                    <div className="text-[11px] font-semibold uppercase text-zinc-400">File Clicks</div>
+                    <div className="text-[11px] font-semibold uppercase text-zinc-400">{isAr ? "دخول/تحميل الملفات" : "File Clicks"}</div>
                     <div className="mt-1 text-2xl font-extrabold text-amber-400">{liveStats.totalClicks}</div>
                   </div>
                 </>
               )}
             </div>
+            {permissions.canViewLogs && (
+              <YearAnalyticsSection
+                stats={liveStats}
+                lang={lang}
+                allowedYearSlugs={years.map((y) => y.slug)}
+                isOwner={role === "owner" || permissions.years.includes("*")}
+              />
+            )}
           </div>
         )}
 
@@ -1584,33 +1604,33 @@ export default function AdminPanel({
       <div className="rounded-xl border border-white/10 bg-black/30 p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-semibold">
-            <span>Site Logs</span>
+            <span>{isAr ? "سجل الزيارات والتحليلات" : "Site Logs"}</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] text-emerald-300">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
               Live
             </span>
           </h2>
-          <div className="flex gap-2 text-xs">
+          <div className="flex flex-wrap gap-2 text-xs">
             <button
               type="button"
               onClick={() => setLogTab("by_ip")}
               className={`rounded-md px-3 py-1 ${logTab === "by_ip" ? "bg-white/20 font-semibold" : "bg-black/40 opacity-70"}`}
             >
-              By IP (Users)
+              {isAr ? "حسب الـ IP (المستخدمين)" : "By IP (Users)"}
             </button>
             <button
               type="button"
               onClick={() => setLogTab("visits")}
               className={`rounded-md px-3 py-1 ${logTab === "visits" ? "bg-white/20 font-semibold" : "bg-black/40 opacity-70"}`}
             >
-              Visits
+              {isAr ? "الزيارات" : "Visits"}
             </button>
             <button
               type="button"
               onClick={() => setLogTab("audit")}
               className={`rounded-md px-3 py-1 ${logTab === "audit" ? "bg-white/20 font-semibold" : "bg-black/40 opacity-70"}`}
             >
-              Admin Audit
+              {isAr ? "سجل الإدارة" : "Admin Audit"}
             </button>
           </div>
         </div>
@@ -1620,24 +1640,32 @@ export default function AdminPanel({
               <span className="h-2 w-2 animate-pulse rounded-full bg-green-400" />
               {liveStats.onlineNow ?? 0}
             </div>
-            <div className="opacity-70">Online Now (5m)</div>
+            <div className="opacity-70">{isAr ? "متصل الآن (5 د)" : "Online Now (5m)"}</div>
           </div>
           <div className="rounded-lg bg-black/40 p-2.5">
             <div className="text-lg font-bold text-teal-400">{liveStats.uniqueVisitors ?? liveStats.uniqueIps}</div>
-            <div className="opacity-70">Unique Visitors</div>
+            <div className="opacity-70">{isAr ? "الزوار الفريدون" : "Unique Visitors"}</div>
           </div>
           <div className="rounded-lg bg-black/40 p-2.5">
             <div className="text-lg font-bold text-emerald-400">{liveStats.uniqueIps}</div>
-            <div className="opacity-70">Unique IPs</div>
+            <div className="opacity-70">{isAr ? "عناوين IP" : "Unique IPs"}</div>
           </div>
           <div className="rounded-lg bg-black/40 p-2.5">
             <div className="text-lg font-bold text-sky-400">{liveStats.totalVisits}</div>
-            <div className="opacity-70">Total Visits</div>
+            <div className="opacity-70">{isAr ? "إجمالي الزيارات" : "Total Visits"}</div>
           </div>
           <div className="rounded-lg bg-black/40 p-2.5">
             <div className="text-lg font-bold text-amber-400">{liveStats.totalClicks}</div>
-            <div className="opacity-70">File Clicks</div>
+            <div className="opacity-70">{isAr ? "نقرات الملفات" : "File Clicks"}</div>
           </div>
+        </div>
+        <div className="mb-3">
+          <YearAnalyticsSection
+            stats={liveStats}
+            lang={lang}
+            allowedYearSlugs={years.map((y) => y.slug)}
+            isOwner={role === "owner" || permissions.years.includes("*")}
+          />
         </div>
         <div className="max-h-96 overflow-y-auto rounded-lg bg-black/50 p-2 text-xs" dir="ltr">
           {logTab === "by_ip" ? (

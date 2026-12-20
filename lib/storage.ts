@@ -152,13 +152,46 @@ export const storage: Adapter = {
   },
 };
 
+export type YearVisitStats = {
+  yearSlug: string;
+  name: string;
+  nameAr?: string | null;
+  totalEvents: number;
+  uniqueVisitors: number;
+  exclusiveVisitors: number;
+  sharedVisitors: number;
+  contentVisitors: number;
+  fileVisitors: number;
+  fileClicks: number;
+};
+
+export type AllYearsVisitStats = {
+  uniqueVisitors: number;
+  multiYearVisitors: number;
+  multiYearFileVisitors: number;
+  contentVisitors: number;
+  fileVisitors: number;
+  fileClicks: number;
+  totalEvents: number;
+};
+
+export type GeneralVisitStats = {
+  uniqueVisitors: number;
+  totalEvents: number;
+};
+
 export type VisitAnalytics = {
   totalVisits: number;
   totalClicks: number;
   uniqueIps: number;
   uniqueVisitors: number;
   onlineNow: number;
+  byYear: YearVisitStats[];
+  allYears: AllYearsVisitStats;
+  general: GeneralVisitStats;
 };
+
+const toNum = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? v : Number(v) || 0);
 
 export async function getVisitAnalytics(windowMinutes = 5): Promise<VisitAnalytics | null> {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) return null;
@@ -172,12 +205,41 @@ export async function getVisitAnalytics(windowMinutes = 5): Promise<VisitAnalyti
     if (r.ok) {
       const d = await r.json();
       if (d && typeof d.total_visits === "number") {
+        const rawYears = Array.isArray(d.by_year) ? d.by_year : [];
+        const byYear: YearVisitStats[] = rawYears.map((y: Record<string, unknown>) => ({
+          yearSlug: String(y.year_slug || ""),
+          name: String(y.name || y.year_slug || ""),
+          nameAr: y.name_ar ? String(y.name_ar) : null,
+          totalEvents: toNum(y.total_events),
+          uniqueVisitors: toNum(y.unique_visitors),
+          exclusiveVisitors: toNum(y.exclusive_visitors),
+          sharedVisitors: toNum(y.shared_visitors),
+          contentVisitors: toNum(y.content_visitors),
+          fileVisitors: toNum(y.file_visitors),
+          fileClicks: toNum(y.file_clicks),
+        }));
+        const ay = (d.all_years || {}) as Record<string, unknown>;
+        const gen = (d.general || {}) as Record<string, unknown>;
         return {
           totalVisits: d.total_visits,
           totalClicks: d.total_clicks ?? 0,
           uniqueIps: d.unique_ips ?? 0,
           uniqueVisitors: d.unique_visitors ?? d.unique_ips ?? 0,
           onlineNow: d.online_now ?? 0,
+          byYear,
+          allYears: {
+            uniqueVisitors: toNum(ay.unique_visitors),
+            multiYearVisitors: toNum(ay.multi_year_visitors),
+            multiYearFileVisitors: toNum(ay.multi_year_file_visitors),
+            contentVisitors: toNum(ay.content_visitors),
+            fileVisitors: toNum(ay.file_visitors),
+            fileClicks: toNum(ay.file_clicks),
+            totalEvents: toNum(ay.total_events),
+          },
+          general: {
+            uniqueVisitors: toNum(gen.unique_visitors),
+            totalEvents: toNum(gen.total_events),
+          },
         };
       }
     }
@@ -204,6 +266,143 @@ export async function getVisitCounts(): Promise<{ totalVisits: number; totalClic
   const [totalVisits, totalClicks] = await Promise.all([countOf(""), countOf("&type=eq.file_click")]);
   if (totalVisits === null || totalClicks === null) return null;
   return { totalVisits, totalClicks };
+}
+
+/** Shared server-side analytics builder for Overview & Live Analytics (uses RPC first, with IP-based log fallback). */
+export async function getDashboardStats(
+  visitLogs: Record<string, unknown>[],
+  yearsMeta: Array<{ slug: string; name: string; nameAr?: string }> = [],
+  subjectsMeta: Array<{ slug: string; name: string; year?: string }> = []
+): Promise<VisitAnalytics> {
+  const [rpcAnalytics, exactCounts] = await Promise.all([getVisitAnalytics(5), getVisitCounts()]);
+  if (rpcAnalytics) return rpcAnalytics;
+
+  const cleanIps = visitLogs.map((v) => String(v.ip || "").trim()).filter(Boolean);
+  const uniqueIps = new Set(cleanIps).size;
+  const fiveMinAgo = Date.now() - 5 * 60 * 1000;
+  const onlineNow = new Set(
+    visitLogs.filter((v) => v.ts && new Date(String(v.ts)).getTime() >= fiveMinAgo).map((v) => String(v.ip || "").trim()).filter(Boolean)
+  ).size;
+
+  const yearSet = new Set(yearsMeta.map((y) => y.slug));
+  const slugToYear = new Map<string, string>();
+  const nameToYear = new Map<string, string>();
+  for (const s of subjectsMeta) {
+    const y = s.year || "year-1";
+    slugToYear.set(s.slug, y);
+    nameToYear.set(s.name.toLowerCase(), y);
+  }
+
+  const perYear = new Map<
+    string,
+    { events: number; clicks: number; ips: Set<string>; contentIps: Set<string>; fileIps: Set<string> }
+  >();
+  for (const y of yearsMeta) {
+    perYear.set(y.slug, { events: 0, clicks: 0, ips: new Set(), contentIps: new Set(), fileIps: new Set() });
+  }
+  const ipToYears = new Map<string, Set<string>>();
+  const ipToFileYears = new Map<string, Set<string>>();
+  const allY = { events: 0, clicks: 0, ips: new Set<string>(), contentIps: new Set<string>(), fileIps: new Set<string>() };
+  const gen = { events: 0, ips: new Set<string>() };
+
+  for (const entry of visitLogs) {
+    const p = String(entry.path || "");
+    const type = String(entry.type || "");
+    const subj = String(entry.subject || "");
+    const ip = String(entry.ip || "").trim();
+    const segs = p.split("/").filter(Boolean);
+    let ySlug: string | undefined;
+    if (segs[0] === "s" && segs[1]) ySlug = slugToYear.get(segs[1]);
+    else if (segs[0] === "y" && segs[1] && yearSet.has(segs[1])) ySlug = segs[1];
+    if (!ySlug && subj) ySlug = nameToYear.get(subj.toLowerCase());
+
+    if (ySlug && yearSet.has(ySlug)) {
+      let bucket = perYear.get(ySlug);
+      if (!bucket) {
+        bucket = { events: 0, clicks: 0, ips: new Set(), contentIps: new Set(), fileIps: new Set() };
+        perYear.set(ySlug, bucket);
+      }
+      bucket.events += 1;
+      allY.events += 1;
+      if (ip) {
+        bucket.ips.add(ip);
+        allY.ips.add(ip);
+        const ySet = ipToYears.get(ip) || new Set<string>();
+        ySet.add(ySlug);
+        ipToYears.set(ip, ySet);
+      }
+      const isContent = type === "file_click" || p.startsWith("/s/");
+      if (isContent && ip) {
+        bucket.contentIps.add(ip);
+        allY.contentIps.add(ip);
+      }
+      if (type === "file_click") {
+        bucket.clicks += 1;
+        allY.clicks += 1;
+        if (ip) {
+          bucket.fileIps.add(ip);
+          allY.fileIps.add(ip);
+          const fySet = ipToFileYears.get(ip) || new Set<string>();
+          fySet.add(ySlug);
+          ipToFileYears.set(ip, fySet);
+        }
+      }
+    } else {
+      gen.events += 1;
+      if (ip) gen.ips.add(ip);
+    }
+  }
+
+  let multiYearVisitors = 0;
+  ipToYears.forEach((ys) => {
+    if (ys.size >= 2) multiYearVisitors += 1;
+  });
+  let multiYearFileVisitors = 0;
+  ipToFileYears.forEach((ys) => {
+    if (ys.size >= 2) multiYearFileVisitors += 1;
+  });
+
+  return {
+    totalVisits: exactCounts?.totalVisits ?? visitLogs.length,
+    totalClicks: exactCounts?.totalClicks ?? visitLogs.filter((v) => v.type === "file_click").length,
+    uniqueIps,
+    uniqueVisitors: uniqueIps,
+    onlineNow,
+    byYear: yearsMeta.map((y) => {
+      const b = perYear.get(y.slug);
+      let exclusive = 0;
+      let shared = 0;
+      b?.ips.forEach((ip) => {
+        if ((ipToYears.get(ip)?.size ?? 0) >= 2) shared += 1;
+        else exclusive += 1;
+      });
+      return {
+        yearSlug: y.slug,
+        name: y.name,
+        nameAr: y.nameAr || null,
+        totalEvents: b?.events ?? 0,
+        uniqueVisitors: b?.ips.size ?? 0,
+        exclusiveVisitors: exclusive,
+        sharedVisitors: shared,
+        contentVisitors: b?.contentIps.size ?? 0,
+        fileVisitors: b?.fileIps.size ?? 0,
+        fileClicks: b?.clicks ?? 0,
+      };
+    }),
+    allYears: {
+      uniqueVisitors: allY.ips.size,
+      multiYearVisitors,
+      multiYearFileVisitors,
+      contentVisitors: allY.contentIps.size,
+      fileVisitors: allY.fileIps.size,
+      fileClicks: allY.clicks,
+      totalEvents: allY.events,
+    },
+    general: {
+      uniqueVisitors: gen.ips.size,
+      totalEvents: gen.events,
+    },
+  };
 }
 
 export async function isDatabaseHealthy(): Promise<boolean> {
