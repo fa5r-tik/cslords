@@ -154,8 +154,8 @@ export default function GpaCalculator() {
   return (
     <div className="relative pb-10" dir="ltr">
       <div className="grid gap-6 lg:grid-cols-[320px_1fr] lg:items-start">
-        {/* LEFT: Sticky HUD Panel */}
-        <aside className="sticky top-4 z-20 rounded-2xl border border-[#1E6EFF]/30 bg-[#05060F]/90 p-5 shadow-[0_0_30px_rgba(30,110,255,0.12)] backdrop-blur-xl">
+        {/* LEFT: Sticky HUD Panel (sticky on desktop only so mobile scrolling stays unobstructed) */}
+        <aside className="z-20 rounded-2xl border border-[#1E6EFF]/30 bg-[#05060F]/90 p-5 shadow-[0_0_30px_rgba(30,110,255,0.12)] backdrop-blur-xl lg:sticky lg:top-4">
           <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-2">
             <span className="text-xs font-bold uppercase tracking-widest text-[#1E6EFF]">GPA Command HUD</span>
             <span
@@ -166,7 +166,7 @@ export default function GpaCalculator() {
             </span>
           </div>
 
-          <div className="flex items-center justify-around gap-4 py-2 lg:flex-col">
+          <div className="flex flex-col items-center justify-around gap-4 py-2 sm:flex-row lg:flex-col">
             <div className="relative flex items-center justify-center">
               <svg width="156" height="156" className="-rotate-90">
                 <circle cx="78" cy="78" r={mainRadius} stroke="rgba(255,255,255,0.08)" strokeWidth="10" fill="none" />
@@ -447,7 +447,7 @@ export default function GpaCalculator() {
                           key={g}
                           type="button"
                           onClick={() => setCourses(courses.map((x) => (x.id === c.id ? { ...x, grade: g } : x)))}
-                          className={`rounded-md px-2.5 py-1 text-xs font-bold transition ${
+                          className={`min-h-[32px] min-w-[34px] rounded-md px-2.5 py-1 text-xs font-bold transition ${
                             active
                               ? "bg-[#1E6EFF] text-white shadow-[0_0_12px_rgba(30,110,255,0.6)]"
                               : "bg-white/5 text-white/70 hover:bg-white/15"

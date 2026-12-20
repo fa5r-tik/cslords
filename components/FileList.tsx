@@ -59,21 +59,21 @@ export default function FileList({ files, lang }: { files: FileItem[]; lang: "ar
   return (
     <div className="flex flex-col gap-4">
       {/* Compact Toolbar */}
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-[200px] flex-1">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={lang === "ar" ? "ابحث في الملفات..." : "Search files..."}
             aria-label={lang === "ar" ? "ابحث في الملفات" : "Search files"}
-            className="glass-panel w-full px-4 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#1E6EFF] focus:outline-none"
+            className="glass-panel w-full py-2.5 pe-10 ps-4 text-sm text-white placeholder:text-zinc-500 focus:border-[#1E6EFF] focus:outline-none"
           />
           {q && (
             <button
               type="button"
               onClick={() => setQ("")}
               aria-label="Clear search"
-              className="absolute inset-y-0 right-3 flex items-center text-xs text-zinc-400 hover:text-white"
+              className="absolute inset-y-0 end-3 flex items-center text-xs text-zinc-400 hover:text-white"
             >
               ✕
             </button>
@@ -83,7 +83,7 @@ export default function FileList({ files, lang }: { files: FileItem[]; lang: "ar
           value={sort}
           onChange={(e) => setSort(e.target.value as "default" | "name" | "date")}
           aria-label="Sort files"
-          className="glass-panel px-3 py-2.5 text-xs font-semibold text-zinc-200 focus:border-[#1E6EFF] focus:outline-none"
+          className="glass-panel w-full px-3 py-2.5 text-xs font-semibold text-zinc-200 focus:border-[#1E6EFF] focus:outline-none sm:w-auto"
         >
           <option value="default" className="bg-[#090D14]">{lang === "ar" ? "الترتيب الافتراضي" : "Default Order"}</option>
           <option value="name" className="bg-[#090D14]">{lang === "ar" ? "الاسم (A-Z)" : "Name (A-Z)"}</option>
@@ -100,14 +100,14 @@ export default function FileList({ files, lang }: { files: FileItem[]; lang: "ar
             return (
               <div
                 key={file.id}
-                className="glass-card glass-hover flex items-center justify-between gap-3 px-4 py-3.5"
+                className="glass-card glass-hover flex items-center justify-between gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 sm:py-3.5"
               >
                 <a
                   href={`/api/go/${file.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => recordRecent(file)}
-                  className="flex min-w-0 flex-1 items-center gap-3.5"
+                  className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3.5"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/5 text-xl">
                     {ICON[file.type] || ICON.other}

@@ -52,7 +52,7 @@ export default function ResourceTracker({ id, kind, title, href }: Props) {
       type="button"
       onClick={toggleFav}
       aria-label={isFav ? "Remove from favorites" : "Add to favorites"}
-      className={`ml-auto rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+      className={`ms-auto shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
         isFav
           ? "border-amber-400/50 bg-amber-500/15 text-amber-300"
           : "border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10 hover:text-white"

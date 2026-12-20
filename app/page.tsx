@@ -31,6 +31,18 @@ export default async function Home() {
       desc: lang === "ar" ? "تواصل مباشر عبر Microsoft Teams" : "Direct Microsoft Teams contact directory",
     },
     {
+      href: "/team",
+      icon: "👑",
+      title: lang === "ar" ? "فريق الإدارة" : "CS Lords Team",
+      desc: lang === "ar" ? "تعرف على المالك وأدمنز كل فرقة وتواصل معهم" : "Meet the Owner & Level Admins and chat directly",
+    },
+    {
+      href: "/planner",
+      icon: "📅",
+      title: lang === "ar" ? "مخطط المذاكرة" : "Study Planner",
+      desc: lang === "ar" ? "نظم محاضراتك ومهامك ومواعيد الامتحانات" : "Organize lectures, assignments & exam prep",
+    },
+    {
       href: "/whatsapp",
       icon: "💬",
       title: lang === "ar" ? "جروبات الواتساب" : "WhatsApp Groups",
@@ -106,7 +118,7 @@ export default async function Home() {
         <h2 className="mb-4 text-lg font-bold text-white sm:text-xl">
           {lang === "ar" ? "أدوات سريعة" : "Quick Access"}
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {quickTools.map((tool) => (
             <Link key={tool.href} href={tool.href} className="glass-card glass-hover flex flex-col gap-2 p-5">
               <span className="text-2xl">{tool.icon}</span>

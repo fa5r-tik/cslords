@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import type { Permissions } from "@/lib/auth";
 import type { StaffEmail, Subject, YearItem } from "@/lib/years";
 import Logo from "./Logo";
+import TeamManager from "./TeamManager";
 import UsersManager from "./UsersManager";
 
 const ALL_PERMS: Permissions = {
@@ -41,7 +42,7 @@ export default function AdminPanel({
   stats?: { uniqueIps: number; uniqueVisitors?: number; totalVisits: number; totalClicks: number; onlineNow?: number };
 }) {
   const router = useRouter();
-  const [section, setSection] = useState<"overview" | "content" | "staff" | "announcements" | "requests" | "logs" | "exams" | "users" | "approvals">("overview");
+  const [section, setSection] = useState<"overview" | "content" | "staff" | "team" | "announcements" | "requests" | "logs" | "exams" | "users" | "approvals">("overview");
   const [approvalsList, setApprovalsList] = useState<{ id: string; requestedBy: string; action: string; summary: string; payload?: Record<string, unknown>; status: string; createdAt: string; reviewedBy?: string }[]>([]);
   const [approvalTypeFilter, setApprovalTypeFilter] = useState<"all" | "add" | "edit" | "delete">("all");
   const [approvalStatusFilter, setApprovalStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("all");
@@ -86,7 +87,7 @@ export default function AdminPanel({
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
     const t = p.get("tab");
-    if (t && ["overview", "content", "staff", "announcements", "requests", "logs", "exams", "users", "approvals"].includes(t)) {
+    if (t && ["overview", "content", "staff", "team", "announcements", "requests", "logs", "exams", "users", "approvals"].includes(t)) {
       setSection(t as typeof section);
     }
     const y = p.get("year");
@@ -501,6 +502,7 @@ export default function AdminPanel({
     { id: "logs" as const, label: "Live Analytics", icon: "📊", show: permissions.canViewLogs },
     { id: "exams" as const, label: "Exam Leaderboard", icon: "🏆", show: role === "owner" || !!permissions.canViewLeaderboard },
     { id: "users" as const, label: "Users & Permissions", icon: "👥", show: role === "owner" },
+    { id: "team" as const, label: "Team & Admins Page", icon: "👑", show: role === "owner" },
     { id: "approvals" as const, label: pendingApprovalsCount > 0 ? `Pending Approvals (${pendingApprovalsCount})` : "Pending Approvals", icon: "⏳", show: role === "owner" },
   ].filter((n) => n.show);
 
@@ -769,6 +771,10 @@ export default function AdminPanel({
 
       {section === "users" && role === "owner" && (
         <UsersManager allYears={allYears || years} allSubjects={allSubjects || subjects} />
+      )}
+
+      {section === "team" && role === "owner" && (
+        <TeamManager allYears={allYears || years} />
       )}
 
       {section === "approvals" && role === "owner" && (

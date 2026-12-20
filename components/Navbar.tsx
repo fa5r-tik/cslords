@@ -16,6 +16,7 @@ const NAV_LINKS = [
   { href: "/gpa", en: "GPA", ar: "GPA" },
   { href: "/exams", en: "Exams", ar: "الامتحانات" },
   { href: "/staff", en: "Staff", ar: "الدكاترة" },
+  { href: "/team", en: "Team", ar: "الإدارة" },
 ];
 
 export default function Navbar({ lang }: { lang: Lang }) {
@@ -40,21 +41,21 @@ export default function Navbar({ lang }: { lang: Lang }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#05070B]/80 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <Link href="/" className="flex items-center gap-2.5 text-base font-bold tracking-tight text-white">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-base font-bold tracking-tight text-white">
           <Logo className="h-9 w-9 shrink-0" />
           <span>Cs Lords</span>
         </Link>
 
         {/* Desktop Navigation */}
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
           {NAV_LINKS.map((item) => {
             const active = isActive(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                   active
                     ? "bg-[#1E6EFF]/15 text-[#3985FF]"
                     : "text-zinc-300 hover:bg-white/5 hover:text-white"
@@ -66,7 +67,7 @@ export default function Navbar({ lang }: { lang: Lang }) {
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <GlobalSearch lang={lang} />
           <LangToggle lang={lang} />
           <button
@@ -74,28 +75,28 @@ export default function Navbar({ lang }: { lang: Lang }) {
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-label="Toggle navigation menu"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white transition hover:bg-white/10 md:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white transition hover:bg-white/10 lg:hidden"
           >
             {open ? "✕" : "☰"}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile & Tablet Drawer */}
       {open && (
         <nav
           aria-label="Mobile navigation"
-          className="border-t border-white/10 bg-[#090D14]/95 px-4 py-3 backdrop-blur-xl md:hidden"
+          className="max-h-[75vh] overflow-y-auto border-t border-white/10 bg-[#090D14]/95 px-4 py-3 backdrop-blur-xl lg:hidden"
         >
-          <div className="flex flex-col gap-1">
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
             {NAV_LINKS.map((item) => {
               const active = isActive(item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
-                    active ? "bg-[#1E6EFF]/20 text-[#3985FF]" : "text-zinc-300 hover:bg-white/5 hover:text-white"
+                  className={`rounded-xl px-3 py-2.5 text-center text-sm font-semibold transition ${
+                    active ? "bg-[#1E6EFF]/20 text-[#3985FF]" : "bg-white/[0.03] text-zinc-200 hover:bg-white/10 hover:text-white"
                   }`}
                 >
                   {lang === "ar" ? item.ar : item.en}

@@ -17,14 +17,14 @@ export default function SubjectGrid({ cards, placeholder, label, none }: { cards
           onChange={(e) => setQ(e.target.value)}
           placeholder={placeholder}
           aria-label={placeholder}
-          className="glass-panel w-full px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#1E6EFF] focus:outline-none"
+          className="glass-panel w-full py-3 pe-10 ps-4 text-sm text-white placeholder:text-zinc-500 focus:border-[#1E6EFF] focus:outline-none"
         />
         {q && (
           <button
             type="button"
             onClick={() => setQ("")}
             aria-label="Clear search"
-            className="absolute inset-y-0 right-3 flex items-center text-xs text-zinc-400 hover:text-white"
+            className="absolute inset-y-0 end-3 flex items-center text-xs text-zinc-400 hover:text-white"
           >
             ✕
           </button>

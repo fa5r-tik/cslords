@@ -58,7 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             children
           )}
         </main>
-        <footer className="mx-auto mt-12 max-w-6xl rounded-t-2xl border-t border-white/20 bg-black/40 px-6 pt-10 pb-28 text-center backdrop-blur-md sm:pb-10">
+        <footer className="mx-auto mt-12 max-w-6xl rounded-t-2xl border-t border-white/20 bg-black/40 px-6 pt-10 pb-32 text-center backdrop-blur-md sm:pb-12">
           {<p className="mb-3 text-xs opacity-70">{t(lang).privacy}</p>}
           <p className="mb-5 text-base font-bold text-white">
             {lang === "ar"
@@ -95,7 +95,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Link
           href="/status"
           aria-label={lang === "ar" ? "حالة النظام" : "System Status"}
-          className="fixed bottom-16 left-3 z-40 flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-[#090D14]/90 px-3 py-1.5 text-[11px] font-semibold text-white shadow-lg backdrop-blur-md transition hover:border-emerald-400/70 sm:bottom-20 sm:left-6 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
+          className="fixed bottom-14 left-2.5 z-40 flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-[#090D14]/90 px-2.5 py-1.5 text-[10px] font-semibold text-white shadow-lg backdrop-blur-md transition hover:border-emerald-400/70 sm:bottom-20 sm:left-6 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
         >
           <span>🟢</span>
           <span>{lang === "ar" ? "حالة النظام" : "System Status"}</span>
@@ -103,7 +103,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Link
           href="/staff"
           aria-label={lang === "ar" ? "إيميلات الدكاترة والمعيدين" : "Doctors & TAs Emails"}
-          className="fixed bottom-4 left-3 z-40 flex items-center gap-1.5 rounded-full border border-white/15 bg-[#090D14]/90 px-3 py-1.5 text-[11px] font-semibold text-white shadow-lg backdrop-blur-md transition hover:border-[#1E6EFF]/60 sm:bottom-6 sm:left-6 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
+          className="fixed bottom-3 left-2.5 z-40 flex items-center gap-1.5 rounded-full border border-white/15 bg-[#090D14]/90 px-2.5 py-1.5 text-[10px] font-semibold text-white shadow-lg backdrop-blur-md transition hover:border-[#1E6EFF]/60 sm:bottom-6 sm:left-6 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
         >
           <span>📧</span>
           <span>{lang === "ar" ? "إيميلات الدكاترة" : "Doctors & TAs"}</span>
@@ -111,16 +111,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Link
           href="/whatsapp"
           aria-label="Cs Lords WhatsApp Groups"
-          className="fixed bottom-4 right-3 z-40 flex items-center gap-2 rounded-full border border-emerald-400/35 bg-[#090D14]/90 p-1 pr-3 shadow-lg backdrop-blur-md transition hover:border-emerald-400/70 sm:bottom-6 sm:right-6 sm:gap-2.5 sm:p-1.5 sm:pr-3.5"
+          className="fixed bottom-3 right-2.5 z-40 flex max-w-[165px] items-center gap-1.5 rounded-full border border-emerald-400/35 bg-[#090D14]/90 p-1 pr-2.5 shadow-lg backdrop-blur-md transition hover:border-emerald-400/70 sm:bottom-6 sm:right-6 sm:max-w-none sm:gap-2.5 sm:p-1.5 sm:pr-3.5"
           dir="ltr"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/bg/196a78fc-93a8-463a-a8eb-c907eea75276%20(1).png"
             alt="Cs Lords"
-            className="h-8 w-8 rounded-full object-cover sm:h-11 sm:w-11"
+            className="h-7 w-7 shrink-0 rounded-full object-cover sm:h-11 sm:w-11"
           />
-          <span className="text-[11px] font-semibold text-white sm:text-xs">WhatsApp Groups</span>
+          <span className="truncate text-[10px] font-semibold text-white sm:text-xs">WhatsApp Groups</span>
         </Link>
       </body>
     </html>

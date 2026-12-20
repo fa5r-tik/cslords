@@ -71,7 +71,7 @@ export default async function StatusPage() {
 
         <div className="flex flex-col gap-3">
           {services.map((s) => (
-            <div key={s.name} className="flex items-center justify-between rounded-xl border border-white/10 bg-[#05070B]/70 px-4 py-3.5 text-sm">
+            <div key={s.name} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#05070B]/70 px-4 py-3.5 text-sm">
               <span className="font-semibold text-white">{s.name}</span>
               <span className={`text-xs font-bold ${s.ok ? "text-emerald-400" : "text-red-400"}`}>
                 {s.ok ? "● " : "● "}
