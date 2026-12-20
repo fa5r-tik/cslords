@@ -30,7 +30,7 @@ const createSchema = z.object({
 const patchSchema = z.object({
   id: z.string().min(1),
   disabled: z.boolean().optional(),
-  password: z.string().min(4).max(200).optional(),
+  password: z.string().min(4).max(200).refine((v) => v.trim().length >= 4).optional(),
   permissions: permsSchema.optional(),
 });
 
@@ -94,7 +94,9 @@ export async function PATCH(req: Request) {
   if (b.data.password) user.passwordHash = await bcrypt.hash(b.data.password, 12);
 
   await storage.write("users.json", db);
-  await audit({ action: "users.update", username: s.username, target: user.username, ip: clientIp(req.headers), ua: req.headers.get("user-agent") });
+  const auditAction =
+    b.data.password && !b.data.permissions && b.data.disabled === undefined ? "users.password" : "users.update";
+  await audit({ action: auditAction, username: s.username, target: user.username, ip: clientIp(req.headers), ua: req.headers.get("user-agent") });
 
   const { passwordHash: _, ...safeUser } = user;
   return NextResponse.json({ user: safeUser });

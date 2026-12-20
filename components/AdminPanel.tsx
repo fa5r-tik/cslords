@@ -7,6 +7,7 @@ import type { StaffEmail, Subject, YearItem } from "@/lib/years";
 import Logo from "./Logo";
 import TeamManager from "./TeamManager";
 import UsersManager from "./UsersManager";
+import DailyAnalyticsTab from "./DailyAnalyticsTab";
 import YearAnalyticsSection, { type DashboardStats } from "./YearAnalyticsSection";
 
 const ALL_PERMS: Permissions = {
@@ -137,7 +138,8 @@ export default function AdminPanel({
   const [fileRows, setFileRows] = useState([{ name: "", link: "" }]);
   const [lines, setLines] = useState("");
   const [newCategory, setNewCategory] = useState("");
-  const [logTab, setLogTab] = useState<"by_ip" | "visits" | "audit">("by_ip");
+  const [logTab, setLogTab] = useState<"daily" | "by_ip" | "visits" | "audit">("daily");
+  const [ipYearFilter, setIpYearFilter] = useState<string>("all");
   const [liveVisits, setLiveVisits] = useState<Record<string, unknown>[]>(visitLogs);
   const [liveAudit, setLiveAudit] = useState<Record<string, unknown>[]>(auditLogs);
   const [auditUserFilter, setAuditUserFilter] = useState("all");
@@ -790,7 +792,7 @@ export default function AdminPanel({
       )}
 
       {section === "users" && role === "owner" && (
-        <UsersManager allYears={allYears || years} allSubjects={allSubjects || subjects} />
+        <UsersManager allYears={allYears || years} allSubjects={allSubjects || subjects} lang={lang} />
       )}
 
       {section === "team" && role === "owner" && (
@@ -1613,6 +1615,13 @@ export default function AdminPanel({
           <div className="flex flex-wrap gap-2 text-xs">
             <button
               type="button"
+              onClick={() => setLogTab("daily")}
+              className={`rounded-md px-3 py-1 ${logTab === "daily" ? "bg-[#1E6EFF] font-semibold text-white" : "bg-black/40 opacity-75 hover:opacity-100"}`}
+            >
+              {isAr ? "📅 اليومي والتوتل" : "📅 Daily & Totals"}
+            </button>
+            <button
+              type="button"
               onClick={() => setLogTab("by_ip")}
               className={`rounded-md px-3 py-1 ${logTab === "by_ip" ? "bg-white/20 font-semibold" : "bg-black/40 opacity-70"}`}
             >
@@ -1667,6 +1676,46 @@ export default function AdminPanel({
             isOwner={role === "owner" || permissions.years.includes("*")}
           />
         </div>
+        {(() => {
+          const allYearsMeta = allYears && allYears.length ? allYears : years;
+          const visibleYearList = allYearsMeta.filter((y) =>
+            role === "owner" || permissions.years.includes("*") ? true : years.some((py) => py.slug === y.slug)
+          );
+          const slugToYear = new Map<string, string>();
+          const nameToYear = new Map<string, string>();
+          for (const sub of allSubjects && allSubjects.length ? allSubjects : subjects) {
+            const ySlug = sub.year || "year-1";
+            slugToYear.set(sub.slug, ySlug);
+            nameToYear.set(sub.name.toLowerCase(), ySlug);
+          }
+          const validYearSet = new Set(allYearsMeta.map((y) => y.slug));
+          const yearLabelOf = (slug: string) => {
+            const found = allYearsMeta.find((y) => y.slug === slug);
+            return found ? (isAr && found.nameAr ? found.nameAr : found.name) : slug;
+          };
+          const resolveEntryYear = (entry: Record<string, unknown>): string | null => {
+            const p = String(entry.path || "");
+            const segs = p.split("/").filter(Boolean);
+            if (segs[0] === "s" && segs[1] && slugToYear.has(segs[1])) return slugToYear.get(segs[1]) || null;
+            if (segs[0] === "y" && segs[1] && validYearSet.has(segs[1])) return segs[1];
+            const subj = String(entry.subject || "").toLowerCase();
+            if (subj && nameToYear.has(subj)) return nameToYear.get(subj) || null;
+            return null;
+          };
+
+          if (logTab === "daily") {
+            return (
+              <DailyAnalyticsTab
+                daily={liveStats.daily}
+                years={visibleYearList}
+                overall={liveStats}
+                lang={lang}
+                isOwner={role === "owner" || permissions.years.includes("*")}
+              />
+            );
+          }
+
+          return (
         <div className="max-h-96 overflow-y-auto rounded-lg bg-black/50 p-2 text-xs" dir="ltr">
           {logTab === "by_ip" ? (
             (() => {
@@ -1677,19 +1726,94 @@ export default function AdminPanel({
                 list.push(entry);
                 grouped.set(ip, list);
               }
-              const entries = Array.from(grouped.entries());
-              if (!entries.length) return <p className="p-3 text-center opacity-60">No visits recorded yet.</p>;
+              const allEntries = Array.from(grouped.entries()).map(([ip, items]) => {
+                const ySet = new Set<string>();
+                for (const item of items) {
+                  const ys = resolveEntryYear(item);
+                  if (ys) ySet.add(ys);
+                }
+                return { ip, items, ipYears: Array.from(ySet).sort() };
+              });
+              const entries = allEntries.filter(({ ipYears }) => {
+                if (ipYearFilter === "all") return true;
+                if (ipYearFilter === "multi") return ipYears.length >= 2;
+                if (ipYearFilter === "general") return ipYears.length === 0;
+                return ipYears.includes(ipYearFilter);
+              });
+              if (!allEntries.length) return <p className="p-3 text-center opacity-60">{isAr ? "لا توجد زيارات مسجلة بعد." : "No visits recorded yet."}</p>;
               return (
                 <div className="flex flex-col gap-3">
-                  {entries.map(([ip, items]) => {
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/40 p-2">
+                    <div className="flex flex-wrap gap-1.5 text-[11px]">
+                      <button
+                        type="button"
+                        onClick={() => setIpYearFilter("all")}
+                        className={`rounded-md px-2.5 py-1 font-semibold ${ipYearFilter === "all" ? "bg-[#1E6EFF] text-white" : "bg-white/5 text-zinc-300"}`}
+                      >
+                        {isAr ? "الكل" : "All"} ({allEntries.length})
+                      </button>
+                      {visibleYearList.map((y) => (
+                        <button
+                          key={y.slug}
+                          type="button"
+                          onClick={() => setIpYearFilter(y.slug)}
+                          className={`rounded-md px-2.5 py-1 font-semibold ${ipYearFilter === y.slug ? "bg-[#1E6EFF] text-white" : "bg-white/5 text-zinc-300"}`}
+                        >
+                          {isAr && y.nameAr ? y.nameAr : y.name}
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => setIpYearFilter("multi")}
+                        className={`rounded-md px-2.5 py-1 font-semibold ${ipYearFilter === "multi" ? "bg-purple-600 text-white" : "bg-white/5 text-purple-200"}`}
+                      >
+                        {isAr ? "دخل الاتنين" : "Both Years"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIpYearFilter("general")}
+                        className={`rounded-md px-2.5 py-1 font-semibold ${ipYearFilter === "general" ? "bg-zinc-600 text-white" : "bg-white/5 text-zinc-300"}`}
+                      >
+                        {isAr ? "عام فقط" : "General Only"}
+                      </button>
+                    </div>
+                    <span className="text-[10px] text-zinc-400">
+                      {isAr ? `معروض ${entries.length} IP (آخر 200 حدث)` : `Showing ${entries.length} IPs (latest 200 events)`}
+                    </span>
+                  </div>
+                  {!entries.length && (
+                    <p className="p-3 text-center opacity-60">{isAr ? "لا توجد عناوين IP مطابقة لهذا الفلتر." : "No IPs match this filter."}</p>
+                  )}
+                  {entries.map(({ ip, items, ipYears }) => {
                     const lastTs = items[0]?.ts
                       ? new Date(String(items[0].ts)).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short", hour12: true })
                       : "—";
                     const clicks = items.filter((i) => i.type === "file_click").length;
                     return (
                       <details key={ip} className="rounded-lg border border-white/10 bg-black/40 p-3">
-                        <summary className="flex cursor-pointer items-center justify-between gap-2 font-semibold">
-                          <span className="text-emerald-300">{ip}</span>
+                        <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 font-semibold">
+                          <span className="flex flex-wrap items-center gap-2">
+                            <span className="text-emerald-300">{ip}</span>
+                            {ipYears.length >= 2 && (
+                              <span className="rounded-full border border-purple-400/40 bg-purple-500/20 px-2 py-0.5 text-[10px] text-purple-200">
+                                🔀 {isAr ? "الاتنين" : "Both"}
+                              </span>
+                            )}
+                            {ipYears.length > 0 ? (
+                              ipYears.map((ys) => (
+                                <span
+                                  key={ys}
+                                  className="rounded-full border border-[#1E6EFF]/40 bg-[#1E6EFF]/15 px-2 py-0.5 text-[10px] text-[#7BB2FF]"
+                                >
+                                  {yearLabelOf(ys)}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] text-zinc-400">
+                                {isAr ? "عام" : "General"}
+                              </span>
+                            )}
+                          </span>
                           <span className="text-[11px] font-normal opacity-75">
                             {items.length} events ({clicks} clicks) • Last: {lastTs}
                           </span>
@@ -1860,11 +1984,19 @@ export default function AdminPanel({
                         .filter(Boolean)
                         .join("  •  ");
 
+                const visitYear = logTab === "visits" ? resolveEntryYear(entry) : null;
                 return (
                   <li key={idx} className="flex flex-col gap-1 rounded-lg border border-white/5 bg-black/40 p-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${badgeClass}`}>
-                        {label}
+                      <span className="flex flex-wrap items-center gap-1.5">
+                        <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${badgeClass}`}>
+                          {label}
+                        </span>
+                        {logTab === "visits" && (
+                          <span className="rounded-full border border-[#1E6EFF]/35 bg-[#1E6EFF]/10 px-2 py-0.5 text-[10px] font-semibold text-[#7BB2FF]">
+                            {visitYear ? yearLabelOf(visitYear) : isAr ? "عام" : "General"}
+                          </span>
+                        )}
                       </span>
                       <span className="text-[11px] opacity-60">{ts}</span>
                     </div>
@@ -1875,6 +2007,8 @@ export default function AdminPanel({
             </ul>
           )}
         </div>
+          );
+        })()}
       </div>
       )}
 

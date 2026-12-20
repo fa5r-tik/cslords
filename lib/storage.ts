@@ -180,6 +180,18 @@ export type GeneralVisitStats = {
   totalEvents: number;
 };
 
+export type DailyVisitStats = {
+  date: string;
+  uniqueIps: number;
+  multiYearIps: number;
+  generalOnlyIps: number;
+  fileIps: number;
+  totalVisits: number;
+  fileClicks: number;
+  byYear: Record<string, number>;
+  byYearFiles: Record<string, number>;
+};
+
 export type VisitAnalytics = {
   totalVisits: number;
   totalClicks: number;
@@ -189,9 +201,19 @@ export type VisitAnalytics = {
   byYear: YearVisitStats[];
   allYears: AllYearsVisitStats;
   general: GeneralVisitStats;
+  daily: DailyVisitStats[];
 };
 
 const toNum = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? v : Number(v) || 0);
+
+const toNumRecord = (obj: unknown): Record<string, number> => {
+  if (!obj || typeof obj !== "object") return {};
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(obj as Record<string, unknown>)) {
+    out[k] = toNum(v);
+  }
+  return out;
+};
 
 export async function getVisitAnalytics(windowMinutes = 5): Promise<VisitAnalytics | null> {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) return null;
@@ -218,6 +240,18 @@ export async function getVisitAnalytics(windowMinutes = 5): Promise<VisitAnalyti
           fileVisitors: toNum(y.file_visitors),
           fileClicks: toNum(y.file_clicks),
         }));
+        const rawDaily = Array.isArray(d.daily) ? d.daily : [];
+        const daily: DailyVisitStats[] = rawDaily.map((day: Record<string, unknown>) => ({
+          date: String(day.date || ""),
+          uniqueIps: toNum(day.unique_ips),
+          multiYearIps: toNum(day.multi_year_ips),
+          generalOnlyIps: toNum(day.general_only_ips),
+          fileIps: toNum(day.file_ips),
+          totalVisits: toNum(day.total_visits),
+          fileClicks: toNum(day.file_clicks),
+          byYear: toNumRecord(day.by_year),
+          byYearFiles: toNumRecord(day.by_year_files),
+        }));
         const ay = (d.all_years || {}) as Record<string, unknown>;
         const gen = (d.general || {}) as Record<string, unknown>;
         return {
@@ -240,6 +274,7 @@ export async function getVisitAnalytics(windowMinutes = 5): Promise<VisitAnalyti
             uniqueVisitors: toNum(gen.unique_visitors),
             totalEvents: toNum(gen.total_events),
           },
+          daily,
         };
       }
     }
@@ -305,6 +340,16 @@ export async function getDashboardStats(
   const allY = { events: 0, clicks: 0, ips: new Set<string>(), contentIps: new Set<string>(), fileIps: new Set<string>() };
   const gen = { events: 0, ips: new Set<string>() };
 
+  const cairoDateFmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" });
+  const dailyMap = new Map<
+    string,
+    {
+      visits: number;
+      clicks: number;
+      ips: Map<string, { years: Set<string>; fileYears: Set<string>; hasFile: boolean }>;
+    }
+  >();
+
   for (const entry of visitLogs) {
     const p = String(entry.path || "");
     const type = String(entry.type || "");
@@ -315,12 +360,13 @@ export async function getDashboardStats(
     if (segs[0] === "s" && segs[1]) ySlug = slugToYear.get(segs[1]);
     else if (segs[0] === "y" && segs[1] && yearSet.has(segs[1])) ySlug = segs[1];
     if (!ySlug && subj) ySlug = nameToYear.get(subj.toLowerCase());
+    const validYearSlug = ySlug && yearSet.has(ySlug) ? ySlug : undefined;
 
-    if (ySlug && yearSet.has(ySlug)) {
-      let bucket = perYear.get(ySlug);
+    if (validYearSlug) {
+      let bucket = perYear.get(validYearSlug);
       if (!bucket) {
         bucket = { events: 0, clicks: 0, ips: new Set(), contentIps: new Set(), fileIps: new Set() };
-        perYear.set(ySlug, bucket);
+        perYear.set(validYearSlug, bucket);
       }
       bucket.events += 1;
       allY.events += 1;
@@ -328,7 +374,7 @@ export async function getDashboardStats(
         bucket.ips.add(ip);
         allY.ips.add(ip);
         const ySet = ipToYears.get(ip) || new Set<string>();
-        ySet.add(ySlug);
+        ySet.add(validYearSlug);
         ipToYears.set(ip, ySet);
       }
       const isContent = type === "file_click" || p.startsWith("/s/");
@@ -343,13 +389,37 @@ export async function getDashboardStats(
           bucket.fileIps.add(ip);
           allY.fileIps.add(ip);
           const fySet = ipToFileYears.get(ip) || new Set<string>();
-          fySet.add(ySlug);
+          fySet.add(validYearSlug);
           ipToFileYears.set(ip, fySet);
         }
       }
     } else {
       gen.events += 1;
       if (ip) gen.ips.add(ip);
+    }
+
+    if (ip && entry.ts) {
+      const d = new Date(String(entry.ts));
+      if (!Number.isNaN(d.getTime())) {
+        const dayKey = cairoDateFmt.format(d);
+        let dEntry = dailyMap.get(dayKey);
+        if (!dEntry) {
+          dEntry = { visits: 0, clicks: 0, ips: new Map() };
+          dailyMap.set(dayKey, dEntry);
+        }
+        dEntry.visits += 1;
+        if (type === "file_click") dEntry.clicks += 1;
+        let ipState = dEntry.ips.get(ip);
+        if (!ipState) {
+          ipState = { years: new Set(), fileYears: new Set(), hasFile: false };
+          dEntry.ips.set(ip, ipState);
+        }
+        if (validYearSlug) ipState.years.add(validYearSlug);
+        if (type === "file_click") {
+          ipState.hasFile = true;
+          if (validYearSlug) ipState.fileYears.add(validYearSlug);
+        }
+      }
     }
   }
 
@@ -361,6 +431,39 @@ export async function getDashboardStats(
   ipToFileYears.forEach((ys) => {
     if (ys.size >= 2) multiYearFileVisitors += 1;
   });
+
+  const daily: DailyVisitStats[] = Array.from(dailyMap.entries())
+    .sort(([a], [b]) => b.localeCompare(a))
+    .slice(0, 90)
+    .map(([date, d]) => {
+      let multiYearIps = 0;
+      let generalOnlyIps = 0;
+      let fileIps = 0;
+      const byYearCounts: Record<string, number> = {};
+      const byYearFileCounts: Record<string, number> = {};
+      d.ips.forEach((st) => {
+        if (st.years.size >= 2) multiYearIps += 1;
+        if (st.years.size === 0) generalOnlyIps += 1;
+        if (st.hasFile) fileIps += 1;
+        st.years.forEach((ys) => {
+          byYearCounts[ys] = (byYearCounts[ys] || 0) + 1;
+        });
+        st.fileYears.forEach((ys) => {
+          byYearFileCounts[ys] = (byYearFileCounts[ys] || 0) + 1;
+        });
+      });
+      return {
+        date,
+        uniqueIps: d.ips.size,
+        multiYearIps,
+        generalOnlyIps,
+        fileIps,
+        totalVisits: d.visits,
+        fileClicks: d.clicks,
+        byYear: byYearCounts,
+        byYearFiles: byYearFileCounts,
+      };
+    });
 
   return {
     totalVisits: exactCounts?.totalVisits ?? visitLogs.length,
@@ -402,6 +505,7 @@ export async function getDashboardStats(
       uniqueVisitors: gen.ips.size,
       totalEvents: gen.events,
     },
+    daily,
   };
 }
 

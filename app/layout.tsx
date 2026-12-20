@@ -58,7 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             children
           )}
         </main>
-        <footer className="mx-auto mt-12 max-w-6xl rounded-t-2xl border-t border-white/20 bg-black/40 px-6 pt-10 pb-32 text-center backdrop-blur-md sm:pb-12">
+        <footer className="mx-auto mt-12 max-w-6xl rounded-t-2xl border-t border-white/20 bg-black/40 px-6 pt-10 pb-32 text-center backdrop-blur-md sm:pb-36 lg:pb-12">
           {<p className="mb-3 text-xs opacity-70">{t(lang).privacy}</p>}
           <p className="mb-5 text-base font-bold text-white">
             {lang === "ar"
@@ -107,6 +107,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           <span>📧</span>
           <span>{lang === "ar" ? "إيميلات الدكاترة" : "Doctors & TAs"}</span>
+        </Link>
+        <Link
+          href="/team"
+          aria-label={lang === "ar" ? "فريق CS Lords" : "CS Lords Team"}
+          className="fixed bottom-14 right-2.5 z-40 flex max-w-[165px] items-center gap-1.5 rounded-full border border-[#1E6EFF]/40 bg-[#090D14]/90 px-2.5 py-1.5 text-[10px] font-semibold text-white shadow-lg backdrop-blur-md transition hover:border-[#3985FF]/80 sm:bottom-[92px] sm:right-6 sm:max-w-none sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
+        >
+          <span>👑</span>
+          <span className="truncate">{lang === "ar" ? "فريق CS Lords" : "CS Lords Team"}</span>
         </Link>
         <Link
           href="/whatsapp"

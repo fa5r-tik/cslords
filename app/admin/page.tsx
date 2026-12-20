@@ -40,6 +40,7 @@ export default async function Admin() {
       totalEvents: 0,
     },
     general: { uniqueVisitors: 0, totalEvents: 0 },
+    daily: [],
   };
   const [auditLogs, visitLogs] = perms.canViewLogs
     ? await Promise.all([storage.read<LogEntry[]>("audit-log.json", []), storage.read<LogEntry[]>(monthKey, [])])

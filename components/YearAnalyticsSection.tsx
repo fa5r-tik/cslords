@@ -3,7 +3,7 @@ import type { Lang } from "@/lib/i18n";
 import type { VisitAnalytics } from "@/lib/storage";
 
 export type DashboardStats = Pick<VisitAnalytics, "uniqueIps" | "totalVisits" | "totalClicks"> &
-  Partial<Pick<VisitAnalytics, "uniqueVisitors" | "onlineNow" | "byYear" | "allYears" | "general">>;
+  Partial<Pick<VisitAnalytics, "uniqueVisitors" | "onlineNow" | "byYear" | "allYears" | "general" | "daily">>;
 
 export default function YearAnalyticsSection({
   stats,
