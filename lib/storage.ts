@@ -100,7 +100,9 @@ export const storage: Adapter = {
       return (rows?.[0]?.after_data || fallback) as T;
     }
     if (name === "audit-log.json") {
-      const rows = await sbGet<any[]>("audit_logs?action=neq.__approvals_store__&order=ts.desc&limit=200");
+      const rows = await sbGet<any[]>(
+        "audit_logs?action=not.in.(__approvals_store__,failed-login,sqli-attempt,xss-attempt,rate-limited,security-alert,locked-login)&order=ts.desc&limit=200"
+      );
       if (!rows) return fallback;
       return rows.reverse().map((x) => ({ ts: x.ts, action: x.action, username: x.username, target: x.target, after: x.after_data, ip: x.ip, ua: x.ua })) as T;
     }
@@ -301,6 +303,108 @@ export async function getVisitCounts(): Promise<{ totalVisits: number; totalClic
   const [totalVisits, totalClicks] = await Promise.all([countOf(""), countOf("&type=eq.file_click")]);
   if (totalVisits === null || totalClicks === null) return null;
   return { totalVisits, totalClicks };
+}
+
+export type SecurityEventItem = {
+  ts: string;
+  action: string;
+  rawAction: string;
+  username: string;
+  target: string | null;
+  ua: string | null;
+};
+
+export type SecurityIpGroup = {
+  ip: string;
+  totalAttempts: number;
+  sqliCount: number;
+  xssCount: number;
+  blockedCount: number;
+  failedCount: number;
+  firstTs: string;
+  lastTs: string;
+  userAgents: string[];
+  events: SecurityEventItem[];
+};
+
+export type SecurityAnalytics = {
+  totals: {
+    totalEvents: number;
+    attackerIps: number;
+    sqliAttempts: number;
+    xssAttempts: number;
+    blockedAttempts: number;
+    failedLogins: number;
+    latestTs: string | null;
+  };
+  byIp: SecurityIpGroup[];
+};
+
+export const EMPTY_SECURITY_ANALYTICS: SecurityAnalytics = {
+  totals: {
+    totalEvents: 0,
+    attackerIps: 0,
+    sqliAttempts: 0,
+    xssAttempts: 0,
+    blockedAttempts: 0,
+    failedLogins: 0,
+    latestTs: null,
+  },
+  byIp: [],
+};
+
+export async function getSecurityAnalytics(): Promise<SecurityAnalytics> {
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) return EMPTY_SECURITY_ANALYTICS;
+  try {
+    const r = await fetch(sbUrl("rpc/get_security_analytics"), {
+      method: "POST",
+      headers: sbHdr(),
+      body: JSON.stringify({}),
+      cache: "no-store",
+    });
+    if (r.ok) {
+      const d = await r.json();
+      if (d && d.totals) {
+        const t = d.totals as Record<string, unknown>;
+        const rawByIp = Array.isArray(d.by_ip) ? d.by_ip : [];
+        return {
+          totals: {
+            totalEvents: toNum(t.total_events),
+            attackerIps: toNum(t.attacker_ips),
+            sqliAttempts: toNum(t.sqli_attempts),
+            xssAttempts: toNum(t.xss_attempts),
+            blockedAttempts: toNum(t.blocked_attempts),
+            failedLogins: toNum(t.failed_logins),
+            latestTs: t.latest_ts ? String(t.latest_ts) : null,
+          },
+          byIp: rawByIp.map((g: Record<string, unknown>) => ({
+            ip: String(g.ip || "unknown"),
+            totalAttempts: toNum(g.total_attempts),
+            sqliCount: toNum(g.sqli_count),
+            xssCount: toNum(g.xss_count),
+            blockedCount: toNum(g.blocked_count),
+            failedCount: toNum(g.failed_count),
+            firstTs: String(g.first_ts || ""),
+            lastTs: String(g.last_ts || ""),
+            userAgents: Array.isArray(g.user_agents) ? g.user_agents.map(String) : [],
+            events: Array.isArray(g.events)
+              ? g.events.map((e: Record<string, unknown>) => ({
+                  ts: String(e.ts || ""),
+                  action: String(e.action || "failed-login"),
+                  rawAction: String(e.raw_action || e.action || "failed-login"),
+                  username: String(e.username || ""),
+                  target: e.target ? String(e.target) : null,
+                  ua: e.ua ? String(e.ua) : null,
+                }))
+              : [],
+          })),
+        };
+      }
+    }
+  } catch (err) {
+    console.error("getSecurityAnalytics RPC error:", err);
+  }
+  return EMPTY_SECURITY_ANALYTICS;
 }
 
 /** Shared server-side analytics builder for Overview & Live Analytics (uses RPC first, with IP-based log fallback). */

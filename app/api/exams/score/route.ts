@@ -33,7 +33,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const b = postSchema.safeParse(await req.json().catch(() => null));
-  if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+  if (!b.success || b.data.score > b.data.total) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) {
     return NextResponse.json({ error: "Database not configured" }, { status: 500 });
   }

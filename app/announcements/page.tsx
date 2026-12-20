@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isSafeHttpUrl } from "@/lib/auth";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 
@@ -81,7 +82,7 @@ export default async function AnnouncementsPage() {
               </div>
               <h2 className="text-base font-bold text-white">{a.title}</h2>
               <p className="mt-1.5 whitespace-pre-line text-sm text-zinc-300">{a.content}</p>
-              {a.action_url && (
+              {a.action_url && isSafeHttpUrl(a.action_url) && (
                 <a
                   href={a.action_url}
                   target="_blank"

@@ -3,11 +3,13 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Permissions } from "@/lib/auth";
 import type { Lang } from "@/lib/i18n";
+import { EMPTY_SECURITY_ANALYTICS, type SecurityAnalytics } from "@/lib/storage";
 import type { StaffEmail, Subject, YearItem } from "@/lib/years";
 import Logo from "./Logo";
 import TeamManager from "./TeamManager";
 import UsersManager from "./UsersManager";
 import DailyAnalyticsTab from "./DailyAnalyticsTab";
+import SecurityAttacksTab from "./SecurityAttacksTab";
 import YearAnalyticsSection, { type DashboardStats } from "./YearAnalyticsSection";
 
 const ALL_PERMS: Permissions = {
@@ -33,6 +35,7 @@ export default function AdminPanel({
   auditLogs = [],
   visitLogs = [],
   stats = { uniqueIps: 0, uniqueVisitors: 0, totalVisits: 0, totalClicks: 0, onlineNow: 0 },
+  securityAnalytics = EMPTY_SECURITY_ANALYTICS,
 }: {
   lang?: Lang;
   role?: string;
@@ -45,6 +48,7 @@ export default function AdminPanel({
   auditLogs?: Record<string, unknown>[];
   visitLogs?: Record<string, unknown>[];
   stats?: DashboardStats;
+  securityAnalytics?: SecurityAnalytics;
 }) {
   const isAr = lang === "ar";
   const router = useRouter();
@@ -138,7 +142,7 @@ export default function AdminPanel({
   const [fileRows, setFileRows] = useState([{ name: "", link: "" }]);
   const [lines, setLines] = useState("");
   const [newCategory, setNewCategory] = useState("");
-  const [logTab, setLogTab] = useState<"daily" | "by_ip" | "visits" | "audit">("daily");
+  const [logTab, setLogTab] = useState<"daily" | "by_ip" | "visits" | "security" | "audit">("daily");
   const [ipYearFilter, setIpYearFilter] = useState<string>("all");
   const [liveVisits, setLiveVisits] = useState<Record<string, unknown>[]>(visitLogs);
   const [liveAudit, setLiveAudit] = useState<Record<string, unknown>[]>(auditLogs);
@@ -146,6 +150,7 @@ export default function AdminPanel({
   const [auditActionFilter, setAuditActionFilter] = useState("all");
   const [auditSearch, setAuditSearch] = useState("");
   const [liveStats, setLiveStats] = useState(stats);
+  const [liveSecurity, setLiveSecurity] = useState<SecurityAnalytics>(securityAnalytics);
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
@@ -162,6 +167,7 @@ export default function AdminPanel({
         if (Array.isArray(d.visitLogs)) setLiveVisits(d.visitLogs);
         if (Array.isArray(d.auditLogs)) setLiveAudit(d.auditLogs);
         if (d.stats) setLiveStats(d.stats);
+        if (d.securityAnalytics) setLiveSecurity(d.securityAnalytics);
       } catch {
         // ignore polling errors
       } finally {
@@ -644,6 +650,31 @@ export default function AdminPanel({
                 </>
               )}
             </div>
+            {permissions.canViewLogs && liveSecurity.totals.totalEvents > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-500/35 bg-red-500/[0.08] px-4 py-3 text-xs">
+                <div className="flex flex-wrap items-center gap-2 text-red-100">
+                  <span className="text-base">🛡️</span>
+                  <span className="font-bold">
+                    {isAr
+                      ? `تم رصد ${liveSecurity.totals.totalEvents.toLocaleString("en-US")} محاولة هجوم/فشل دخول من ${liveSecurity.totals.attackerIps} IP`
+                      : `Detected ${liveSecurity.totals.totalEvents.toLocaleString("en-US")} attack / failed login attempts from ${liveSecurity.totals.attackerIps} IPs`}
+                  </span>
+                  <span className="rounded-full bg-red-500/20 px-2 py-0.5 text-[10px] font-semibold text-red-200">
+                    {liveSecurity.totals.sqliAttempts} SQLi • {liveSecurity.totals.blockedAttempts} Blocked
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSection("logs");
+                    setLogTab("security");
+                  }}
+                  className="rounded-lg bg-red-600 px-3 py-1.5 font-semibold text-white transition hover:bg-red-500"
+                >
+                  {isAr ? "عرض تفاصيل الهجمات ←" : "Inspect Attacks →"}
+                </button>
+              </div>
+            )}
             {permissions.canViewLogs && (
               <YearAnalyticsSection
                 stats={liveStats}
@@ -1636,6 +1667,24 @@ export default function AdminPanel({
             </button>
             <button
               type="button"
+              onClick={() => setLogTab("security")}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 ${
+                logTab === "security"
+                  ? "bg-red-600 font-semibold text-white"
+                  : liveSecurity.totals.totalEvents > 0
+                  ? "bg-red-500/15 text-red-200 hover:bg-red-500/25"
+                  : "bg-black/40 opacity-70"
+              }`}
+            >
+              <span>{isAr ? "🛡️ الهجمات والأمان" : "🛡️ Security & Attacks"}</span>
+              {liveSecurity.totals.totalEvents > 0 && (
+                <span className="rounded-full bg-black/40 px-1.5 py-0.5 text-[10px] font-bold">
+                  {liveSecurity.totals.totalEvents}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
               onClick={() => setLogTab("audit")}
               className={`rounded-md px-3 py-1 ${logTab === "audit" ? "bg-white/20 font-semibold" : "bg-black/40 opacity-70"}`}
             >
@@ -1713,6 +1762,10 @@ export default function AdminPanel({
                 isOwner={role === "owner" || permissions.years.includes("*")}
               />
             );
+          }
+
+          if (logTab === "security") {
+            return <SecurityAttacksTab data={liveSecurity} lang={lang} />;
           }
 
           return (

@@ -5,10 +5,19 @@ export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const open = pathname === "/admin/login" || pathname === "/api/admin/login";
   const isApi = pathname.startsWith("/api/");
-  // CSRF: same-origin check on mutating requests
+  // CSRF: same-origin check on mutating requests (safe parsing prevents malformed Origin crash)
   if (req.method !== "GET" && req.method !== "HEAD") {
     const origin = req.headers.get("origin");
-    if (origin && new URL(origin).host !== req.headers.get("host")) return new NextResponse("Bad origin", { status: 403 });
+    if (origin) {
+      try {
+        const expectedHost = req.headers.get("x-forwarded-host")?.split(",")[0].trim() || req.headers.get("host");
+        if (new URL(origin).host !== expectedHost) {
+          return new NextResponse("Bad origin", { status: 403 });
+        }
+      } catch {
+        return new NextResponse("Bad origin", { status: 403 });
+      }
+    }
   }
   if (open) return NextResponse.next();
   const t = req.cookies.get("admin_session")?.value;

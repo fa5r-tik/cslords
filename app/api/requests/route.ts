@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { clientIp } from "@/lib/auth";
+import { clientIp, isSafeHttpUrl } from "@/lib/auth";
 
 const schema = z.object({
   type: z.enum([
@@ -22,6 +22,9 @@ const schema = z.object({
 export async function POST(req: Request) {
   const b = schema.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "Please fill in all required fields." }, { status: 400 });
+  if (b.data.resourceUrl && b.data.resourceUrl.trim() && !isSafeHttpUrl(b.data.resourceUrl)) {
+    return NextResponse.json({ error: "Resource URL must start with http:// or https://" }, { status: 400 });
+  }
 
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_KEY;

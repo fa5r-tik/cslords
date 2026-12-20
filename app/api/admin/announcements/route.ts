@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { audit, clientIp, getPermissions, getSession } from "@/lib/auth";
+import { audit, clientIp, getPermissions, getSession, isSafeHttpUrl } from "@/lib/auth";
 import { maybeQueueApproval } from "@/lib/approvals";
 
 const createSchema = z.object({
@@ -29,6 +29,10 @@ const sbHdr = (prefer?: string): Record<string, string> => ({
 export async function GET() {
   const s = await getSession();
   if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const perms = await getPermissions(s);
+  if (s.role !== "owner" && !perms.canManageAnnouncements && !perms.canEdit && !perms.canAdd && !perms.canDelete) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   const url = process.env.SUPABASE_URL;
   if (!url) return NextResponse.json({ announcements: [] });
   const r = await fetch(`${url}/rest/v1/announcements?order=pinned.desc,created_at.desc&limit=100`, {
@@ -47,6 +51,9 @@ export async function POST(req: Request) {
 
   const b = createSchema.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+  if (b.data.actionUrl && !isSafeHttpUrl(b.data.actionUrl)) {
+    return NextResponse.json({ error: "Action URL must start with http:// or https://" }, { status: 400 });
+  }
 
   const queued = await maybeQueueApproval(req, s, perms, {
     action: "announcements.add",
@@ -87,6 +94,9 @@ export async function PATCH(req: Request) {
 
   const b = patchSchema.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+  if (b.data.actionUrl && !isSafeHttpUrl(b.data.actionUrl)) {
+    return NextResponse.json({ error: "Action URL must start with http:// or https://" }, { status: 400 });
+  }
 
   const { id, ...rest } = b.data;
   const r = await fetch(`${process.env.SUPABASE_URL}/rest/v1/announcements?id=eq.${encodeURIComponent(id)}`, {

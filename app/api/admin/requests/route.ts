@@ -19,6 +19,10 @@ const sbHdr = (): Record<string, string> => ({
 export async function GET() {
   const s = await getSession();
   if (!s) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const perms = await getPermissions(s);
+  if (s.role !== "owner" && !perms.canManageRequests && !perms.canEdit && !perms.canDelete && !perms.canAdd) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   const url = process.env.SUPABASE_URL;
   if (!url) return NextResponse.json({ requests: [] });
   const r = await fetch(`${url}/rest/v1/material_requests?order=created_at.desc&limit=100`, {

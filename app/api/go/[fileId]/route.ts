@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isSafeHttpUrl } from "@/lib/auth";
 import { getContent } from "@/lib/content";
 import { record } from "@/lib/track";
 export async function GET(req: Request, { params }: { params: { fileId: string } }) {
@@ -9,6 +10,9 @@ export async function GET(req: Request, { params }: { params: { fileId: string }
     if (file) {
       await record(req, { type: "file_click", path: `/s/${s.slug}/${f.slug}` }, { subject: s.name, folder: f.name, file: file.name });
       const target = mode === "view" ? file.url : file.download || file.url;
+      if (!isSafeHttpUrl(target)) {
+        return NextResponse.redirect(new URL("/404", req.url), 302);
+      }
       return NextResponse.redirect(target, 302);
     }
   }
