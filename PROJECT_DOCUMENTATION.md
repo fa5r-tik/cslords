@@ -117,6 +117,9 @@ All data is stored in normalized relational tables in the `public` schema:
 | Exam Question Bank | `app/exams/page.tsx`, `app/exams/[slug]/page.tsx`, `ExamPlayer.tsx` | `/api/exams/score` | `exam_scores` |
 | Doctors & TAs Emails | `app/staff/page.tsx`, `StaffList.tsx` | `/api/admin/staff` | `staff_emails` |
 | Admin Dashboard & RBAC | `app/admin/page.tsx`, `AdminPanel.tsx`, `UsersManager.tsx` | `/api/admin/*` | `admins`, `audit_logs`, `visit_logs` |
+| Smart Study Assistant & Planner | `app/assistant/page.tsx`, `SmartAssistant.tsx`, `StudyPlanner.tsx` | `/api/assistant/*`, `/api/planner`, `/api/search` | `ai_conversations`, `ai_messages`, `student_ai_memories`, `study_tasks`, `student_learning_progress` |
+
+*(See [docs/SMART_STUDY_ASSISTANT.md](docs/SMART_STUDY_ASSISTANT.md) for complete assistant architecture, Gemini integration, tools, and security details.)*
 
 ---
 

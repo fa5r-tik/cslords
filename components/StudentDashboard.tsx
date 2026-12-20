@@ -32,16 +32,52 @@ export default function StudentDashboard({ lang, years = [] }: { lang: "ar" | "e
   const [taskDue, setTaskDue] = useState("");
 
   useEffect(() => {
+    let localTasks: StudyTask[] = [];
     try {
       const f = JSON.parse(localStorage.getItem("cslords_favorites") || "[]");
       if (Array.isArray(f)) setFavorites(f);
       const r = JSON.parse(localStorage.getItem("cslords_recent") || "[]");
       if (Array.isArray(r)) setRecent(r);
       const t = JSON.parse(localStorage.getItem("cslords_planner") || "[]");
-      if (Array.isArray(t)) setTasks(t);
+      if (Array.isArray(t)) {
+        localTasks = t;
+        setTasks(t);
+      }
     } catch {
       // ignore storage errors
     }
+
+    (async () => {
+      try {
+        const res = await fetch("/api/planner", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        let dbTasks = Array.isArray(data.tasks) ? data.tasks : [];
+        if (localTasks.length > 0 && !localStorage.getItem("cslords_planner_synced")) {
+          const impRes = await fetch("/api/planner", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "import", tasks: localTasks }),
+          });
+          if (impRes.ok) {
+            const impData = await impRes.json();
+            if (Array.isArray(impData.tasks)) dbTasks = impData.tasks;
+            localStorage.setItem("cslords_planner_synced", "1");
+          }
+        }
+        const mapped: StudyTask[] = dbTasks.map((t: any) => ({
+          id: t.id,
+          title: t.title,
+          subject: t.subject_name || "General",
+          dueDate: t.due_date || "",
+          done: t.status === "completed",
+        }));
+        setTasks(mapped);
+        localStorage.setItem("cslords_planner", JSON.stringify(mapped));
+      } catch {
+        // fallback to localStorage
+      }
+    })();
   }, []);
 
   function saveTasks(next: StudyTask[]) {
@@ -72,23 +108,57 @@ export default function StudentDashboard({ lang, years = [] }: { lang: "ar" | "e
     }
   }
 
-  function addTask(e: React.FormEvent) {
+  async function addTask(e: React.FormEvent) {
     e.preventDefault();
     if (!taskTitle.trim()) return;
-    const next: StudyTask[] = [
-      {
-        id: crypto.randomUUID(),
-        title: taskTitle.trim(),
-        subject: taskSubject.trim() || (lang === "ar" ? "عام" : "General"),
-        dueDate: taskDue,
-        done: false,
-      },
-      ...tasks,
-    ];
+    const optimistic: StudyTask = {
+      id: crypto.randomUUID(),
+      title: taskTitle.trim(),
+      subject: taskSubject.trim() || (lang === "ar" ? "عام" : "General"),
+      dueDate: taskDue,
+      done: false,
+    };
+    const next = [optimistic, ...tasks];
     saveTasks(next);
     setTaskTitle("");
     setTaskSubject("");
     setTaskDue("");
+    try {
+      const r = await fetch("/api/planner", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: optimistic.title, subjectName: optimistic.subject, dueDate: optimistic.dueDate }),
+      });
+      if (r.ok) {
+        const d = await r.json();
+        if (d.task?.id) saveTasks(next.map((t) => (t.id === optimistic.id ? { ...t, id: d.task.id } : t)));
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  async function toggleTask(task: StudyTask) {
+    const nextDone = !task.done;
+    saveTasks(tasks.map((t) => (t.id === task.id ? { ...t, done: nextDone } : t)));
+    try {
+      await fetch("/api/planner", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: task.id, status: nextDone ? "completed" : "pending" }),
+      });
+    } catch {
+      // ignore
+    }
+  }
+
+  async function removeTask(id: string) {
+    saveTasks(tasks.filter((t) => t.id !== id));
+    try {
+      await fetch(`/api/planner?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+    } catch {
+      // ignore
+    }
   }
 
   const completedCount = tasks.filter((t) => t.done).length;
@@ -109,6 +179,9 @@ export default function StudentDashboard({ lang, years = [] }: { lang: "ar" | "e
           </p>
         </div>
         <div className="flex flex-wrap gap-2 text-xs">
+          <Link href="/assistant" className="rounded-lg bg-emerald-600/90 px-3.5 py-2 font-semibold text-white hover:bg-emerald-500">
+            🤖 {lang === "ar" ? "المساعد الذكي" : "Smart Assistant"}
+          </Link>
           <Link href="/#years" className="rounded-lg bg-[#1E6EFF] px-3.5 py-2 font-semibold text-white hover:bg-[#3985FF]">
             {lang === "ar" ? "تصفح المواد" : "Browse Materials"}
           </Link>
@@ -256,7 +329,7 @@ export default function StudentDashboard({ lang, years = [] }: { lang: "ar" | "e
                   <input
                     type="checkbox"
                     checked={task.done}
-                    onChange={() => saveTasks(tasks.map((t) => (t.id === task.id ? { ...t, done: !t.done } : t)))}
+                    onChange={() => toggleTask(task)}
                   />
                   <span className={`truncate ${task.done ? "line-through opacity-50" : "text-white"}`}>
                     {task.title}
@@ -268,7 +341,7 @@ export default function StudentDashboard({ lang, years = [] }: { lang: "ar" | "e
                 </label>
                 <button
                   type="button"
-                  onClick={() => saveTasks(tasks.filter((t) => t.id !== task.id))}
+                  onClick={() => removeTask(task.id)}
                   aria-label="Delete task"
                   className="shrink-0 text-xs text-red-400 hover:text-red-300"
                 >

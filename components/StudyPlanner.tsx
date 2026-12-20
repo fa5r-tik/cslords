@@ -29,12 +29,55 @@ export default function StudyPlanner({ lang, subjects }: { lang: "ar" | "en"; su
   const [durationMin, setDurationMin] = useState("45");
 
   useEffect(() => {
+    let localTasks: PlannerTask[] = [];
     try {
       const raw = JSON.parse(localStorage.getItem("cslords_planner") || "[]");
-      if (Array.isArray(raw)) setTasks(raw);
+      if (Array.isArray(raw)) {
+        localTasks = raw;
+        setTasks(raw);
+      }
     } catch {
       // ignore
     }
+
+    (async () => {
+      try {
+        const res = await fetch("/api/planner", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        let dbTasks = Array.isArray(data.tasks) ? data.tasks : [];
+
+        // One-time seamless migration of localStorage tasks if DB has none yet or lacks local ones
+        if (localTasks.length > 0 && !localStorage.getItem("cslords_planner_synced")) {
+          const impRes = await fetch("/api/planner", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "import", tasks: localTasks }),
+          });
+          if (impRes.ok) {
+            const impData = await impRes.json();
+            if (Array.isArray(impData.tasks)) dbTasks = impData.tasks;
+            localStorage.setItem("cslords_planner_synced", "1");
+          }
+        }
+
+        const mapped: PlannerTask[] = dbTasks.map((t: any) => ({
+          id: t.id,
+          title: t.title,
+          subject: t.subject_name || "General",
+          subjectSlug: t.subject_slug || undefined,
+          type: t.task_type || "Lecture",
+          priority: t.priority || "medium",
+          dueDate: t.due_date || "",
+          durationMin: t.duration_min || 45,
+          done: t.status === "completed",
+        }));
+        setTasks(mapped);
+        localStorage.setItem("cslords_planner", JSON.stringify(mapped));
+      } catch {
+        // Offline / fallback to localStorage
+      }
+    })();
   }, []);
 
   function save(next: PlannerTask[]) {
@@ -46,27 +89,72 @@ export default function StudyPlanner({ lang, subjects }: { lang: "ar" | "en"; su
     }
   }
 
-  function addTask(e: React.FormEvent) {
+  async function addTask(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
     const matchedSub = subjects.find((s) => s.slug === subject || s.name === subject);
-    const next: PlannerTask[] = [
-      {
-        id: crypto.randomUUID(),
-        title: title.trim(),
-        subject: matchedSub?.name || subject || (lang === "ar" ? "عام" : "General"),
-        subjectSlug: matchedSub?.slug,
-        type,
-        priority,
-        dueDate,
-        durationMin: Number(durationMin) || 30,
-        done: false,
-      },
-      ...tasks,
-    ];
+    const optimistic: PlannerTask = {
+      id: crypto.randomUUID(),
+      title: title.trim(),
+      subject: matchedSub?.name || subject || (lang === "ar" ? "عام" : "General"),
+      subjectSlug: matchedSub?.slug,
+      type,
+      priority,
+      dueDate,
+      durationMin: Number(durationMin) || 30,
+      done: false,
+    };
+    const next = [optimistic, ...tasks];
     save(next);
     setTitle("");
     setDueDate("");
+
+    try {
+      const r = await fetch("/api/planner", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: optimistic.title,
+          subjectName: optimistic.subject,
+          subjectSlug: optimistic.subjectSlug || null,
+          taskType: optimistic.type,
+          priority: optimistic.priority,
+          dueDate: optimistic.dueDate,
+          durationMin: optimistic.durationMin,
+        }),
+      });
+      if (r.ok) {
+        const d = await r.json();
+        if (d.task?.id) {
+          save(next.map((t) => (t.id === optimistic.id ? { ...t, id: d.task.id } : t)));
+        }
+      }
+    } catch {
+      // keep local optimistic task
+    }
+  }
+
+  async function toggleTask(task: PlannerTask) {
+    const nextDone = !task.done;
+    save(tasks.map((t) => (t.id === task.id ? { ...t, done: nextDone } : t)));
+    try {
+      await fetch("/api/planner", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: task.id, status: nextDone ? "completed" : "pending" }),
+      });
+    } catch {
+      // ignore
+    }
+  }
+
+  async function removeTask(id: string) {
+    save(tasks.filter((t) => t.id !== id));
+    try {
+      await fetch(`/api/planner?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+    } catch {
+      // ignore
+    }
   }
 
   const todayStr = new Date().toISOString().slice(0, 10);
@@ -207,7 +295,7 @@ export default function StudyPlanner({ lang, subjects }: { lang: "ar" | "en"; su
                   <input
                     type="checkbox"
                     checked={task.done}
-                    onChange={() => save(tasks.map((t) => (t.id === task.id ? { ...t, done: !t.done } : t)))}
+                    onChange={() => toggleTask(task)}
                   />
                   <div className="min-w-0">
                     <div className={`truncate text-sm font-semibold ${task.done ? "line-through opacity-50" : "text-white"}`}>
@@ -234,7 +322,7 @@ export default function StudyPlanner({ lang, subjects }: { lang: "ar" | "en"; su
                 </label>
                 <button
                   type="button"
-                  onClick={() => save(tasks.filter((t) => t.id !== task.id))}
+                  onClick={() => removeTask(task.id)}
                   aria-label="Delete task"
                   className="rounded px-2.5 py-1 text-xs text-red-400 hover:bg-red-500/20"
                 >

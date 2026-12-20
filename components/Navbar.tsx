@@ -10,6 +10,7 @@ import type { Lang } from "@/lib/i18n";
 const NAV_LINKS = [
   { href: "/", en: "Home", ar: "الرئيسية" },
   { href: "/dashboard", en: "Dashboard", ar: "لوحتي" },
+  { href: "/assistant", en: "Assistant", ar: "المساعد" },
   { href: "/planner", en: "Planner", ar: "المخطط" },
   { href: "/announcements", en: "News", ar: "الإعلانات" },
   { href: "/requests", en: "Requests", ar: "الطلبات" },
