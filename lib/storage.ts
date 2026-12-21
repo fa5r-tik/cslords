@@ -101,7 +101,7 @@ export const storage: Adapter = {
     }
     if (name === "audit-log.json") {
       const rows = await sbGet<any[]>(
-        "audit_logs?action=not.in.(__approvals_store__,failed-login,sqli-attempt,xss-attempt,rate-limited,security-alert,locked-login)&order=ts.desc&limit=200"
+        "audit_logs?action=not.in.(__approvals_store__,failed-login,sqli-attempt,xss-attempt,rate-limited,security-alert,locked-login,ip-blocked,geo-blocked)&order=ts.desc&limit=200"
       );
       if (!rows) return fallback;
       return rows.reverse().map((x) => ({ ts: x.ts, action: x.action, username: x.username, target: x.target, after: x.after_data, ip: x.ip, ua: x.ua })) as T;

@@ -1,6 +1,7 @@
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
+import { extractClientIp } from "./geo";
 import { storage } from "./storage";
 
 export type Permissions = {
@@ -291,4 +292,4 @@ export async function audit(entry: Record<string, unknown>) {
     // Ignore audit write failures on read-only filesystems
   }
 }
-export const clientIp = (h: Headers) => h.get("x-forwarded-for")?.split(",")[0].trim() || h.get("x-real-ip") || "unknown";
+export const clientIp = (h: Headers) => extractClientIp(h);

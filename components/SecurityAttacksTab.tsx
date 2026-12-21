@@ -28,6 +28,12 @@ function actionBadge(action: string, isAr: boolean) {
       cls: "border-orange-500/40 bg-orange-500/20 text-orange-200",
     };
   }
+  if (action === "geo-blocked") {
+    return {
+      label: isAr ? "🌍 حظر جغرافي (خارج مصر)" : "🌍 Geo-Blocked (Non-EG)",
+      cls: "border-cyan-500/40 bg-cyan-500/20 text-cyan-200",
+    };
+  }
   if (action === "rate-limited" || action === "locked-login" || action === "ip-blocked") {
     return {
       label: isAr ? "🛡️ تم الصد (حظر)" : "🛡️ Blocked / Rate Limited",

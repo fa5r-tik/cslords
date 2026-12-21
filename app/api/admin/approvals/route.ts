@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { audit, clientIp, getSession } from "@/lib/auth";
 import { loadApprovals, saveApprovals } from "@/lib/approvals";
+import { signInternalRequest } from "@/lib/geo";
 
 const decisionSchema = z.object({
   id: z.string().min(1),
@@ -34,11 +35,13 @@ export async function POST(req: Request) {
   if (b.data.decision === "approve") {
     const origin = new URL(req.url).origin;
     const cookie = req.headers.get("cookie") || "";
+    const internalSig = await signInternalRequest();
     const execRes = await fetch(`${origin}${item.endpoint}`, {
       method: item.method,
       headers: {
         "Content-Type": "application/json",
         cookie,
+        "x-cslords-internal": internalSig,
       },
       body: JSON.stringify(item.payload),
     });

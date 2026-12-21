@@ -1,14 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
+import {
+  extractClientIp,
+  extractCountryCode,
+  isIpInAllowlist,
+  isLoopbackOrPrivateIp,
+  verifyInternalRequest,
+} from "./lib/geo";
 
 const BLOCKLIST_TTL_MS = 30_000;
+const GEO_LOG_COOLDOWN_MS = 60_000;
 let cachedBlocks = new Map<string, number | null>();
 let cacheExpiresAt = 0;
 let refreshPromise: Promise<void> | null = null;
-
-function getEdgeIp(req: NextRequest): string {
-  return req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "unknown";
-}
+const geoLogCooldown = new Map<string, number>();
 
 function isScannerProbe(pathname: string, search: string): boolean {
   const lowerPath = pathname.toLowerCase();
@@ -59,7 +64,7 @@ async function refreshBlocklist(): Promise<void> {
     cachedBlocks = next;
     cacheExpiresAt = now + BLOCKLIST_TTL_MS;
   } catch {
-    // Keep last known blocklist on transient network error (never stall user traffic)
+    // Keep last known blocklist on transient network error
   } finally {
     clearTimeout(timer);
     refreshPromise = null;
@@ -67,7 +72,7 @@ async function refreshBlocklist(): Promise<void> {
 }
 
 async function isIpBlockedAtEdge(ip: string): Promise<boolean> {
-  if (!ip || ip === "unknown" || ip === "127.0.0.1" || ip === "::1") return false;
+  if (isLoopbackOrPrivateIp(ip)) return false;
   const now = Date.now();
   if (now >= cacheExpiresAt) {
     if (!refreshPromise) refreshPromise = refreshBlocklist();
@@ -78,37 +83,128 @@ async function isIpBlockedAtEdge(ip: string): Promise<boolean> {
   return exp === null || (typeof exp === "number" && exp > now);
 }
 
+function logGeoBlock(
+  ip: string,
+  country: string | null,
+  source: string,
+  pathname: string,
+  isAdminRoute: boolean,
+  ua: string | null
+) {
+  const label = country || "UNKNOWN";
+  console.warn(JSON.stringify({ event: "geo_blocked", ip, country: label, source, path: pathname }));
+
+  // In production, persist GeoIP blocks on admin routes or unknown-country failures (throttled per IP)
+  if (process.env.NODE_ENV !== "production") return;
+  if (!isAdminRoute && country !== null) return;
+
+  const now = Date.now();
+  const last = geoLogCooldown.get(ip) || 0;
+  if (now - last < GEO_LOG_COOLDOWN_MS) return;
+  geoLogCooldown.set(ip, now);
+
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_KEY;
+  if (!url || !key) return;
+
+  void fetch(`${url}/rest/v1/audit_logs`, {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      Prefer: "return=minimal",
+    },
+    body: JSON.stringify([
+      {
+        ts: new Date().toISOString(),
+        action: "geo-blocked",
+        username: `GEO:${label}`,
+        target: pathname,
+        after_data: [`country=${label}`, `source=${source}`],
+        ip,
+        ua,
+      },
+    ]),
+  }).catch(() => {});
+}
+
+function forbiddenResponse(isApi: boolean, msg: string, isGeo = false) {
+  if (isApi) {
+    return NextResponse.json(
+      { error: msg, ...(isGeo ? { code: "GEO_BLOCKED", allowedCountry: "EG" } : {}) },
+      { status: 403, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+  return new NextResponse(
+    isGeo
+      ? "403 Forbidden — Access is restricted to Egypt (EG) only. (لو أنت داخل مصر، تأكد من إغلاق الـ VPN أو Private Relay)"
+      : "403 Forbidden — Access Denied",
+    {
+      status: 403,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+    }
+  );
+}
+
 export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+
+  // 0. Always allow SSL/TLS ACME challenge & verification paths
+  if (pathname.startsWith("/.well-known/acme-challenge/")) {
+    return NextResponse.next();
+  }
+
   const isApi = pathname.startsWith("/api/");
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/api/admin/");
 
   // 1. Edge WAF check: drop scanner probes & SQLi/XSS query payloads before page/DB execution
   if (isScannerProbe(pathname, search)) {
-    return isApi
-      ? NextResponse.json({ error: "Forbidden" }, { status: 403 })
-      : new NextResponse("403 Forbidden", { status: 403 });
+    return forbiddenResponse(isApi, "Forbidden");
   }
 
-  // 2. Request-level IP blocklist enforcement (returns 403 before touching admin pages or DB)
-  const ip = getEdgeIp(req);
+  const ip = extractClientIp(req.headers);
+
+  // 2. Explicit IP blocklist check (bans take precedence even for local-country attackers)
   if (await isIpBlockedAtEdge(ip)) {
-    return isApi
-      ? NextResponse.json({ error: "Access denied" }, { status: 403 })
-      : new NextResponse("403 Forbidden — Access Denied", {
-          status: 403,
-          headers: { "Content-Type": "text/plain; charset=utf-8" },
-        });
+    return forbiddenResponse(isApi, "Access denied");
   }
 
-  // Public routes pass cleanly after WAF + Edge blocklist check
+  // 3. Geographic Restriction: Allow Egypt (EG) only (controlled by ALLOW_EG_ONLY & IP_ALLOWLIST)
+  const egOnlyEnabled = process.env.ALLOW_EG_ONLY !== "false";
+  const egScope = (process.env.EG_ONLY_SCOPE || "all").toLowerCase();
+  if (egOnlyEnabled && (egScope !== "admin" || isAdminRoute)) {
+    const isInternal = await verifyInternalRequest(req.headers.get("x-cslords-internal"));
+    const allowlisted = isIpInAllowlist(ip);
+
+    if (!isInternal && !allowlisted) {
+      const { country, source } = extractCountryCode(req.headers);
+      const isProd = process.env.NODE_ENV === "production";
+
+      if (country && country !== "EG") {
+        logGeoBlock(ip, country, source, pathname, isAdminRoute, req.headers.get("user-agent"));
+        return forbiddenResponse(isApi, "Access restricted to Egypt (EG) only.", true);
+      }
+
+      // If country could not be determined or request uses loopback/private IP:
+      // Allow ONLY in development; reject & log in production.
+      if (!country || isLoopbackOrPrivateIp(ip)) {
+        if (isProd) {
+          logGeoBlock(ip, country, source, pathname, isAdminRoute, req.headers.get("user-agent"));
+          return forbiddenResponse(isApi, "Access restricted to Egypt (EG) only (country unverified).", true);
+        }
+      }
+    }
+  }
+
+  // Public routes pass cleanly after WAF, blocklist, and Geo-lock checks
   if (!isAdminRoute) {
     return NextResponse.next();
   }
 
   const open = pathname === "/admin/login" || pathname === "/api/admin/login";
 
-  // 3. CSRF: same-origin check on mutating admin requests
+  // 4. CSRF: same-origin check on mutating admin requests
   if (req.method !== "GET" && req.method !== "HEAD") {
     const origin = req.headers.get("origin");
     if (origin) {
@@ -125,7 +221,7 @@ export async function middleware(req: NextRequest) {
 
   if (open) return NextResponse.next();
 
-  // 4. Admin JWT Verification
+  // 5. Admin JWT Verification
   const t = req.cookies.get("admin_session")?.value;
   try {
     if (!t) throw new Error();
