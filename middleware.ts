@@ -7,6 +7,7 @@ import {
   isLoopbackOrPrivateIp,
   verifyInternalRequest,
 } from "./lib/geo";
+import { buildBlockedHtml, type BlockReason } from "./lib/blockedPage";
 
 const BLOCKLIST_TTL_MS = 30_000;
 const GEO_LOG_COOLDOWN_MS = 60_000;
@@ -129,22 +130,36 @@ function logGeoBlock(
   }).catch(() => {});
 }
 
-function forbiddenResponse(isApi: boolean, msg: string, isGeo = false) {
+function forbiddenResponse(
+  isApi: boolean,
+  msg: string,
+  opts: {
+    reason: BlockReason;
+    country?: string | null;
+    ip?: string | null;
+    path?: string | null;
+  }
+) {
   if (isApi) {
+    const isGeo = opts.reason === "geo";
     return NextResponse.json(
       { error: msg, ...(isGeo ? { code: "GEO_BLOCKED", allowedCountry: "EG" } : {}) },
       { status: 403, headers: { "Cache-Control": "no-store" } }
     );
   }
-  return new NextResponse(
-    isGeo
-      ? "403 Forbidden — Access is restricted to Egypt (EG) only. (لو أنت داخل مصر، تأكد من إغلاق الـ VPN أو Private Relay)"
-      : "403 Forbidden — Access Denied",
-    {
-      status: 403,
-      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
-    }
-  );
+  const html = buildBlockedHtml({
+    reason: opts.reason,
+    country: opts.country,
+    ip: opts.ip,
+    path: opts.path,
+  });
+  return new NextResponse(html, {
+    status: 403,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store, no-cache, must-revalidate",
+    },
+  });
 }
 
 export async function middleware(req: NextRequest) {
@@ -157,17 +172,29 @@ export async function middleware(req: NextRequest) {
 
   const isApi = pathname.startsWith("/api/");
   const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/api/admin/");
+  const ip = extractClientIp(req.headers);
 
   // 1. Edge WAF check: drop scanner probes & SQLi/XSS query payloads before page/DB execution
   if (isScannerProbe(pathname, search)) {
-    return forbiddenResponse(isApi, "Forbidden");
+    return forbiddenResponse(isApi, "Forbidden", {
+      reason: "waf",
+      ip,
+      path: pathname,
+    });
   }
-
-  const ip = extractClientIp(req.headers);
 
   // 2. Explicit IP blocklist check (bans take precedence even for local-country attackers)
   if (await isIpBlockedAtEdge(ip)) {
-    return forbiddenResponse(isApi, "Access denied");
+    return forbiddenResponse(isApi, "Access denied", {
+      reason: "ip",
+      ip,
+      path: pathname,
+    });
+  }
+
+  // Allow direct preview of the dedicated /blocked page without Geo-lock interference
+  if (pathname === "/blocked") {
+    return NextResponse.next();
   }
 
   // 3. Geographic Restriction: Allow Egypt (EG) only (controlled by ALLOW_EG_ONLY & IP_ALLOWLIST)
@@ -183,7 +210,12 @@ export async function middleware(req: NextRequest) {
 
       if (country && country !== "EG") {
         logGeoBlock(ip, country, source, pathname, isAdminRoute, req.headers.get("user-agent"));
-        return forbiddenResponse(isApi, "Access restricted to Egypt (EG) only.", true);
+        return forbiddenResponse(isApi, "Access restricted to Egypt (EG) only.", {
+          reason: "geo",
+          country,
+          ip,
+          path: pathname,
+        });
       }
 
       // If country could not be determined or request uses loopback/private IP:
@@ -191,7 +223,12 @@ export async function middleware(req: NextRequest) {
       if (!country || isLoopbackOrPrivateIp(ip)) {
         if (isProd) {
           logGeoBlock(ip, country, source, pathname, isAdminRoute, req.headers.get("user-agent"));
-          return forbiddenResponse(isApi, "Access restricted to Egypt (EG) only (country unverified).", true);
+          return forbiddenResponse(isApi, "Access restricted to Egypt (EG) only (country unverified).", {
+            reason: "geo",
+            country,
+            ip,
+            path: pathname,
+          });
         }
       }
     }
