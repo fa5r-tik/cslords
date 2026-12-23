@@ -14,6 +14,7 @@ import FileLogsTab from "./FileLogsTab";
 import SecurityAttacksTab from "./SecurityAttacksTab";
 import VisitorIdentityTab from "./VisitorIdentityTab";
 import YearAnalyticsSection, { type DashboardStats } from "./YearAnalyticsSection";
+import ApprovalSimulator, { type ApprovalItem } from "./ApprovalSimulator";
 
 const ALL_PERMS: Permissions = {
   years: ["*"],
@@ -60,7 +61,8 @@ export default function AdminPanel({
   const isAr = lang === "ar";
   const router = useRouter();
   const [section, setSection] = useState<"overview" | "content" | "staff" | "team" | "announcements" | "requests" | "logs" | "exams" | "users" | "approvals">("overview");
-  const [approvalsList, setApprovalsList] = useState<{ id: string; requestedBy: string; action: string; summary: string; payload?: Record<string, unknown>; status: string; createdAt: string; reviewedBy?: string }[]>([]);
+  const [approvalsList, setApprovalsList] = useState<ApprovalItem[]>([]);
+  const [simulatedId, setSimulatedId] = useState<string | null>(null);
   const [approvalTypeFilter, setApprovalTypeFilter] = useState<"all" | "add" | "edit" | "delete">("all");
   const [approvalStatusFilter, setApprovalStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("all");
   const [approvalSectionFilter, setApprovalSectionFilter] = useState<"all" | "files" | "folders" | "subjects" | "sections" | "years" | "announcements" | "staff" | "requests" | "security">("all");
@@ -690,6 +692,11 @@ export default function AdminPanel({
 
       {/* Main Content Area */}
       <div className="min-w-0 flex-1 flex flex-col gap-6">
+        {role !== "owner" && permissions.requiresApproval && (
+          <div dir="rtl" className="flex items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
+            <span>⏳ <strong>وضع موافقة المالك مفعّل:</strong> أي إضافة أو تعديل أو حذف تقوم به يتم إرساله كطلب موافقة للمالك قبل ظهوره على الموقع.</span>
+          </div>
+        )}
         {section === "overview" && (
           <div className="flex flex-col gap-5">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -994,8 +1001,27 @@ export default function AdminPanel({
                 })
                 .map((ap) => {
                   const subObj = typeof ap.payload?.subject === "string" ? subjects.find((s) => s.slug === ap.payload?.subject) : undefined;
+                  const isSimOpen = simulatedId === ap.id;
+                  const handleDecision = async (decision: "approve" | "reject") => {
+                    setBusy(true);
+                    const r = await fetch("/api/admin/approvals", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ id: ap.id, decision }),
+                    });
+                    setBusy(false);
+                    if (r.ok) {
+                      const d = await r.json();
+                      setApprovalsList(d.approvals || []);
+                      setMsg(decision === "approve" ? "✅ تمت الموافقة والتنفيذ بنجاح." : "❌ تم رفض الطلب.");
+                      if (decision === "approve") router.refresh();
+                    } else {
+                      setMsg(decision === "approve" ? "Failed to approve." : "Failed to reject.");
+                    }
+                  };
                   return (
-                <div key={ap.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/40 p-3 text-xs">
+                <div key={ap.id} className="rounded-lg border border-white/10 bg-black/40 p-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-white">{ap.requestedBy}</span>
@@ -1045,54 +1071,50 @@ export default function AdminPanel({
                     )}
                     <p className="mt-1 text-[10px] opacity-50">{new Date(ap.createdAt).toLocaleString()}</p>
                   </div>
-                  {ap.status === "pending" && (
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={async () => {
-                          setBusy(true);
-                          const r = await fetch("/api/admin/approvals", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ id: ap.id, decision: "approve" }),
-                          });
-                          setBusy(false);
-                          if (r.ok) {
-                            const d = await r.json();
-                            setApprovalsList(d.approvals || []);
-                            setMsg("Approved and executed.");
-                            router.refresh();
-                          } else {
-                            setMsg("Failed to approve.");
-                          }
-                        }}
-                        className="rounded-md bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-500"
-                      >
-                        ✓ Approve
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={async () => {
-                          setBusy(true);
-                          const r = await fetch("/api/admin/approvals", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ id: ap.id, decision: "reject" }),
-                          });
-                          setBusy(false);
-                          if (r.ok) {
-                            const d = await r.json();
-                            setApprovalsList(d.approvals || []);
-                            setMsg("Rejected.");
-                          }
-                        }}
-                        className="rounded-md bg-red-600/80 px-3 py-1.5 font-semibold text-white hover:bg-red-500"
-                      >
-                        ✕ Reject
-                      </button>
-                    </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSimulatedId(isSimOpen ? null : ap.id)}
+                      className={`rounded-md border px-3 py-1.5 font-semibold transition ${
+                        isSimOpen
+                          ? "border-sky-400 bg-sky-500/20 text-sky-200"
+                          : "border-white/15 bg-white/5 text-zinc-200 hover:bg-white/10"
+                      }`}
+                    >
+                      {isSimOpen ? "✕ إخفاء المحاكي" : "🔍 محاكاة النتيجة"}
+                    </button>
+                    {ap.status === "pending" && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleDecision("approve")}
+                          className="rounded-md bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                        >
+                          ✓ Approve
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleDecision("reject")}
+                          className="rounded-md bg-red-600/80 px-3 py-1.5 font-semibold text-white hover:bg-red-500 disabled:opacity-50"
+                        >
+                          ✕ Reject
+                        </button>
+                      </>
+                    )}
+                  </div>
+                  </div>
+                  {isSimOpen && (
+                    <ApprovalSimulator
+                      item={ap}
+                      years={allYears || years}
+                      subjects={allSubjects || subjects}
+                      staffEmails={staffEmails}
+                      busy={busy}
+                      onApprove={() => handleDecision("approve")}
+                      onReject={() => handleDecision("reject")}
+                    />
                   )}
                 </div>
                   );
@@ -2238,8 +2260,19 @@ export default function AdminPanel({
       )}
 
       {msg && (
-        <div role="status" className="fixed left-1/2 top-4 z-50 flex w-[92%] max-w-lg -translate-x-1/2 items-center justify-between gap-3 rounded-xl border border-[#1E6EFF]/50 bg-[#0B111C]/95 px-4 py-3 text-sm font-medium text-white shadow-2xl backdrop-blur">
-          <span>{msg}</span>
+        <div
+          role="status"
+          dir={msg.includes("المالك") || msg.includes("تم") ? "rtl" : "ltr"}
+          className={`fixed left-1/2 top-4 z-50 flex w-[92%] max-w-lg -translate-x-1/2 items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-2xl backdrop-blur ${
+            msg.includes("Pending Owner Approval") || msg.includes("للمالك")
+              ? "border-amber-400/70 bg-amber-950/95 text-amber-100"
+              : "border-[#1E6EFF]/50 bg-[#0B111C]/95 text-white"
+          }`}
+        >
+          <span className="flex items-center gap-2">
+            {(msg.includes("Pending Owner Approval") || msg.includes("للمالك")) && <span>⏳</span>}
+            <span>{msg}</span>
+          </span>
           <button type="button" onClick={() => setMsg("")} className="rounded px-2 py-0.5 text-xs text-zinc-400 hover:bg-white/10 hover:text-white">✕</button>
         </div>
       )}
