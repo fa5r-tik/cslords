@@ -4,11 +4,13 @@ import Link from "next/link";
 import { Cairo, Inter } from "next/font/google";
 import AnnouncementAlert from "@/components/AnnouncementAlert";
 import Background from "@/components/Background";
+import ConsentBanner from "@/components/ConsentBanner";
 import DisclaimerBanner from "@/components/DisclaimerBanner";
 import Navbar from "@/components/Navbar";
 import Tracker from "@/components/Tracker";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
+import { getConsentStatusFromCookieStore } from "@/lib/privacy";
 import { isDatabaseHealthy } from "@/lib/storage";
 
 const cairo = Cairo({ subsets: ["arabic", "latin"], variable: "--font-cairo", display: "swap" });
@@ -24,13 +26,16 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = getLang();
+  const initialConsent = getConsentStatusFromCookieStore();
+  const googleClientId = (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID || "").trim();
   const dbOk = await isDatabaseHealthy();
   return (
     <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={`${cairo.variable} ${inter.variable}`}>
       <body className="font-sans">
         <DisclaimerBanner lang={lang} />
         <Background />
-        <Tracker />
+        <Tracker initialConsent={initialConsent} />
+        <ConsentBanner lang={lang} initialConsent={initialConsent} googleClientId={googleClientId} />
         <Navbar lang={lang} />
         <AnnouncementAlert lang={lang} />
         <main className="mx-auto max-w-6xl px-4 pb-16 pt-6">
@@ -90,6 +95,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             >
               💬 {lang === "ar" ? "واتساب Mix Host" : "Mix Host WhatsApp"}
             </a>
+            <Link
+              href="/privacy"
+              className="glass rounded-full px-5 py-2.5 transition hover:bg-white/15"
+            >
+              🔐 {lang === "ar" ? "سياسة الخصوصية وحذف البيانات" : "Privacy & Data Controls"}
+            </Link>
           </div>
         </footer>
         <Link

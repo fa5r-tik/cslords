@@ -192,8 +192,8 @@ export async function middleware(req: NextRequest) {
     });
   }
 
-  // Allow direct preview of the dedicated /blocked page without Geo-lock interference
-  if (pathname === "/blocked") {
+  // Allow direct preview of /blocked & scheduled retention cron (guarded by CRON_SECRET/owner auth in route)
+  if (pathname === "/blocked" || pathname === "/api/cron/retention") {
     return NextResponse.next();
   }
 
