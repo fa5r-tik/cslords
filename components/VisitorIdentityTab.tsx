@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { Lang } from "@/lib/i18n";
-import type { VisitorIdentityAnalytics } from "@/lib/visitorIdentity";
+import type { VisitorIdentityAnalytics } from "@/lib/visitorTypes";
 
 export default function VisitorIdentityTab({
   data,

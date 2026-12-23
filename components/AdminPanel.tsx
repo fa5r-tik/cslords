@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import type { Permissions } from "@/lib/auth";
 import type { Lang } from "@/lib/i18n";
 import { EMPTY_FILE_ACTIVITY, EMPTY_SECURITY_ANALYTICS, type FileActivityLogs, type SecurityAnalytics } from "@/lib/storage";
-import { EMPTY_VISITOR_IDENTITY_ANALYTICS, type VisitorIdentityAnalytics } from "@/lib/visitorIdentity";
+import { EMPTY_VISITOR_IDENTITY_ANALYTICS, type VisitorIdentityAnalytics } from "@/lib/visitorTypes";
 import type { StaffEmail, Subject, YearItem } from "@/lib/years";
 import Logo from "./Logo";
 import TeamManager from "./TeamManager";
