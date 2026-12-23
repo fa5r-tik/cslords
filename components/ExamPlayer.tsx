@@ -39,10 +39,13 @@ export default function ExamPlayer({
   const [started, setStarted] = useState(false);
   const [answers, setAnswers] = useState<Record<number, OptionKey>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [submitWarn, setSubmitWarn] = useState("");
   const [lockedScore, setLockedScore] = useState<number | null>(null);
   const [leaderboard, setLeaderboard] = useState<ScoreRow[]>([]);
 
   const model = models[modelIdx] || models[0];
+  const answeredCount = model.questions.filter((q) => Boolean(answers[q.id])).length;
+  const unansweredCount = model.questions.length - answeredCount;
   const score = lockedScore !== null ? lockedScore : model.questions.reduce((acc, q) => acc + (answers[q.id] === q.answer ? 1 : 0), 0);
 
   async function loadLeaderboard(mId: string) {
@@ -80,6 +83,7 @@ export default function ExamPlayer({
     setAnswers({});
     setLockedScore(null);
     setSubmitted(false);
+    setSubmitWarn("");
     setStarted(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [examSlug, model.id]);
@@ -92,6 +96,18 @@ export default function ExamPlayer({
   }
 
   async function submitExam() {
+    const firstMissing = model.questions.find((q) => !answers[q.id]);
+    if (firstMissing) {
+      setSubmitWarn(
+        isRtl
+          ? `يرجى الإجابة على جميع الأسئلة أولاً — متبقي ${unansweredCount} سؤال بدون إجابة (أول سؤال غير محلول: س${firstMissing.id}).`
+          : `Please answer all questions first — ${unansweredCount} unanswered (first missing: Q${firstMissing.id}).`
+      );
+      const el = document.getElementById(`exam-q-${firstMissing.id}`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    setSubmitWarn("");
     const finalScore = model.questions.reduce((acc, q) => acc + (answers[q.id] === q.answer ? 1 : 0), 0);
     setLockedScore(finalScore);
     setSubmitted(true);
@@ -136,11 +152,17 @@ export default function ExamPlayer({
             </button>
           ))}
         </div>
-        {submitted && (
+        {submitted ? (
           <div className="rounded-lg bg-emerald-500/20 px-4 py-2 text-sm font-extrabold text-emerald-300">
             {isRtl ? "الدرجة النهائية:" : "Final Score:"} {score} / {model.questions.length}
           </div>
-        )}
+        ) : started ? (
+          <div className="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-zinc-200">
+            {isRtl
+              ? `تم حل ${answeredCount} من ${model.questions.length} سؤال`
+              : `Answered ${answeredCount} / ${model.questions.length}`}
+          </div>
+        ) : null}
       </div>
 
       {/* Name Gate before starting */}
@@ -174,16 +196,46 @@ export default function ExamPlayer({
             {model.questions.map((q) => {
               const picked = answers[q.id];
               const optKeys = getOptionKeys(q);
+              const isUserCorrect = picked === q.answer;
+              const isUnanswered = !picked;
+              const cardBorder = submitted
+                ? isUserCorrect
+                  ? "border-emerald-500/40"
+                  : isUnanswered
+                    ? "border-amber-500/60"
+                    : "border-red-500/40"
+                : submitWarn && isUnanswered
+                  ? "border-amber-500/60"
+                  : "";
               const correctLabel = isRtl
                 ? `${optKeys.length === 2 ? "" : `${AR_LETTERS[q.answer]}) `}${q.options[q.answer] || ""}`
                 : q.answer;
               return (
-                <div key={q.id} className="glass p-5">
-                  <div className="mb-3 font-semibold text-white">
-                    <span className={`${isRtl ? "ml-2" : "mr-2"} text-[#1E6EFF]`}>
-                      {isRtl ? `س${q.id}.` : `Q${q.id}.`}
-                    </span>
-                    {q.question}
+                <div key={q.id} id={`exam-q-${q.id}`} className={`glass p-5 ${cardBorder}`}>
+                  <div className="mb-3 flex flex-wrap items-start justify-between gap-2 font-semibold text-white">
+                    <div>
+                      <span className={`${isRtl ? "ml-2" : "mr-2"} text-[#1E6EFF]`}>
+                        {isRtl ? `س${q.id}.` : `Q${q.id}.`}
+                      </span>
+                      {q.question}
+                    </div>
+                    {submitted && (
+                      <span
+                        className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                          isUserCorrect
+                            ? "bg-emerald-500/20 text-emerald-300"
+                            : isUnanswered
+                              ? "bg-amber-500/20 text-amber-300"
+                              : "bg-red-500/20 text-red-300"
+                        }`}
+                      >
+                        {isUserCorrect
+                          ? isRtl ? "✓ إجابة صحيحة" : "✓ Correct"
+                          : isUnanswered
+                            ? isRtl ? "⚠ لم تجب عليه (0)" : "⚠ Unanswered (0)"
+                            : isRtl ? "✕ إجابة خاطئة" : "✕ Incorrect"}
+                      </span>
+                    )}
                   </div>
                   {q.code && (
                     <pre dir="ltr" className="mb-3 overflow-x-auto rounded-lg border border-white/10 bg-black/70 p-3 font-mono text-xs text-emerald-300">
@@ -196,7 +248,9 @@ export default function ExamPlayer({
                       const isCorrect = q.answer === letter;
                       let cls = "border-white/10 bg-black/40 hover:bg-white/10";
                       if (submitted) {
-                        if (isCorrect) cls = "border-emerald-400 bg-emerald-500/20 text-emerald-200";
+                        if (isCorrect && isPicked) cls = "border-emerald-400 bg-emerald-500/20 text-emerald-200";
+                        else if (isCorrect && !picked) cls = "border-amber-400/60 bg-amber-500/10 text-amber-200";
+                        else if (isCorrect) cls = "border-emerald-400/60 bg-emerald-500/15 text-emerald-200";
                         else if (isPicked && !isCorrect) cls = "border-red-400 bg-red-500/20 text-red-200";
                       } else if (isPicked) {
                         cls = "border-[#1E6EFF] bg-[#1E6EFF]/20 text-white";
@@ -206,7 +260,10 @@ export default function ExamPlayer({
                           key={letter}
                           type="button"
                           disabled={submitted}
-                          onClick={() => setAnswers({ ...answers, [q.id]: letter })}
+                          onClick={() => {
+                            setAnswers({ ...answers, [q.id]: letter });
+                            if (submitWarn) setSubmitWarn("");
+                          }}
                           className={`flex items-start gap-2 rounded-lg border p-3 text-sm transition ${
                             isRtl ? "text-right" : "text-left"
                           } ${cls}`}
@@ -231,7 +288,12 @@ export default function ExamPlayer({
           </div>
 
           {!submitted && (
-            <div className="flex justify-center">
+            <div className="flex flex-col items-center gap-3">
+              {submitWarn && (
+                <div className="rounded-lg border border-amber-500/50 bg-amber-500/15 px-4 py-2 text-xs font-semibold text-amber-200">
+                  ⚠️ {submitWarn}
+                </div>
+              )}
               <button
                 type="button"
                 onClick={submitExam}
