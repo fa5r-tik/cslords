@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import type { Permissions } from "@/lib/auth";
 import type { Lang } from "@/lib/i18n";
 import { EMPTY_FILE_ACTIVITY, EMPTY_SECURITY_ANALYTICS, type FileActivityLogs, type SecurityAnalytics } from "@/lib/storage";
+import { EMPTY_VISITOR_IDENTITY_ANALYTICS, type VisitorIdentityAnalytics } from "@/lib/visitorIdentity";
 import type { StaffEmail, Subject, YearItem } from "@/lib/years";
 import Logo from "./Logo";
 import TeamManager from "./TeamManager";
@@ -11,6 +12,7 @@ import UsersManager from "./UsersManager";
 import DailyAnalyticsTab from "./DailyAnalyticsTab";
 import FileLogsTab from "./FileLogsTab";
 import SecurityAttacksTab from "./SecurityAttacksTab";
+import VisitorIdentityTab from "./VisitorIdentityTab";
 import YearAnalyticsSection, { type DashboardStats } from "./YearAnalyticsSection";
 
 const ALL_PERMS: Permissions = {
@@ -38,6 +40,7 @@ export default function AdminPanel({
   stats = { uniqueIps: 0, uniqueVisitors: 0, totalVisits: 0, totalClicks: 0, onlineNow: 0 },
   securityAnalytics = EMPTY_SECURITY_ANALYTICS,
   fileActivity = EMPTY_FILE_ACTIVITY,
+  visitorIdentity = EMPTY_VISITOR_IDENTITY_ANALYTICS,
 }: {
   lang?: Lang;
   role?: string;
@@ -52,6 +55,7 @@ export default function AdminPanel({
   stats?: DashboardStats;
   securityAnalytics?: SecurityAnalytics;
   fileActivity?: FileActivityLogs;
+  visitorIdentity?: VisitorIdentityAnalytics;
 }) {
   const isAr = lang === "ar";
   const router = useRouter();
@@ -145,7 +149,7 @@ export default function AdminPanel({
   const [fileRows, setFileRows] = useState([{ name: "", link: "" }]);
   const [lines, setLines] = useState("");
   const [newCategory, setNewCategory] = useState("");
-  const [logTab, setLogTab] = useState<"daily" | "by_ip" | "visits" | "files" | "security" | "audit">("daily");
+  const [logTab, setLogTab] = useState<"daily" | "visitors" | "by_ip" | "visits" | "files" | "security" | "audit">("daily");
   const [ipYearFilter, setIpYearFilter] = useState<string>("all");
   const [liveVisits, setLiveVisits] = useState<Record<string, unknown>[]>(visitLogs);
   const [liveAudit, setLiveAudit] = useState<Record<string, unknown>[]>(auditLogs);
@@ -155,6 +159,7 @@ export default function AdminPanel({
   const [liveStats, setLiveStats] = useState(stats);
   const [liveSecurity, setLiveSecurity] = useState<SecurityAnalytics>(securityAnalytics);
   const [liveFileLogs, setLiveFileLogs] = useState<FileActivityLogs>(fileActivity);
+  const [liveVisitorIdentity, setLiveVisitorIdentity] = useState<VisitorIdentityAnalytics>(visitorIdentity);
   const [msg, setMsg] = useState("");
 
   const refreshLogsNow = async () => {
@@ -167,6 +172,7 @@ export default function AdminPanel({
       if (d.stats) setLiveStats(d.stats);
       if (d.securityAnalytics) setLiveSecurity(d.securityAnalytics);
       if (d.fileActivity) setLiveFileLogs(d.fileActivity);
+      if (d.visitorIdentity) setLiveVisitorIdentity(d.visitorIdentity);
     } catch {
       // ignore refresh errors
     }
@@ -1664,6 +1670,22 @@ export default function AdminPanel({
             </button>
             <button
               type="button"
+              onClick={() => setLogTab("visitors")}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 ${
+                logTab === "visitors"
+                  ? "bg-purple-600 font-semibold text-white"
+                  : "bg-purple-500/15 text-purple-200 hover:bg-purple-500/25"
+              }`}
+            >
+              <span>{isAr ? "🪪 الزوار والأجهزة" : "🪪 Visitors & Devices"}</span>
+              {liveVisitorIdentity.totals.uniqueVisitors > 0 && (
+                <span className="rounded-full bg-black/40 px-1.5 py-0.5 text-[10px] font-bold">
+                  {liveVisitorIdentity.totals.returningVisitors}/{liveVisitorIdentity.totals.uniqueVisitors}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
               onClick={() => setLogTab("by_ip")}
               className={`rounded-md px-3 py-1 ${logTab === "by_ip" ? "bg-white/20 font-semibold" : "bg-black/40 opacity-70"}`}
             >
@@ -1789,6 +1811,10 @@ export default function AdminPanel({
                 isOwner={role === "owner" || permissions.years.includes("*")}
               />
             );
+          }
+
+          if (logTab === "visitors") {
+            return <VisitorIdentityTab data={liveVisitorIdentity} lang={lang} />;
           }
 
           if (logTab === "files") {

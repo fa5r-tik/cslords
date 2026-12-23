@@ -1,6 +1,8 @@
 // Shared Edge-compatible client IP, CDN GeoIP, allowlist, and internal signature helpers.
 // Safe in both Next.js Edge Middleware and Node.js route handlers (uses Web Crypto APIs only).
 
+export type TrustedProxyProvider = "vercel" | "cloudflare" | "nginx";
+
 export function normalizeIp(raw?: string | null): string {
   if (!raw) return "unknown";
   let ip = raw.trim();
@@ -14,29 +16,77 @@ export function normalizeIp(raw?: string | null): string {
   // Normalize IPv4-mapped IPv6 addresses (e.g. ::ffff:197.49.141.80 -> 197.49.141.80)
   if (/^::ffff:/i.test(ip)) {
     const mapped = ip.slice(7);
-    if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(mapped)) return mapped;
+    if (ipv4ToInt(mapped) !== null) return mapped;
   }
-  return ip.toLowerCase();
+  const lowered = ip.toLowerCase();
+  if (isValidIpLiteral(lowered)) return lowered;
+  return "unknown";
+}
+
+function ipv4ToInt(ip: string): number | null {
+  const parts = ip.split(".");
+  if (parts.length !== 4) return null;
+  let num = 0;
+  for (const part of parts) {
+    if (!/^\d{1,3}$/.test(part)) return null;
+    const n = Number(part);
+    if (n < 0 || n > 255) return null;
+    num = ((num << 8) | n) >>> 0;
+  }
+  return num;
+}
+
+export function isValidIpLiteral(ip: string): boolean {
+  if (!ip) return false;
+  if (ipv4ToInt(ip) !== null) return true;
+  // Strict structural IPv6 check (at least 2 colons, valid hex groups, at most one "::")
+  if (!ip.includes(":")) return false;
+  if (!/^[0-9a-f:]+$/i.test(ip)) return false;
+  const dblColonCount = ip.split("::").length - 1;
+  if (dblColonCount > 1) return false;
+  const groups = ip.split(":").filter((g) => g.length > 0);
+  if (dblColonCount === 0 && groups.length !== 8) return false;
+  if (dblColonCount === 1 && groups.length > 7) return false;
+  return groups.every((g) => /^[0-9a-f]{1,4}$/i.test(g));
 }
 
 /**
- * Extracts real client IP behind Cloudflare, Vercel, Nginx, or other reverse proxies.
- * Precedence prioritizes proxy-overwritten single-IP headers before X-Forwarded-For.
+ * Resolves the configured reverse-proxy provider so spoofable CDN headers
+ * (e.g., cf-connecting-ip when not behind Cloudflare) are NEVER trusted.
+ */
+export function getTrustedProxyProvider(): TrustedProxyProvider {
+  const configured = (process.env.TRUSTED_PROXY_PROVIDER || "").trim().toLowerCase();
+  if (configured === "cloudflare" || configured === "nginx" || configured === "vercel") {
+    return configured;
+  }
+  return "vercel";
+}
+
+/**
+ * Extracts real client IP strictly from the header stamped by the active hosting proxy.
+ * Ignores spoofable headers from unrelated CDNs/proxies.
  */
 export function extractClientIp(headers: Headers): string {
-  const cfIp = headers.get("cf-connecting-ip");
-  if (cfIp) return normalizeIp(cfIp);
+  const provider = getTrustedProxyProvider();
 
-  const realIp = headers.get("x-real-ip");
-  if (realIp) return normalizeIp(realIp);
-
-  const trueClientIp = headers.get("true-client-ip");
-  if (trueClientIp) return normalizeIp(trueClientIp);
-
-  const xff = headers.get("x-forwarded-for");
-  if (xff) {
-    const first = xff.split(",")[0]?.trim();
-    if (first) return normalizeIp(first);
+  if (provider === "cloudflare") {
+    const cfIp = normalizeIp(headers.get("cf-connecting-ip"));
+    if (cfIp !== "unknown") return cfIp;
+    const trueClientIp = normalizeIp(headers.get("true-client-ip"));
+    if (trueClientIp !== "unknown") return trueClientIp;
+  } else if (provider === "nginx") {
+    const realIp = normalizeIp(headers.get("x-real-ip"));
+    if (realIp !== "unknown") return realIp;
+  } else {
+    // Vercel (default): x-vercel-forwarded-for & x-real-ip are overwritten by Vercel Edge
+    const vercelIp = normalizeIp(headers.get("x-vercel-forwarded-for")?.split(",")[0]);
+    if (vercelIp !== "unknown") return vercelIp;
+    const realIp = normalizeIp(headers.get("x-real-ip"));
+    if (realIp !== "unknown") return realIp;
+    if (process.env.VERCEL === "1" || process.env.NODE_ENV !== "production") {
+      const xff = normalizeIp(headers.get("x-forwarded-for")?.split(",")[0]);
+      if (xff !== "unknown") return xff;
+    }
   }
 
   return "unknown";
@@ -54,20 +104,20 @@ export function isLoopbackOrPrivateIp(ip: string): boolean {
 
 export type CountryResolution = {
   country: string | null;
-  source: "cloudflare" | "vercel" | "cloudfront" | "proxy" | "none";
+  source: "cloudflare" | "vercel" | "proxy" | "none";
 };
 
 /**
- * Resolves 2-letter ISO country code from trusted CDN / reverse-proxy headers.
- * Note: "XX" (Cloudflare unknown) resolves to null; "T1" (Cloudflare Tor exit node) is kept as "T1" so it gets blocked.
+ * Resolves 2-letter ISO country code strictly from the active trusted hosting provider.
  */
 export function extractCountryCode(headers: Headers): CountryResolution {
-  const candidates: Array<[string, CountryResolution["source"]]> = [
-    ["cf-ipcountry", "cloudflare"],
-    ["x-vercel-ip-country", "vercel"],
-    ["cloudfront-viewer-country", "cloudfront"],
-    ["x-country-code", "proxy"],
-  ];
+  const provider = getTrustedProxyProvider();
+  const candidates: Array<[string, CountryResolution["source"]]> =
+    provider === "cloudflare"
+      ? [["cf-ipcountry", "cloudflare"]]
+      : provider === "nginx"
+      ? [["x-country-code", "proxy"]]
+      : [["x-vercel-ip-country", "vercel"]];
 
   for (const [headerName, source] of candidates) {
     const val = headers.get(headerName)?.trim().toUpperCase();
@@ -78,19 +128,6 @@ export function extractCountryCode(headers: Headers): CountryResolution {
   }
 
   return { country: null, source: "none" };
-}
-
-function ipv4ToInt(ip: string): number | null {
-  const parts = ip.split(".");
-  if (parts.length !== 4) return null;
-  let num = 0;
-  for (const part of parts) {
-    if (!/^\d{1,3}$/.test(part)) return null;
-    const n = Number(part);
-    if (n < 0 || n > 255) return null;
-    num = ((num << 8) | n) >>> 0;
-  }
-  return num;
 }
 
 export type ParsedAllowlist = {
@@ -118,7 +155,8 @@ export function parseIpAllowlist(rawEnv = process.env.IP_ALLOWLIST || ""): Parse
         cidrs.push({ network: (base & mask) >>> 0, mask });
       }
     } else {
-      exact.add(normalizeIp(item));
+      const norm = normalizeIp(item);
+      if (norm !== "unknown") exact.add(norm);
     }
   }
 
