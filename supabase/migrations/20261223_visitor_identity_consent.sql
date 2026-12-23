@@ -255,6 +255,24 @@ AS $$
     FROM public.daily_aggregate_stats
     GROUP BY day_date
   ),
+  anon_year_stats AS (
+    SELECT
+      year_slug,
+      COUNT(*)::BIGINT AS total_events,
+      COUNT(*) FILTER (WHERE type = 'file_click')::BIGINT AS file_clicks
+    FROM base
+    WHERE clean_ip IS NULL AND year_slug IS NOT NULL
+    GROUP BY year_slug
+  ),
+  anon_daily AS (
+    SELECT
+      day_date,
+      COUNT(*)::BIGINT AS total_visits,
+      COUNT(*) FILTER (WHERE type = 'file_click')::BIGINT AS file_clicks
+    FROM base
+    WHERE clean_ip IS NULL
+    GROUP BY day_date
+  ),
   ip_year_stats AS (
     SELECT
       clean_ip,
@@ -309,17 +327,18 @@ AS $$
       y.name,
       y.name_ar,
       y.sort_order,
-      COALESCE(SUM(iys.total_events), 0) + COALESCE(MAX(ayt.total_events), 0) AS total_events,
+      COALESCE(SUM(iys.total_events), 0) + COALESCE(MAX(ayt.total_events), 0) + COALESCE(MAX(anyr.total_events), 0) AS total_events,
       COUNT(DISTINCT iys.clean_ip) AS unique_visitors,
       COUNT(DISTINCT iys.clean_ip) FILTER (WHERE idg.year_count = 1) AS exclusive_visitors,
       COUNT(DISTINCT iys.clean_ip) FILTER (WHERE idg.year_count >= 2) AS shared_visitors,
       COUNT(DISTINCT iys.clean_ip) FILTER (WHERE iys.has_content) AS content_visitors,
       COUNT(DISTINCT iys.clean_ip) FILTER (WHERE iys.has_file) AS file_visitors,
-      COALESCE(SUM(iys.file_clicks), 0) + COALESCE(MAX(ayt.file_clicks), 0) AS file_clicks
+      COALESCE(SUM(iys.file_clicks), 0) + COALESCE(MAX(ayt.file_clicks), 0) + COALESCE(MAX(anyr.file_clicks), 0) AS file_clicks
     FROM public.years y
     LEFT JOIN ip_year_stats iys ON iys.year_slug = y.slug
     LEFT JOIN ip_degree idg ON idg.clean_ip = iys.clean_ip
     LEFT JOIN archive_year_totals ayt ON ayt.year_slug = y.slug
+    LEFT JOIN anon_year_stats anyr ON anyr.year_slug = y.slug
     GROUP BY y.slug, y.name, y.name_ar, y.sort_order
     ORDER BY y.sort_order ASC
   ),
@@ -367,17 +386,18 @@ AS $$
   ),
   daily_summary AS (
     SELECT
-      COALESCE(di.day_date, ad.day_date) AS day_date,
+      COALESCE(di.day_date, ad.day_date, andy.day_date) AS day_date,
       COUNT(di.clean_ip) AS unique_ips,
       COUNT(di.clean_ip) FILTER (WHERE COALESCE(array_length(di.year_slugs, 1), 0) >= 2) AS multi_year_ips,
       COUNT(di.clean_ip) FILTER (WHERE COALESCE(array_length(di.year_slugs, 1), 0) = 0) AS general_only_ips,
       COUNT(di.clean_ip) FILTER (WHERE di.has_file) AS file_ips,
-      COALESCE(SUM(di.ip_events), 0) + COALESCE(MAX(ad.total_visits), 0) AS total_visits,
-      COALESCE(SUM(di.ip_file_clicks), 0) + COALESCE(MAX(ad.file_clicks), 0) AS file_clicks
+      COALESCE(SUM(di.ip_events), 0) + COALESCE(MAX(ad.total_visits), 0) + COALESCE(MAX(andy.total_visits), 0) AS total_visits,
+      COALESCE(SUM(di.ip_file_clicks), 0) + COALESCE(MAX(ad.file_clicks), 0) + COALESCE(MAX(andy.file_clicks), 0) AS file_clicks
     FROM daily_ip di
     FULL OUTER JOIN archive_daily ad ON ad.day_date = di.day_date
-    GROUP BY COALESCE(di.day_date, ad.day_date)
-    ORDER BY COALESCE(di.day_date, ad.day_date) DESC
+    FULL OUTER JOIN anon_daily andy ON andy.day_date = COALESCE(di.day_date, ad.day_date)
+    GROUP BY COALESCE(di.day_date, ad.day_date, andy.day_date)
+    ORDER BY COALESCE(di.day_date, ad.day_date, andy.day_date) DESC
     LIMIT 90
   )
   SELECT json_build_object(
