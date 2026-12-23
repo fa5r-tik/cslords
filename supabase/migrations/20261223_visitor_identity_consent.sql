@@ -666,7 +666,7 @@ AS $$
   WITH visitor_stats AS (
     SELECT
       v.id,
-      v.google_sub IS NOT NULL AS has_google,
+      (COUNT(v.google_sub) > 0) AS has_google,
       v.google_email,
       v.google_name,
       v.consent_status,
