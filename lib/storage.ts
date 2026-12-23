@@ -23,6 +23,50 @@ async function sbPost(table: string, rows: unknown[], prefer = "resolution=merge
   if (!r.ok) throw new Error(`Supabase ${table} write failed: ${r.status}`);
 }
 
+async function readRecentVisitLogs(limit = 200): Promise<Record<string, unknown>[] | null> {
+  const safeLimit = Math.min(Math.max(Math.trunc(limit) || 200, 1), 500);
+  try {
+    const r = await fetch(sbUrl("rpc/get_recent_visit_logs"), {
+      method: "POST",
+      headers: sbHdr(),
+      body: JSON.stringify({ row_limit: safeLimit }),
+      cache: "no-store",
+    });
+    if (r.ok) {
+      const rows = (await r.json()) as Record<string, unknown>[];
+      if (Array.isArray(rows)) {
+        return rows.reverse().map((x) => ({
+          ts: x.ts,
+          type: x.type,
+          path: x.path,
+          subject: x.subject ?? null,
+          folder: x.folder ?? null,
+          file: x.file ?? null,
+          ip: x.ip ?? null,
+          ua: x.ua ?? null,
+        }));
+      }
+    }
+  } catch (err) {
+    console.error("get_recent_visit_logs RPC error:", err);
+  }
+
+  const [pvRows, fvRows, fcRows] = await Promise.all([
+    sbGet<any[]>(`page_view_logs?select=ts,path,ip,ua&order=ts.desc&limit=${safeLimit}`),
+    sbGet<any[]>(`folder_view_logs?select=ts,path,subject,folder,ip,ua&order=ts.desc&limit=${safeLimit}`),
+    sbGet<any[]>(`file_click_logs?select=ts,path,subject,folder,file,ip,ua&order=ts.desc&limit=${safeLimit}`),
+  ]);
+  if (!pvRows && !fvRows && !fcRows) return null;
+
+  const merged = [
+    ...(pvRows || []).map((x) => ({ ts: x.ts, type: "page_view", path: x.path, subject: null, folder: null, file: null, ip: x.ip ?? null, ua: x.ua ?? null })),
+    ...(fvRows || []).map((x) => ({ ts: x.ts, type: "folder_view", path: x.path, subject: x.subject ?? null, folder: x.folder ?? null, file: null, ip: x.ip ?? null, ua: x.ua ?? null })),
+    ...(fcRows || []).map((x) => ({ ts: x.ts, type: "file_click", path: x.path, subject: x.subject ?? null, folder: x.folder ?? null, file: x.file ?? null, ip: x.ip ?? null, ua: x.ua ?? null })),
+  ];
+  merged.sort((a, b) => new Date(String(b.ts || 0)).getTime() - new Date(String(a.ts || 0)).getTime());
+  return merged.slice(0, safeLimit).reverse();
+}
+
 export const storage: Adapter = {
   async read<T>(name: string, fallback: T) {
     if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) return fallback;
@@ -107,9 +151,8 @@ export const storage: Adapter = {
       return rows.reverse().map((x) => ({ ts: x.ts, action: x.action, username: x.username, target: x.target, after: x.after_data, ip: x.ip, ua: x.ua })) as T;
     }
     if (name.startsWith("visit-log-")) {
-      const rows = await sbGet<any[]>("visit_logs?order=ts.desc&limit=200");
-      if (!rows) return fallback;
-      return rows.reverse().map((x) => ({ ts: x.ts, type: x.type, path: x.path, subject: x.subject, folder: x.folder, file: x.file, ip: x.ip, ua: x.ua })) as T;
+      const rows = await readRecentVisitLogs(200);
+      return (rows ?? fallback) as T;
     }
     return fallback;
   },
@@ -288,8 +331,8 @@ export async function getVisitAnalytics(windowMinutes = 5): Promise<VisitAnalyti
 
 export async function getVisitCounts(): Promise<{ totalVisits: number; totalClicks: number } | null> {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) return null;
-  const countOf = async (q: string) => {
-    const r = await fetch(sbUrl(`visit_logs?select=id${q}`), {
+  const countTable = async (table: string) => {
+    const r = await fetch(sbUrl(`${table}?select=id`), {
       method: "HEAD",
       headers: sbHdr("count=exact"),
       cache: "no-store",
@@ -300,9 +343,13 @@ export async function getVisitCounts(): Promise<{ totalVisits: number; totalClic
     const total = Number(range.split("/")[1]);
     return Number.isFinite(total) ? total : null;
   };
-  const [totalVisits, totalClicks] = await Promise.all([countOf(""), countOf("&type=eq.file_click")]);
-  if (totalVisits === null || totalClicks === null) return null;
-  return { totalVisits, totalClicks };
+  const [pageViews, folderViews, fileClicks] = await Promise.all([
+    countTable("page_view_logs"),
+    countTable("folder_view_logs"),
+    countTable("file_click_logs"),
+  ]);
+  if (pageViews === null || folderViews === null || fileClicks === null) return null;
+  return { totalVisits: pageViews + folderViews + fileClicks, totalClicks: fileClicks };
 }
 
 export type SecurityEventItem = {
@@ -527,8 +574,9 @@ export async function getDashboardStats(
   yearsMeta: Array<{ slug: string; name: string; nameAr?: string }> = [],
   subjectsMeta: Array<{ slug: string; name: string; year?: string }> = []
 ): Promise<VisitAnalytics> {
-  const [rpcAnalytics, exactCounts] = await Promise.all([getVisitAnalytics(5), getVisitCounts()]);
+  const rpcAnalytics = await getVisitAnalytics(5);
   if (rpcAnalytics) return rpcAnalytics;
+  const exactCounts = await getVisitCounts();
 
   const cleanIps = visitLogs.map((v) => String(v.ip || "").trim()).filter(Boolean);
   const uniqueIps = new Set(cleanIps).size;
@@ -739,27 +787,32 @@ export async function isDatabaseHealthy(): Promise<boolean> {
 
 export async function logVisit(entry: Record<string, unknown>) {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_KEY) return;
-  const row: Record<string, unknown> = {
+  const type = String(entry.type || "page_view");
+  const base = {
     ts: new Date().toISOString(),
-    type: entry.type || "page_view",
     path: entry.path || null,
-    subject: entry.subject || null,
-    folder: entry.folder || null,
-    file: entry.file || null,
     ip: entry.ip || null,
     ua: entry.ua || null,
     visitor_id: entry.visitorId || null,
     session_id: entry.sessionId || null,
   };
   try {
-    await sbPost("visit_logs", [row], "return=minimal");
-  } catch (err) {
-    // Fallback if visitor_id/session_id columns are not migrated yet
-    try {
-      const { visitor_id: _v, session_id: _s, ...legacyRow } = row;
-      await sbPost("visit_logs", [legacyRow], "return=minimal");
-    } catch (innerErr) {
-      console.error("logVisit failed:", innerErr || err);
+    if (type === "file_click") {
+      await sbPost(
+        "file_click_logs",
+        [{ ...base, subject: entry.subject || null, folder: entry.folder || null, file: entry.file || null }],
+        "return=minimal"
+      );
+    } else if (type === "folder_view") {
+      await sbPost(
+        "folder_view_logs",
+        [{ ...base, subject: entry.subject || null, folder: entry.folder || null }],
+        "return=minimal"
+      );
+    } else {
+      await sbPost("page_view_logs", [base], "return=minimal");
     }
+  } catch (err) {
+    console.error("logVisit failed:", err);
   }
 }
