@@ -1,6 +1,20 @@
 "use client";
 import { useEffect, useState } from "react";
-import type { ExamModel } from "@/lib/exams";
+import type { ExamModel, ExamQuestion } from "@/lib/exams";
+
+const OPTION_KEYS = ["A", "B", "C", "D"] as const;
+type OptionKey = (typeof OPTION_KEYS)[number];
+const AR_LETTERS: Record<OptionKey, string> = { A: "أ", B: "ب", C: "ج", D: "د" };
+
+function getOptionKeys(q: ExamQuestion): OptionKey[] {
+  return OPTION_KEYS.filter((letter) => Boolean(q.options[letter]));
+}
+
+function formatOptionPrefix(letter: OptionKey, optionCount: number, isRtl: boolean): string {
+  if (!isRtl) return `${letter})`;
+  if (optionCount === 2) return letter === "A" ? "✓" : "✕";
+  return `${AR_LETTERS[letter]})`;
+}
 
 type ScoreRow = {
   id: string;
@@ -10,11 +24,20 @@ type ScoreRow = {
   created_at: string;
 };
 
-export default function ExamPlayer({ examSlug, models }: { examSlug: string; models: ExamModel[] }) {
+export default function ExamPlayer({
+  examSlug,
+  models,
+  dir = "ltr",
+}: {
+  examSlug: string;
+  models: ExamModel[];
+  dir?: "ltr" | "rtl";
+}) {
+  const isRtl = dir === "rtl";
   const [modelIdx, setModelIdx] = useState(0);
   const [studentName, setStudentName] = useState("");
   const [started, setStarted] = useState(false);
-  const [answers, setAnswers] = useState<Record<number, "A" | "B" | "C" | "D">>({});
+  const [answers, setAnswers] = useState<Record<number, OptionKey>>({});
   const [submitted, setSubmitted] = useState(false);
   const [lockedScore, setLockedScore] = useState<number | null>(null);
   const [leaderboard, setLeaderboard] = useState<ScoreRow[]>([]);
@@ -96,7 +119,7 @@ export default function ExamPlayer({ examSlug, models }: { examSlug: string; mod
   }
 
   return (
-    <div className="flex flex-col gap-5" dir="ltr">
+    <div className="flex flex-col gap-5" dir={isRtl ? "rtl" : "ltr"}>
       {/* Model Selector */}
       <div className="glass flex flex-wrap items-center justify-between gap-3 p-4">
         <div className="flex flex-wrap gap-2">
@@ -109,13 +132,13 @@ export default function ExamPlayer({ examSlug, models }: { examSlug: string; mod
                 modelIdx === i ? "bg-[#1E6EFF] text-white shadow-[0_0_12px_rgba(30,110,255,0.5)]" : "bg-white/10 opacity-75 hover:opacity-100"
               }`}
             >
-              {m.title} ({m.questions.length} Qs)
+              {m.title} ({m.questions.length} {isRtl ? "سؤال" : "Qs"})
             </button>
           ))}
         </div>
         {submitted && (
           <div className="rounded-lg bg-emerald-500/20 px-4 py-2 text-sm font-extrabold text-emerald-300">
-            Final Score: {score} / {model.questions.length}
+            {isRtl ? "الدرجة النهائية:" : "Final Score:"} {score} / {model.questions.length}
           </div>
         )}
       </div>
@@ -123,19 +146,25 @@ export default function ExamPlayer({ examSlug, models }: { examSlug: string; mod
       {/* Name Gate before starting */}
       {!started ? (
         <form onSubmit={startExam} className="glass mx-auto flex w-full max-w-md flex-col gap-4 p-6 text-center">
-          <h2 className="text-lg font-bold">Enter Your Name to Start {model.title}</h2>
-          <p className="text-xs opacity-70">You can only submit each model once. Your score will appear on the leaderboard.</p>
+          <h2 className="text-lg font-bold">
+            {isRtl ? `أدخل اسمك لبدء ${model.title}` : `Enter Your Name to Start ${model.title}`}
+          </h2>
+          <p className="text-xs opacity-70">
+            {isRtl
+              ? "يمكنك إرسال إجابات كل نموذج مرة واحدة فقط، وسيتم حفظ درجتك."
+              : "You can only submit each model once. Your score will appear on the leaderboard."}
+          </p>
           <input
             type="text"
             required
             minLength={2}
             value={studentName}
             onChange={(e) => setStudentName(e.target.value)}
-            placeholder="Your Full Name (e.g. Ahmed Mohamed)"
+            placeholder={isRtl ? "اسمك بالكامل (مثال: أحمد محمد)" : "Your Full Name (e.g. Ahmed Mohamed)"}
             className="rounded-lg border border-white/15 bg-black/60 p-3 text-sm outline-none focus:border-[#1E6EFF]"
           />
           <button type="submit" className="rounded-xl bg-[#1E6EFF] py-3 text-sm font-bold text-white transition hover:opacity-90">
-            Start {model.title}
+            {isRtl ? `ابدأ ${model.title}` : `Start ${model.title}`}
           </button>
         </form>
       ) : (
@@ -144,19 +173,25 @@ export default function ExamPlayer({ examSlug, models }: { examSlug: string; mod
           <div className="flex flex-col gap-4">
             {model.questions.map((q) => {
               const picked = answers[q.id];
+              const optKeys = getOptionKeys(q);
+              const correctLabel = isRtl
+                ? `${optKeys.length === 2 ? "" : `${AR_LETTERS[q.answer]}) `}${q.options[q.answer] || ""}`
+                : q.answer;
               return (
                 <div key={q.id} className="glass p-5">
                   <div className="mb-3 font-semibold text-white">
-                    <span className="mr-2 text-[#1E6EFF]">Q{q.id}.</span>
+                    <span className={`${isRtl ? "ml-2" : "mr-2"} text-[#1E6EFF]`}>
+                      {isRtl ? `س${q.id}.` : `Q${q.id}.`}
+                    </span>
                     {q.question}
                   </div>
                   {q.code && (
-                    <pre className="mb-3 overflow-x-auto rounded-lg border border-white/10 bg-black/70 p-3 font-mono text-xs text-emerald-300">
+                    <pre dir="ltr" className="mb-3 overflow-x-auto rounded-lg border border-white/10 bg-black/70 p-3 font-mono text-xs text-emerald-300">
                       <code>{q.code}</code>
                     </pre>
                   )}
                   <div className="grid gap-2 sm:grid-cols-2">
-                    {(["A", "B", "C", "D"] as const).map((letter) => {
+                    {optKeys.map((letter) => {
                       const isPicked = picked === letter;
                       const isCorrect = q.answer === letter;
                       let cls = "border-white/10 bg-black/40 hover:bg-white/10";
@@ -172,9 +207,11 @@ export default function ExamPlayer({ examSlug, models }: { examSlug: string; mod
                           type="button"
                           disabled={submitted}
                           onClick={() => setAnswers({ ...answers, [q.id]: letter })}
-                          className={`flex items-start gap-2 rounded-lg border p-3 text-left text-sm transition ${cls}`}
+                          className={`flex items-start gap-2 rounded-lg border p-3 text-sm transition ${
+                            isRtl ? "text-right" : "text-left"
+                          } ${cls}`}
                         >
-                          <span className="font-bold">{letter})</span>
+                          <span className="font-bold">{formatOptionPrefix(letter, optKeys.length, isRtl)}</span>
                           <span>{q.options[letter]}</span>
                         </button>
                       );
@@ -182,7 +219,10 @@ export default function ExamPlayer({ examSlug, models }: { examSlug: string; mod
                   </div>
                   {submitted && (
                     <div className="mt-3 rounded-lg border border-white/10 bg-black/50 p-3 text-xs text-white/85">
-                      <span className="font-bold text-emerald-300">Correct Answer: {q.answer}</span> — {q.explanation}
+                      <span className="font-bold text-emerald-300">
+                        {isRtl ? `الإجابة الصحيحة: ${correctLabel}` : `Correct Answer: ${correctLabel}`}
+                      </span>
+                      {q.explanation ? ` — ${q.explanation}` : ""}
                     </div>
                   )}
                 </div>
@@ -197,7 +237,7 @@ export default function ExamPlayer({ examSlug, models }: { examSlug: string; mod
                 onClick={submitExam}
                 className="rounded-xl bg-[#1E6EFF] px-8 py-3 text-sm font-bold text-white shadow-lg transition hover:opacity-90"
               >
-                Submit {model.title}
+                {isRtl ? `تسليم إجابات ${model.title}` : `Submit ${model.title}`}
               </button>
             </div>
           )}

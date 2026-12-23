@@ -1015,6 +1015,7 @@ export default function AdminPanel({
               <div className="flex gap-1.5 text-xs">
                 {[
                   { slug: "cpp-year1", label: "C++ (Year 1)" },
+                  { slug: "sns-year1", label: "SNS الأمن القومي (Year 1)" },
                   { slug: "ds-year2", label: "Data Structures (Year 2)" },
                 ].map((ex) => (
                   <button

@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كراسة المفاهيم والمراجعة الشاملة | الأمن القومي ومفهوم الدولة</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'Tahoma', 'Arial', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              50: '#f0f4f8',
+              100: '#d9e2ec',
+              700: '#1e3a5f',
+              800: '#152c47',
+              900: '#0f2942',
+              950: '#091a2b',
+            },
+            gold: {
+              400: '#d4a345',
+              500: '#b4832c',
+              600: '#966b1f',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', 'Tahoma', 'Arial', sans-serif;
+    }
+    mark.search-hl {
+      background-color: #fde047;
+      color: #0f172a;
+      padding: 0 3px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .dark mark.search-hl {
+      background-color: #eab308;
+      color: #091a2b;
+    }
+    /* Accordion transition */
+    .acc-body {
+      transition: all 0.2s ease-in-out;
+    }
+    /* Print Styling */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt !important;
+      }
+      .dark body, .dark * {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border-color: #cbd5e1 !important;
+      }
+      .acc-body {
+        display: block !important;
+      }
+      .section-block {
+        display: block !important;
+        page-break-inside: avoid;
+      }
+      .card-box {
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        break-inside: avoid;
+      }
+      .flashcard-ans {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- ================= HEADER ================= -->
+  <header class="bg-navy-900 text-white border-b-4 border-gold-500 shadow-lg sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gold-500/20 border border-gold-400/50 flex items-center justify-center text-gold-400 font-black text-xl shrink-0">
+          أق
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-extrabold leading-tight">كراسة المفاهيم والمراجعة الشاملة</h1>
+          <p class="text-xs text-slate-300">الأمن القومي ومفهوم الدولة والأمن المائي — جامعة الأهرام الكندية / كلية الدفاع الوطني</p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" type="button" class="px-3 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition" title="تبديل الوضع الليلي/النهاري">
+          <span id="themeIcon">🌙</span>
+          <span id="themeText" class="hidden sm:inline">الوضع الليلي</span>
+        </button>
+        <button onclick="window.print()" type="button" class="px-3 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow transition" title="طباعة الكراسة">
+          <span>🖨️</span>
+          <span class="hidden sm:inline">طباعة</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Bar Strip -->
+    <div class="bg-navy-950/80 border-t border-navy-800 px-4 sm:px-6 py-2">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 flex-1 min-w-[220px]">
+          <span class="text-xs font-bold text-gold-400 whitespace-nowrap">تقدم المراجعة:</span>
+          <div class="flex-1 h-2.5 bg-navy-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-l from-gold-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <span id="progressText" class="text-xs font-bold text-white whitespace-nowrap">0% (0 / 0)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="expandAllBtn" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-navy-800 hover:bg-navy-700 text-slate-200 transition">فتح الكل</button>
+          <button id="collapseAllBtn" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-navy-800 hover:bg-navy-700 text-slate-200 transition">طي الكل</button>
+          <button id="resetProgressBtn" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-rose-900/60 hover:bg-rose-800 text-rose-200 transition">تصفير التقدم</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Print Only Title -->
+  <div class="hidden print:block text-center border-b-2 border-slate-800 pb-4 mb-6">
+    <h1 class="text-2xl font-black">كراسة المفاهيم والمراجعة الشاملة — الأمن القومي ومفهوم الدولة</h1>
+    <p class="text-sm text-slate-600 mt-1">جامعة الأهرام الكندية / كلية الدفاع الوطني</p>
+  </div>
+
+  <!-- ================= SEARCH & TABS ================= -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-2 no-print">
+    <!-- Live Search -->
+    <div class="relative mb-4">
+      <input
+        id="searchInput"
+        type="text"
+        placeholder="ابحث فوراً في المنهج (مثال: وستفاليا، 55.5، 203، سويسرا، الجيل الخامس، الأوكتاجون، ليبمان)..."
+        class="w-full pr-11 pl-24 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 focus:border-gold-500 dark:focus:border-gold-400 outline-none shadow-sm text-sm sm:text-base transition"
+      />
+      <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg">🔍</span>
+      <button id="clearSearchBtn" type="button" class="hidden absolute left-3 top-1/2 -translate-y-1/2 px-3 py-1 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold hover:bg-slate-300 dark:hover:bg-slate-600 transition">مسح</button>
+    </div>
+    <div id="searchStatus" class="hidden mb-3 text-xs font-bold text-gold-600 dark:text-gold-400"></div>
+
+    <!-- Navigation Tabs / Pills -->
+    <div class="flex flex-wrap gap-2" id="tabsContainer">
+      <button data-tab="all" class="tab-btn active-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition shadow-sm bg-navy-900 text-white border border-navy-900">الكل (المنهج كاملاً)</button>
+      <button data-tab="axis1" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-gold-500">المحور 1: مفهوم الدولة وأنظمة الحكم</button>
+      <button data-tab="axis2" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-gold-500">المحور 2: الأمن القومي والمجالس</button>
+      <button data-tab="axis3" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-gold-500">المحور 3: الأمن المائي وسد النهضة</button>
+      <button data-tab="axis4" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-gold-500">المحور 4: التحديات وحروب الجيل 5</button>
+      <button data-tab="cheatsheet" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 hover:bg-amber-100">⚡ بنك الأرقام واختبار سريع</button>
+    </div>
+  </section>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-8" id="mainContent">
+
+    <!-- ============================================================ -->
+    <!-- المحور الأول: مفهوم الدولة وأنظمة الحكم -->
+    <!-- ============================================================ -->
+    <section data-axis="axis1" class="section-block space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-gold-500 pb-2">
+        <div>
+          <span class="text-xs font-bold text-gold-600 dark:text-gold-400">المحور الأول</span>
+          <h2 class="text-xl sm:text-2xl font-black text-navy-900 dark:text-white">مفهوم الدولة وأنظمة الحكم</h2>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-navy-100 dark:bg-navy-800 text-navy-900 dark:text-slate-200">لواء أح د. مهندس / جمال عبد الرازق</span>
+      </div>
+
+      <!-- 1.1 تعريف الدولة ومعاهدة وستفاليا -->
+      <article class="card-box bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden" data-sec-id="a1-1">
+        <div class="p-4 flex items-center justify-between gap-3 cursor-pointer acc-header bg-slate-50/70 dark:bg-slate-800/50">
+          <div class="flex items-center gap-2.5">
+            <span class="acc-arrow text-gold-600 font-bold transition-transform">▼</span>
+            <h3 class="font-extrabold text-base sm:text-lg text-navy-900 dark:text-white">1. تعريف الدولة ومعاهدة وستفاليا (1648)</h3>
+          </div>
+          <button type="button" class="rev-btn no-print px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition" data-sec="a1-1">تمت المراجعة ✓</button>
+        </div>
+        <div class="acc-body p-4 sm:p-5 space-y-3 text-sm sm:text-base leading-relaxed">
+          <div class="p-3.5 rounded-xl bg-navy-50 dark:bg-navy-950/60 border-r-4 border-navy-900 dark:border-gold-400">
+            <strong>تعريف الدولة:</strong> هي كيان سياسي منظم يضم شعباً يقيم على إقليم جغرافي محدد ويخضع لسلطة مركزية تتمتع بالسيادة، ويكون معترفاً بها دولياً.
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border-r-4 border-gold-500">
+            <strong>معاهدة وستفاليا (1648):</strong> أنهت <strong>حرب الثلاثين عاماً (1618–1648)</strong> في الإمبراطورية الرومانية المقدسة، و<strong>حرب الثمانين عاماً (1568–1648)</strong> بين إسبانيا وهولندا؛ وضعت حداً للحروب الدينية الكبرى في أوروبا وأسست لمفهوم <strong>سيادة الدول والنظام الدولي الحديث</strong>.
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.2 أركان ومكونات الدولة -->
+      <article class="card-box bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden" data-sec-id="a1-2">
+        <div class="p-4 flex items-center justify-between gap-3 cursor-pointer acc-header bg-slate-50/70 dark:bg-slate-800/50">
+          <div class="flex items-center gap-2.5">
+            <span class="acc-arrow text-gold-600 font-bold transition-transform">▼</span>
+            <h3 class="font-extrabold text-base sm:text-lg text-navy-900 dark:text-white">2. أركان ومكونات الدولة الأساسية وعناصر الإقليم</h3>
+          </div>
+          <button type="button" class="rev-btn no-print px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition" data-sec="a1-2">تمت المراجعة ✓</button>
+        </div>
+        <div class="acc-body p-4 sm:p-5 space-y-4 text-sm sm:text-base leading-relaxed">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+              <h4 class="font-bold text-navy-900 dark:text-gold-400 mb-1">1) الشعب</h4>
+              <p class="text-sm">مجموعة الأفراد المقيمين بشكل دائم في الدولة والخاضعين لقوانينها ورابطة المواطنة، بغض النظر عن الاختلافات العرقية أو الدينية أو اللغوية.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+              <h4 class="font-bold text-navy-900 dark:text-gold-400 mb-1">2) الحكومة (السلطة)</h4>
+              <p class="text-sm">السلطة السياسية المنظمة التي تدير شؤون الدولة وتسن القوانين وتنفذها، وتشمل: <strong>التشريعية، التنفيذية، والقضائية</strong>.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+              <h4 class="font-bold text-navy-900 dark:text-gold-400 mb-1">3) السيادة والاعتراف الدولي</h4>
+              <p class="text-sm">السلطة العليا والمستقلة داخلياً وخارجياً دون خضوع لدولة أخرى. ويُضاف <strong>الاعتراف الدولي</strong> كعنصر مكمل للنظام السياسي والشعب والإقليم.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+              <h4 class="font-bold text-navy-900 dark:text-gold-400 mb-1">4) الإقليم (الأهمية القانونية والسياسية)</h4>
+              <p class="text-sm">الرقعة الجغرافية التي تمارس عليها الدولة سيادتها منفردة. أهميته: <strong>نطاق السيادة</strong>، <strong>أصل الاختصاص</strong>، و<strong>الاستقلال</strong> (منع التدخل الأجنبي).</p>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-navy-50 dark:bg-navy-950/60 border border-navy-200 dark:border-navy-800">
+            <h4 class="font-bold text-navy-900 dark:text-gold-400 mb-2">عناصر إقليم الدولة الثلاثة:</h4>
+            <ul class="list-disc pr-5 space-y-1 text-sm">
+              <li><strong>الإقليم الأرضي:</strong> الجزء البري المحدد بالحدود السياسية، ويشمل التربة وباطن الأرض والجبال والأنهار والبحيرات الداخلية.</li>
+              <li><strong>الإقليم المائي:</strong> المياه الداخلية والمياه الإقليمية الملاصقة للساحل وما تحويه من قاع وثروات.</li>
+              <li><strong>الإقليم الجوي:</strong> طبقة الهواء الفضائية التي تعلو الإقليمين الأرضي والمائي حتى حدود الفضاء الخارجي.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.3 تصنيفات الدول -->
+      <article class="card-box bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden" data-sec-id="a1-3">
+        <div class="p-4 flex items-center justify-between gap-3 cursor-pointer acc-header bg-slate-50/70 dark:bg-slate-800/50">
+          <div class="flex items-center gap-2.5">
+            <span class="acc-arrow text-gold-600 font-bold transition-transform">▼</span>
+            <h3 class="font-extrabold text-base sm:text-lg text-navy-900 dark:text-white">3. تصنيفات الدول (حسب التطور وحسب السيادة)</h3>
+          </div>
+          <button type="button" class="rev-btn no-print px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition" data-sec="a1-3">تمت المراجعة ✓</button>
+        </div>
+        <div class="acc-body p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm leading-relaxed">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+            <h4 class="font-extrabold text-navy-900 dark:text-gold-400">أولاً: حسب التطور والاستقرار</h4>
+            <ul class="list-disc pr-5 space-y-1.5">
+              <li><strong>دول متقدمة:</strong> ذات سيادة، جودة حياة عالية، اقتصاد متطور، بنية تحتية تكنولوجية، تعليم ورعاية صحية عالية، ناتج قومي ودخل فرد عالٍ، واستقرار سياسي.</li>
+              <li><strong>دول نامية:</strong> ما زالت في طريقها للنمو الاقتصادي والاجتماعي (في طور التحسن والتطور).</li>
+              <li><strong>دول هشة (فاشلة):</strong> فقدت القدرة على أداء وظائفها الأساسية (الأمن، الخدمات العامة، السيطرة على أراضيها)، ضعف الحوكمة، تفشي العنف، والاعتماد الكامل على المساعدات الخارجية.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+            <h4 class="font-extrabold text-navy-900 dark:text-gold-400">ثانياً: حسب درجة السيادة</h4>
+            <ul class="list-disc pr-5 space-y-1.5">
+              <li><strong>دول كاملة السيادة:</strong> تباشر شؤونها الداخلية والخارجية باستقلال تام دون هيمنة خارجية، وتنظم علاقاتها الخارجية وفق <strong>مبدأ المساواة</strong>.</li>
+              <li><strong>دول ناقصة السيادة:</strong> تخضع في سيادتها الداخلية أو الخارجية أو كليهما لإشراف أو مشاركة دولة أجنبية أو منظمة دولية.</li>
+              <li><strong>أمثلة على دول ناقصة السيادة:</strong> <strong>فلسطين، لبنان، العراق (مرحلة ما بعد 2003)، وكوسوفو</strong> (أعلنت استقلالها عن صربيا ولم تعترف بها بعض الدول الكبرى).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.4 جدول مقارنة أنظمة الحكم -->
+      <article class="card-box bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden" data-sec-id="a1-4">
+        <div class="p-4 flex items-center justify-between gap-3 cursor-pointer acc-header bg-slate-50/70 dark:bg-slate-800/50">
+          <div class="flex items-center gap-2.5">
+            <span class="acc-arrow text-gold-600 font-bold transition-transform">▼</span>
+            <h3 class="font-extrabold text-base sm:text-lg text-navy-900 dark:text-white">4. مقارنة شاملة لأنظمة الحكم في العالم (ونظام الحكم في مصر)</h3>
+          </div>
+          <button type="button" class="rev-btn no-print px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition" data-sec="a1-4">تمت المراجعة ✓</button>
+        </div>
+        <div class="acc-body p-4 sm:p-5 space-y-4">
+          <p class="text-sm text-slate-600 dark:text-slate-300">معلومة هامة: تتبع نحو <strong>43 دولة</strong> حول العالم نظام الحكم الملكي بأنواعه الثلاثة.</p>
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-navy-900 text-white">
+                <tr>
+                  <th class="p-3 font-bold w-1/5">نظام الحكم</th>
+                  <th class="p-3 font-bold w-1/2">الخصائص والعلاقة بين السلطات</th>
+                  <th class="p-3 font-bold w-3/10">أبرز الأمثلة</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                  <td class="p-3 font-bold text-navy-900 dark:text-gold-400">الملكية المطلقة</td>
+                  <td class="p-3">الملك يحكم بسلطة مطلقة وراثية على جميع مؤسسات الدولة بلا مساءلة أو تقييد.</td>
+                  <td class="p-3">السعودية، الفاتيكان، سلطنة عُمان، بروناي.</td>
+                </tr>
+                <tr class="bg-slate-50/60 dark:bg-slate-800/30 hover:bg-slate-100/60 dark:hover:bg-slate-800/60">
+                  <td class="p-3 font-bold text-navy-900 dark:text-gold-400">الملكية البرلمانية</td>
+                  <td class="p-3">الملك <strong>يسود ولا يحكم</strong> (دور رمزي وضامن للدستور)، والحكومة منبثقة من البرلمان ومسؤولة أمامه.</td>
+                  <td class="p-3">بريطانيا، إسبانيا، هولندا، الدنمارك، السويد.</td>
+                </tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                  <td class="p-3 font-bold text-navy-900 dark:text-gold-400">الملكية الدستورية</td>
+                  <td class="p-3">الملك يحكم بصلاحيات تقديرية أوسع ولكن بحدود يضعها الدستور، وتستند إلى <strong>الشرعية التاريخية</strong>.</td>
+                  <td class="p-3">المغرب، البحرين، الكويت، الأردن.</td>
+                </tr>
+                <tr class="bg-slate-50/60 dark:bg-slate-800/30 hover:bg-slate-100/60 dark:hover:bg-slate-800/60">
+                  <td class="p-3 font-bold text-navy-900 dark:text-gold-400">نظام الحزب الواحد</td>
+                  <td class="p-3">مرتبط بالحكم الشمولي (لا معارضة ولا ديمقراطية)، تجرى انتخابات منتظمة دون فرصة لفوز حزب آخر.</td>
+                  <td class="p-3">تاريخياً بين الحربين: موسوليني (إيطاليا)، ستالين (الاتحاد السوفيتي)، هتلر (ألمانيا).</td>
+                </tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                  <td class="p-3 font-bold text-navy-900 dark:text-gold-400">الجمهوري الرئاسي</td>
+                  <td class="p-3">فصل صارم بين السلطات؛ الرئيس يقود السلطة التنفيذية، ولا يملك البرلمان إسقاط الحكومة ولا تملك حله.</td>
+                  <td class="p-3">الولايات المتحدة الأمريكية (منذ <strong>1787</strong>).</td>
+                </tr>
+                <tr class="bg-slate-50/60 dark:bg-slate-800/30 hover:bg-slate-100/60 dark:hover:bg-slate-800/60">
+                  <td class="p-3 font-bold text-navy-900 dark:text-gold-400">الجمهوري البرلماني</td>
+                  <td class="p-3">فصل مرن وتعاون؛ الرئيس يسود ولا يحكم (شرفي)، ورئيس الوزراء يحكم وحكومته مسؤولة أمام البرلمان ولها حق حله.</td>
+                  <td class="p-3">ألمانيا، النرويج، اليابان، الهند، كندا، إسرائيل.</td>
+                </tr>
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                  <td class="p-3 font-bold text-navy-900 dark:text-gold-400">شبه الرئاسي (المختلط)</td>
+                  <td class="p-3">يجمع بين الرئاسي والبرلماني؛ رئيس منتخب مباشرة بصلاحيات واسعة، وحكومة تنبثق من البرلمان ومسؤولة أمامه وأمام الرئيس.</td>
+                  <td class="p-3"><strong>مصر</strong>، فرنسا (منذ دستور <strong>1958</strong>)، أيرلندا، النمسا، فنلندا.</td>
+                </tr>
+                <tr class="bg-slate-50/60 dark:bg-slate-800/30 hover:bg-slate-100/60 dark:hover:bg-slate-800/60">
+                  <td class="p-3 font-bold text-navy-900 dark:text-gold-400">النظام المجلسي</td>
+                  <td class="p-3">السلطة التنفيذية لجنة تابعة وخاضعة للسلطة التشريعية ولا حق لها في حل البرلمان أو تأجيل اجتماعاته.</td>
+                  <td class="p-3"><strong>سويسرا</strong> (الوحيدة في الديمقراطيات الغربية).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border-r-4 border-emerald-600 text-sm">
+            <strong>نظام الحكم في مصر (شبه رئاسي):</strong>
+            <strong>رئيس الجمهورية</strong> يمتلك صلاحيات تنفيذية وهو القائد الأعلى للقوات المسلحة ويعيّن رئيس الوزراء؛
+            <strong>رئيس مجلس الوزراء</strong> يدير شؤون الحكومة ومسؤول أمام البرلمان؛
+            <strong>البرلمان</strong> له دور رقابي وتشريعي ويمكنه سحب الثقة من الحكومة.
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- المحور الثاني: الأمن القومي (الركائز والمحددات والمجالس) -->
+    <!-- ============================================================ -->
+    <section data-axis="axis2" class="section-block space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-gold-500 pb-2">
+        <div>
+          <span class="text-xs font-bold text-gold-600 dark:text-gold-400">المحور الثاني</span>
+          <h2 class="text-xl sm:text-2xl font-black text-navy-900 dark:text-white">الأمن القومي: الركائز، المحددات، الدوائر، والمجالس</h2>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-navy-100 dark:bg-navy-800 text-navy-900 dark:text-slate-200">عميد د. هيثم الطواجني + لواء د. جمال + لواء د. حسام</span>
+      </div>
+
+      <!-- 2.1 نشأة وتعريف ومراحل تطور الأمن القومي -->
+      <article class="card-box bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden" data-sec-id="a2-1">
+        <div class="p-4 flex items-center justify-between gap-3 cursor-pointer acc-header bg-slate-50/70 dark:bg-slate-800/50">
+          <div class="flex items-center gap-2.5">
+            <span class="acc-arrow text-gold-600 font-bold transition-transform">▼</span>
+            <h3 class="font-extrabold text-base sm:text-lg text-navy-900 dark:text-white">1. نشأة وتعريف الأمن القومي ومراحل تطوره (4 مراحل)</h3>
+          </div>
+          <button type="button" class="rev-btn no-print px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition" data-sec="a2-1">تمت المراجعة ✓</button>
+        </div>
+        <div class="acc-body p-4 sm:p-5 space-y-3 text-sm sm:text-base leading-relaxed">
+          <ul class="list-disc pr-5 space-y-1.5 text-sm">
+            <li>ظهر المصطلح في <strong>القرن الـ16</strong> مع نشأة الدول القومية في أوروبا.</li>
+            <li>أول من وضع تعريفاً: العالم الأمريكي <strong>والتر ليبمان (والتر ليمان) عام 1943</strong>: «قدرة الدولة على حماية قيمها الداخلية من التهديدات الخارجية...».</li>
+            <li><strong>التعريف الشامل الحديث:</strong> القدرة على توفير أكبر قدر من الحماية والاستقرار لتحقيق التنمية الشاملة في كافة المجالات (السياسية، الاقتصادية، الاجتماعية، الأيديولوجية، العسكرية، البيئية، المعلوماتية/التكنولوجية) ضد كافة التهديدات الداخلية والخارجية الإقليمية والعالمية لتحقيق الأهداف القومية.</li>
+          </ul>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+              <div class="font-extrabold text-gold-600 dark:text-gold-400">المرحلة الأولى</div>
+              <div class="font-bold">ما قبل الحرب العالمية الثانية</div>
+              <p class="text-slate-600 dark:text-slate-300 mt-1">تركيز عسكري تقليدي فقط.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+              <div class="font-extrabold text-gold-600 dark:text-gold-400">المرحلة الثانية</div>
+              <div class="font-bold">بعد الحرب العالمية الثانية</div>
+              <p class="text-slate-600 dark:text-slate-300 mt-1">توسع المفهوم لظهور أسلحة جديدة كالقنابل الذرية والاستعداد العسكري المستمر.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+              <div class="font-extrabold text-gold-600 dark:text-gold-400">المرحلة الثالثة</div>
+              <div class="font-bold">فترة الثمانينيات</div>
+              <p class="text-slate-600 dark:text-slate-300 mt-1">إعادة النظر وظهور مقاربات الاعتماد المتبادل والسياسة الاقتصادية الدولية.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+              <div class="font-extrabold text-gold-600 dark:text-gold-400">المرحلة الرابعة</div>
+              <div class="font-bold">ما بعد الحرب الباردة</div>
+              <p class="text-slate-600 dark:text-slate-300 mt-1">مفهوم متعدد الأبعاد وشامل (عسكري، سياسي، اقتصادي، اجتماعي، بيئي).</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2.2 خصائص الأمن القومي والعوامل المؤثرة -->
+      <article class="card-box bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden" data-sec-id="a2-2">
+        <div class="p-4 flex items-center justify-between gap-3 cursor-pointer acc-header bg-slate-50/70 dark:bg-slate-800/50">
+          <div class="flex items-center gap-2.5">
+            <span class="acc-arrow text-gold-600 font-bold transition-transform">▼</span>
+            <h3 class="font-extrabold text-base sm:text-lg text-navy-900 dark:text-white">2. خصائص الأمن القومي والعوامل المؤثرة عليه</h3>
+          </div>
+          <button type="button" class="rev-btn no-print px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition" data-sec="a2-2">تمت المراجعة ✓</button>
+        </div>
+        <div class="acc-body p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-2 gap-4 text-sm leading-relaxed">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+            <h4 class="font-extrabold text-navy-900 dark:text-gold-400">خصائص الأمن القومي</h4>
+            <ul class="list-disc pr-5 space-y-1.5">
+              <li><strong>غير مطلق:</strong> لا توجد دولة تحقق أمناً 100% (مثال: تدمير برجي التجارة العالمية بأمريكا سبتمبر 2001).</li>
+              <li><strong>نسبي:</strong> يختلف من دولة لأخرى حسب المصالح (القواعد العسكرية الأجنبية قد تكون أمناً لدولة وتهديداً لأخرى).</li>
+              <li><strong>ديناميكي (متفاعل):</strong> لا توجد صداقات دائمة ولا عداءات دائمة بل <strong>مصالح دائمة</strong>.</li>
+              <li><strong>خصائص إضافية:</strong> <strong>التكامل</strong> (لا يتجزأ)، <strong>المرونة</strong>، <strong>الشمول</strong>، <strong>مركب</strong> (داخلي وخارجي/نظري وعملي)، <strong>التنوع</strong>، و<strong>الثبات</strong> (ثوابت وقيم جوهرية لا تُمس).</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2">
+            <h4 class="font-extrabold text-navy-900 dark:text-gold-400">العوامل المؤثرة على مفهوم الأمن القومي</h4>
+            <ul class="list-disc pr-5 space-y-1.5">
+              <li><strong>التاريخي:</strong> الدول الناشئة بالسلاح دائمة العداء مع جيرانها (<strong>إسرائيل</strong>)؛ الدول التي عانت من الاحتلال حساسة تجاه القوى الأجنبية؛ الدول التي لم تتعرض لغزوات حساسيتها أقل (<strong>الدول الإسكندنافية</strong>).</li>
+              <li><strong>الجغرافي:</strong> الدول البحرية أعمق علاقات من الدول الحبيسة، وكثرة الجيران تعقد الترتيبات الأمنية.</li>
+              <li><strong>المساحة والموارد والسكان:</strong> المساحة الصغيرة تتبنى <strong>استراتيجية هجومية</strong>؛ المساحة الكبيرة قليلة السكان غنية الموارد <strong>مطمع للآخرين</strong>؛ الكبيرة كثيفة السكان قليلة الموارد <strong>طاردة للسكان</strong>.</li>
+              <li><strong>الاختلاف الحضاري والتباين المعرفي:</strong> عدم التجانس العرقي/اللغوي/الديني يهدد الأمن (أمثلة: <strong>الأكراد في العراق، جنوب السودان، إقليم الباسك في إسبانيا</strong>).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2.3 معادلات الأمن القومي الـ 4 -->
+      <article class="card-box bg-white dark:bg-slate-900 rounded-2xl border-2 border-gold-500/60 shadow-sm overflow-hidden" data-sec-id="a2-3">
+        <div class="p-4 flex items-center justify-between gap-3 cursor-pointer acc-header bg-amber-50/70 dark:bg-amber-950/30">
+          <div class="flex items-center gap-2.5">
+            <span class="acc-arrow text-gold-600 font-bold transition-transform">▼</span>
+            <h3 class="font-extrabold text-base sm:text-lg text-navy-900 dark:text-gold-400">3. معادلات الأمن القومي الأربعة (هام جداً في الامتحان)</h3>
+          </div>
+          <button type="button" class="rev-btn no-print px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition" data-sec="a2-3">تمت المراجعة ✓</button>
+        </div>
+        <div class="acc-body p-4 sm:p-5">
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-navy-900 text-white">
+                <tr>
+                  <th class="p-3 font-bold">#</th>
+                  <th class="p-3 font-bold">المعادلة (الاحتياجات + الحريات)</th>
+                  <th class="p-3 font-bold">النتيجة على الاستقرار</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                <tr class="bg-emerald-50/60 dark:bg-emerald-950/20">
+                  <td class="p-3 font-bold">1</td>
+                  <td class="p-3 font-semibold">توفير الاحتياجات + كفالة حريات</td>
+                  <td class="p-3 font-extrabold text-emerald-700 dark:text-emerald-400">تحقيق استقرار حقيقي</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">2</td>
+                  <td class="p-3 font-semibold">توفير الاحتياجات + عدم كفالة حريات</td>
+                  <td class="p-3 font-extrabold text-amber-700 dark:text-amber-400">عدم استقرار يطالب بالحريات</td>
+                </tr>
+                <tr class="bg-slate-50/60 dark:bg-slate-800/30">
+                  <td class="p-3 font-bold">3</td>
+                  <td class="p-3 font-semibold">عدم توفير الاحتياجات + كفالة حريات</td>
+                  <td class="p-3 font-extrabold text-orange-700 dark:text-orange-400">عدم استقرار يطالب بالاحتياجات</td>
+                </tr>
+                <tr class="bg-rose-50/60 dark:bg-rose-950/20">
+                  <td class="p-3 font-bold">4</td>
+                  <td class="p-3 font-semibold">عدم توفير الاحتياجات + عدم كفالة حريات</td>
+                  <td class="p-3 font-extrabold text-rose-700 dark:text-rose-400">استقرار ظاهري ينهار في أي لحظة</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2.4 دوائر ونطاقات الأمن القومي المصري -->
+      <article class="card-box bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden" data-sec-id="a2-4">
+        <div class="p-4 flex items-center justify-between gap-3 cursor-pointer acc-header bg-slate-50/70 dark:bg-slate-800/50">
+          <div class="flex items-center gap-2.5">
+            <span class="acc-arrow text-gold-600 font-bold transition-transform">▼</span>
+            <h3 class="font-extrabold text-base sm:text-lg text-navy-900 dark:text-white">4. دوائر ونطاقات الأمن القومي المصري (6 نطاقات)</h3>
+          </div>
+          <button type="button" class="rev-btn no-print px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition" data-sec="a2-4">تمت المراجعة ✓</button>
+        </div>
+        <div class="acc-body p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+          <div class="p-3.5 rounded-xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900">
+            <h4 class="font-extrabold text-rose-800 dark:text-rose-400 mb-1">1) الدائرة الداخلية (الأخطر والأهم)</h4>
+            <p class="text-xs sm:text-sm">أراضي الدولة والقوة البشرية. أبرز تهديداتها: الإرهاب، الفتنة الطائفية، المخدرات، تهريب الأسلحة، الاعتصام وقطع الطرق، انشقاق الكتل السياسية، المطالب الفئوية غير المسؤولة.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <h4 class="font-extrabold text-navy-900 dark:text-gold-400 mb-1">2) نطاق الأمن المباشر (الحدود الآمنة)</h4>
+            <p class="text-xs sm:text-sm">دول الحدود المشتركة: <strong>فلسطين، ليبيا، السودان</strong> (وقد تدخل قبرص، السعودية، الأردن).</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <h4 class="font-extrabold text-navy-900 dark:text-gold-400 mb-1">3) نطاق الأمن الإقليمي</h4>
+            <p class="text-xs sm:text-sm">باقي الدول العربية ودول حوض النيل. (الأبعاد الخارجية لمصر: عربي، إسلامي، أفريقي، نيلي، متوسطي، ومسيحي).</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <h4 class="font-extrabold text-navy-900 dark:text-gold-400 mb-1">4) حزام الأمن للنطاق الإقليمي</h4>
+            <p class="text-xs sm:text-sm">دول لها حدود مع النطاق الإقليمي وتؤثر فيه: <strong>تركيا، إيران، إثيوبيا</strong>، وعدد من الدول الأفريقية.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <h4 class="font-extrabold text-navy-900 dark:text-gold-400 mb-1">5) نطاق الأمن العالمي (قوى كبرى)</h4>
+            <p class="text-xs sm:text-sm">أوروبا: <strong>فرنسا، ألمانيا، المملكة المتحدة، روسيا الاتحادية</strong>. آسيا: <strong>الصين، اليابان، الهند</strong> (مصادر سلاح وتكنولوجيا وتوازن).</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <h4 class="font-extrabold text-navy-900 dark:text-gold-400 mb-1">6) نطاق الأمن العالمي (دول عظمى)</h4>
+            <p class="text-xs sm:text-sm"><strong>الولايات المتحدة الأمريكية</strong> (دعم العلاقات مع الحفاظ على حرية الإرادة وتجنب التحالفات).</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2.5 الركائز والمجالات والمحددات والوسائل -->
+      <article class="card-box bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden" data-sec-id="a2-5">
+        <div class="p-4 flex items-center justify-between gap-3 cursor-pointer acc-header bg-slate-50/70 dark:bg-slate-800/50">
+          <div class="flex items-center gap-2.5">
+            <span class="acc-arrow text-gold-600 font-bold transition-transform">▼</span>
+            <h3 class="font-extrabold text-base sm:text-lg text-navy-900 dark:text-white">5. الركائز (الأوكتاجون)، المجالات الثمانية، المحددات، والوسائل</h3>
+          </div>
+          <button type="button" class="rev-btn no-print px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition" data-sec="a2-5">تمت المراجعة ✓</button>
+        </div>
+        <div class="acc-body p-4 sm:p-5 space-y-3 text-sm leading-relaxed">
+          <div class="p-3.5 rounded-xl bg-navy-50 dark:bg-navy-950/60 border-r-4 border-gold-500">
+            <strong>مركز القيادة الاستراتيجية (الأوكتاجون المصري):</strong> كلمة يونانية تعني <strong>الشكل المثمن الأضلاع</strong>، يتكون من <strong>8 مبانٍ خارجية رئيسية</strong>، يُعد <strong>الرابع عالمياً</strong> والأضخم في الشرق الأوسط وأفريقيا، ويجمع تصميمه بين الحضارة المصرية القديمة والعمارة الإسلامية.
+          </div>
+          <ul class="list-disc pr-5 space-y-1.5">
+            <li><strong>الركائز الأساسية:</strong> العسكرية والأمنية، الاقتصادية، السياسية والدبلوماسية، الاجتماعية والثقافية (حماية الهوية؛ تجربة الطفلة <strong>ميار عثمان</strong>)، التكنولوجية والمعلوماتية، البيئية والمائية. (وركائز إضافية: الإدراك والوعي، المشروعات القومية، تنمية قوى الدولة الشاملة، سيناريوهات الأزمات).</li>
+            <li><strong>المجالات الثمانية:</strong> السياسي، الاقتصادي (التوازن بين: الإنتاج والاستهلاك، الادخار والاستثمار، الاستيراد والتصدير)، <strong>العسكري (أكثر المجالات فاعلية ولا يُسمح بضعفه أبداً)</strong>، الاجتماعي، الأيديولوجي، البيئي، الجيوبوليتيكي (استغلال الحقائق الجغرافية سياسياً)، والمعلوماتي (Cyberspace).</li>
+            <li><strong>المحددات:</strong> <strong>داخلية</strong> (البيئة الداخلية، الموقع الاستراتيجي وقناة السويس، القوة البشرية والوحدة الوطنية، السياسي، العسكري، الثقافي والتاريخي والإرادة المصرية، الاقتصادي) و<strong>خارجية</strong> (البيئة الدولية، العلاقات الدولية، البيئة الإقليمية، النظام الدولي).</li>
+            <li><strong>وسائل تحقيق الأمن القومي:</strong> مراكز البحوث العلمية المتخصصة، <strong>أجهزة الأمن والمخابرات (العمود الفقري)</strong>، مجالس الأمن القومي (استشارية/خبير)، و<strong>القوات المسلحة (الدرع الواقي)</strong>.</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- 2.6 مقارنة مجلس الدفاع الوطني vs مجلس الأمن القومي -->
+      <article class="card-box bg-white dark:bg-slate-900 rounded-2xl border-2 border-navy-700/40 dark:border-gold-500/40 shadow-sm overflow-hidden" data-sec-id="a2-6">
+        <div class="p-4 flex items-center justify-between gap-3 cursor-pointer acc-header bg-slate-50/70 dark:bg-slate-800/50">
+          <div class="flex items-center gap-2.5">
+            <span class="acc-arrow text-gold-600 font-bold transition-transform">▼</span>
+            <h3 class="font-extrabold text-base sm:text-lg text-navy-900 dark:text-white">6. مقارنة: مجلس الدفاع الوطني vs مجلس الأمن القومي (دستور 2014 - مادة 203)</h3>
+          </div>
+          <button type="button" class="rev-btn no-print px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition" data-sec="a2-6">تمت المراجعة ✓</button>
+        </div>
+        <div class="acc-body p-4 sm:p-5">
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-navy-900 text-white">
+                <tr>
+                  <th class="p-3 font-bold w-1/5">وجه المقارنة</th>
+                  <th class="p-3 font-bold w-2/5">مجلس الدفاع الوطني</th>
+                  <th class="p-3 font-bold w-2/5">مجلس الأمن القومي</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                <tr>
+                  <td class="p-3 font-bold text-navy-900 dark:text-gold-400">عدد الأعضاء</td>
+                  <td class="p-3"><strong>14 عضواً</strong> برئاسة رئيس الجمهورية.</td>
+                  <td class="p-3"><strong>13 عضواً</strong> برئاسة رئيس الجمهورية.</td>
+                </tr>
+                <tr class="bg-slate-50/60 dark:bg-slate-800/30">
+                  <td class="p-3 font-bold text-navy-900 dark:text-gold-400">التشكيل</td>
+                  <td class="p-3 text-xs sm:text-sm">رئيس الجمهورية، رئيس الوزراء، رئيس النواب، وزراء (الدفاع، الخارجية، الداخلية، المالية)، رئيس المخابرات العامة، رئيس الأركان، قادة (البحرية، الجوية، الدفاع الجوي)، رئيس هيئة العمليات، مدير المخابرات الحربية.</td>
+                  <td class="p-3 text-xs sm:text-sm">رئيس الجمهورية، رئيس الوزراء، رئيس النواب، وزراء (الدفاع، الخارجية، الداخلية، المالية، العدل، الصحة، الاتصالات، التعليم)، رئيس المخابرات العامة، رئيس لجنة الدفاع والأمن القومي بالنواب.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold text-navy-900 dark:text-gold-400">المهام الرئيسية</td>
+                  <td class="p-3">تأمين البلاد، مناقشة موازنة القوات المسلحة (<strong>تُدرج رقماً واحداً</strong>)، إبداء الرأي في قوانين القوات المسلحة.</td>
+                  <td class="p-3">إقرار استراتيجيات الأمن، مواجهة الكوارث والأزمات، تحديد مصادر الأخطار داخلياً وخارجياً.</td>
+                </tr>
+                <tr class="bg-slate-50/60 dark:bg-slate-800/30">
+                  <td class="p-3 font-bold text-navy-900 dark:text-gold-400">قواعد الانعقاد</td>
+                  <td class="p-3">دورياً كل <strong>3 أشهر</strong> أو طارئ عند الضرورة.</td>
+                  <td class="p-3">دورياً كل <strong>3 أشهر</strong> بحد أدنى، أو طارئ، وفي حالة الحرب أو الكوارث يكون في <strong>حالة انعقاد مستمر</strong>.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold text-navy-900 dark:text-gold-400">النصاب والسرية والتصويت</td>
+                  <td class="p-3">النصاب: <strong>12 عضواً على الأقل</strong>. الجلسات سرية. التصويت بأغلبية الحاضرين وعند التساوي <strong>يرجح جانب الرئيس</strong>.</td>
+                  <td class="p-3">النصاب: <strong>أغلبية الأعضاء</strong>. المداولات سرية. تصدر القرارات <strong>بالأغلبية</strong>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- المحور الثالث: الأمن المائي المصري وحوض النيل وسد النهضة -->
+    <!-- ============================================================ -->
+    <section data-axis="axis3" class="section-block space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-gold-500 pb-2">
+        <div>
+          <span class="text-xs font-bold text-gold-600 dark:text-gold-400">المحور الثالث</span>
+          <h2 class="text-xl sm:text-2xl font-black text-navy-900 dark:text-white">الأمن المائي المصري وحوض النيل وسد النهضة</h2>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-navy-100 dark:bg-navy-800 text-navy-900 dark:text-slate-200">لواء أح د. سمير بدوي</span>
+      </div>
+
+      <!-- 3.1 جغرافية ومياه حوض النيل -->
+      <article class="card-box bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden" data-sec-id="a3-1">
+        <div class="p-4 flex items-center justify-between gap-3 cursor-pointer acc-header bg-slate-50/70 dark:bg-slate-800/50">
+          <div class="flex items-center gap-2.5">
+            <span class="acc-arrow text-gold-600 font-bold transition-transform">▼</span>
+            <h3 class="font-extrabold text-base sm:text-lg text-navy-900 dark:text-white">1. جغرافية ومياه حوض النيل والأحواض الرئيسية</h3>
+          </div>
+          <button type="button" class="rev-btn no-print px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition" data-sec="a3-1">تمت المراجعة ✓</button>
+        </div>
+        <div class="acc-body p-4 sm:p-5 space-y-3 text-sm leading-relaxed">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800">
+              <div class="text-lg font-black text-sky-700 dark:text-sky-300">6835 كم</div>
+              <div class="text-xs font-semibold">طول نهر النيل</div>
+            </div>
+            <div class="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800">
+              <div class="text-lg font-black text-sky-700 dark:text-sky-300">11 دولة</div>
+              <div class="text-xs font-semibold">2 مصب + 9 منابع</div>
+            </div>
+            <div class="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800">
+              <div class="text-lg font-black text-sky-700 dark:text-sky-300">1660 مليار م³</div>
+              <div class="text-xs font-semibold">الأمطار السنوية على الحوض</div>
+            </div>
+            <div class="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800">
+              <div class="text-lg font-black text-sky-700 dark:text-sky-300">84 مليار م³</div>
+              <div class="text-xs font-semibold">الإيراد عند أسوان (5% فقط)</div>
+            </div>
+          </div>
+          <ul class="list-disc pr-5 space-y-1.5">
+            <li><strong>توزيع الأمطار (1660 مليار م³):</strong> الهضبة الإثيوبية (590 مليار)، بحر الغزال (540 مليار)، الهضبة الاستوائية (530 مليار). وتضيع <strong>95%</strong> فواقد (بخر، تسرب، مستنقعات).</li>
+            <li><strong>الحوض الشرقي (الهضبة الإثيوبية):</strong> يضم إثيوبيا وإريتريا؛ يشارك بـ <strong>85%</strong> من الإيراد (إثيوبيا وحدها <strong>83%</strong>)، والفواقد 13 مليار م³.</li>
+            <li><strong>الحوض الغربي (البحيرات الاستوائية):</strong> يضم كينيا، أوغندا، تنزانيا، رواندا، بوروندي، الكونغو الديمقراطية، وجنوب السودان؛ يشارك بـ <strong>15%</strong> من الإيراد (أوغندا <strong>36%</strong>)، والفواقد 114 مليار م³.</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- 3.2 الاتفاقيات التاريخية ومشروعات أعالي النيل -->
+      <article class="card-box bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden" data-sec-id="a3-2">
+        <div class="p-4 flex items-center justify-between gap-3 cursor-pointer acc-header bg-slate-50/70 dark:bg-slate-800/50">
+          <div class="flex items-center gap-2.5">
+            <span class="acc-arrow text-gold-600 font-bold transition-transform">▼</span>
+            <h3 class="font-extrabold text-base sm:text-lg text-navy-900 dark:text-white">2. الاتفاقيات التاريخية ومشروعات استقطاب الفواقد بجنوب السودان</h3>
+          </div>
+          <button type="button" class="rev-btn no-print px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition" data-sec="a3-2">تمت المراجعة ✓</button>
+        </div>
+        <div class="acc-body p-4 sm:p-5 space-y-3 text-sm leading-relaxed">
+          <ul class="list-disc pr-5 space-y-1.5">
+            <li><strong>اتفاقية 1929 (مصر وبريطانيا نيابة عن دول الهضبة الاستوائية):</strong> تحريم إقامة أي مشروع يؤثر على كمية أو مواعيد المياه دون موافقة مصر، وحق مصر في الرقابة وإجراء البحوث.</li>
+            <li><strong>اتفاقية 1959 (مصر والسودان):</strong> الحقوق المكتسبة قبل السد العالي (48 مليار لمصر، 4 للسودان) + صافي فائدة السد (7.5 لمصر، 14.5 للسودان) = الحصة النهائية عند أسوان: <strong>55.5 مليار م³ لمصر</strong> و<strong>18.5 مليار م³ للسودان</strong> (و10 مليار بخر)، مع تقاسم مشروعات زيادة الإيراد وتوحيد الرؤية.</li>
+            <li><strong>اتفاقية عنتيبي (مايو 2010):</strong> طرحتها دول المنابع بحضور دول الحوض العشرة آنذاك، وأثارت خلافات حول الحقوق التاريخية.</li>
+          </ul>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <h4 class="font-bold text-navy-900 dark:text-gold-400 mb-1.5">مشروعات استقطاب الفواقد بجنوب السودان (إجمالي 18 مليار م³):</h4>
+            <ul class="list-disc pr-5 space-y-1">
+              <li><strong>قناة جونجلي:</strong> مرحلة أولى (4 مليار م³) + مرحلة ثانية (3 مليار م³ بعد خزان ألبرت).</li>
+              <li><strong>قناة مشار:</strong> 4 مليار م³.</li>
+              <li><strong>بحر الغزال:</strong> 7 مليار م³.</li>
+              <li><strong>مشروع الربط الملاحي بين بحيرة فيكتوريا والبحر المتوسط:</strong> للتبادل التجاري، إنشاء موانئ، وزيادة التدفقات بتهذيب المجرى.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3.3 سد النهضة والميزان المائي والسيناريوهات -->
+      <article class="card-box bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden" data-sec-id="a3-3">
+        <div class="p-4 flex items-center justify-between gap-3 cursor-pointer acc-header bg-slate-50/70 dark:bg-slate-800/50">
+          <div class="flex items-center gap-2.5">
+            <span class="acc-arrow text-gold-600 font-bold transition-transform">▼</span>
+            <h3 class="font-extrabold text-base sm:text-lg text-navy-900 dark:text-white">3. سد النهضة الإثيوبي والميزان المائي المصري والسيناريوهات</h3>
+          </div>
+          <button type="button" class="rev-btn no-print px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition" data-sec="a3-3">تمت المراجعة ✓</button>
+        </div>
+        <div class="acc-body p-4 sm:p-5 space-y-4 text-sm leading-relaxed">
+          <div class="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border-r-4 border-gold-500">
+            <strong>سد النهضة الإثيوبي (بدأ 2011):</strong>
+            الغرض: توليد الكهرباء (<strong>6000 ميجاوات</strong>) | النوع: خرساني | الارتفاع: <strong>170 م</strong> | الطول: <strong>1800 م</strong> | سعة التخزين: <strong>74 مليار م³</strong> | الشركة المنفذة: <strong>ساليني الإيطالية</strong> | التكلفة (تقدير 2011): <strong>4.8 مليار دولار</strong> (3 مليار إنشاءات + 1.8 مليار توربينات).
+            <br /><strong>مصادر التمويل:</strong> تمويل ذاتي، تحويلات يهود الفلاشا في إسرائيل، دول وهيئات مانحة، و<strong>الصين (قيمة التوربينات)</strong>.
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-navy-900 text-white">
+                <tr>
+                  <th class="p-3 font-bold">البند في الميزان المائي المصري</th>
+                  <th class="p-3 font-bold">القيمة</th>
+                  <th class="p-3 font-bold">التفاصيل والمؤشرات</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                <tr>
+                  <td class="p-3 font-bold">إجمالي الاحتياجات المائية</td>
+                  <td class="p-3 font-extrabold text-navy-900 dark:text-gold-400">114 مليار م³</td>
+                  <td class="p-3">34 مليار مياه افتراضية مستوردة + 80.25 مليار استخدامات فعلية (منها <strong>61 مليار للزراعة</strong>).</td>
+                </tr>
+                <tr class="bg-slate-50/60 dark:bg-slate-800/30">
+                  <td class="p-3 font-bold">إجمالي الموارد التقليدية</td>
+                  <td class="p-3 font-extrabold text-navy-900 dark:text-gold-400">59.25 مليار م³</td>
+                  <td class="p-3">النيل (55.5) + جوفية عميقة (2.1) + أمطار (1.3) + تحلية (0.35).</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">العجز والفجوة المائية</td>
+                  <td class="p-3 font-extrabold text-rose-600 dark:text-rose-400">55 / 21 مليار م³</td>
+                  <td class="p-3">العجز الكلي 55 مليار (يُسَد بـ 34 مليار مياه افتراضية + <strong>21 مليار فجوة مائية</strong> تُعوض بإعادة استخدام الصرف الزراعي 13 مليار والجوفية الضحلة 7.5 مليار؛ متوقع ارتفاعها لـ <strong>41 مليار بحلول 2035</strong>).</td>
+                </tr>
+                <tr class="bg-slate-50/60 dark:bg-slate-800/30">
+                  <td class="p-3 font-bold">نصيب الفرد والفجوة الغذائية</td>
+                  <td class="p-3 font-extrabold text-navy-900 dark:text-gold-400">600 م³ / سنة</td>
+                  <td class="p-3">متوقع انخفاضه لأقل من <strong>400 م³ بحلول 2050</strong> | نصيب الفرد من الأرض الزراعية: <strong>0.1 فدان</strong> | الفجوة الغذائية: <strong>10 مليار دولار</strong>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 space-y-1.5">
+            <p><strong>الهدف الاستراتيجي:</strong> التحول من <strong>ثقافة الوفرة المائية إلى ثقافة الندرة المائية</strong>.</p>
+            <p><strong>جهود الدولة:</strong> السد العالي وخزان أسوان، مخرات السيول، تبطين الترع، التحول للري الحديث (تنقيط ورش)، استنباط سلالات تتحمل الجفاف والملوحة، معالجة مياه المصارف، تحلية المياه.</p>
+            <p><strong>السيناريوهات المستقبلية الـ 3:</strong>
+              <strong>(1) الأول:</strong> استمرار الوضع الحالي دون استقطاب فواقد.
+              <strong>(2) الثاني (المتوازن):</strong> تنمية أعلى + بعض مشروعات استقطاب الفواقد + انخفاض الزيادة السكانية.
+              <strong>(3) الثالث (المتفائل):</strong> تنفيذ كافة مشروعات استقطاب الفواقد + انخفاض السكان + ارتفاع التنمية.
+            </p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- المحور الرابع: التحديات والتهديدات المعاصرة وحروب الجيل الخامس -->
+    <!-- ============================================================ -->
+    <section data-axis="axis4" class="section-block space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-gold-500 pb-2">
+        <div>
+          <span class="text-xs font-bold text-gold-600 dark:text-gold-400">المحور الرابع</span>
+          <h2 class="text-xl sm:text-2xl font-black text-navy-900 dark:text-white">التحديات والتهديدات المعاصرة وحروب الجيل الخامس</h2>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-navy-100 dark:bg-navy-800 text-navy-900 dark:text-slate-200">لواء د. حسام أنور + لواء د. جمال عبد الرازق</span>
+      </div>
+
+      <!-- 4.1 التنافس الدولي والثورات العربية وملفات التهديد -->
+      <article class="card-box bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden" data-sec-id="a4-1">
+        <div class="p-4 flex items-center justify-between gap-3 cursor-pointer acc-header bg-slate-50/70 dark:bg-slate-800/50">
+          <div class="flex items-center gap-2.5">
+            <span class="acc-arrow text-gold-600 font-bold transition-transform">▼</span>
+            <h3 class="font-extrabold text-base sm:text-lg text-navy-900 dark:text-white">1. التكتلات الدولية، الثورات العربية، وملفات التهديد الرئيسية</h3>
+          </div>
+          <button type="button" class="rev-btn no-print px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition" data-sec="a4-1">تمت المراجعة ✓</button>
+        </div>
+        <div class="acc-body p-4 sm:p-5 space-y-3 text-sm leading-relaxed">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+              <h4 class="font-bold text-navy-900 dark:text-gold-400 mb-1">التنافس الدولي والتكتلات</h4>
+              <p><strong>المعسكر الشرقي:</strong> مجموعة بريكس (BRICS)، منظمة شنغهاي، معاهدة الأمن الجماعي، الآسيان (ASEAN).</p>
+              <p class="mt-1"><strong>المعسكر الغربي:</strong> مجموعة السبع (G7)، حلف الناتو (NATO)، الاتحاد الأوروبي.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+              <h4 class="font-bold text-navy-900 dark:text-gold-400 mb-1">الثورات الشعبية العربية وتداعياتها</h4>
+              <p><strong>المرحلة الأولى:</strong> تونس (17/12/2010)، مصر (25/1/2011)، اليمن، ليبيا، سوريا.</p>
+              <p><strong>المرحلة الثانية:</strong> السودان (12/2018)، الجزائر (2/2019)، لبنان (10/2019).</p>
+              <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">التداعيات: انهيار مؤسسات وتقسيم دول، فوضى وإرهاب، تراجع اقتصادي، هجرة غير شرعية، تدخلات أجنبية.</p>
+            </div>
+          </div>
+          <ul class="list-disc pr-5 space-y-1.5">
+            <li><strong>الإرهاب:</strong> رؤية مصر للقضاء عليه تقوم على الردع القانوني والأمني والقضائي والعسكري + <strong>تنمية سيناء</strong> + محاربة الجهل والتطرف.</li>
+            <li><strong>الملف الإسرائيلي:</strong> مطامع في سيناء؛ موقف مصر: الالتزام بمعاهدة السلام (<strong>كامب ديفيد 1979</strong>) كأول دولة عربية، دعم حل الدولتين على حدود 1967، رفض التهجير، الوساطة للتهدئة بغزة (مؤتمر شرم الشيخ)، وضبط أمن الحدود. (<strong>جادي آيزنكوت:</strong> رئيس الأركان الأسبق 2015–2019، ارتبط بـ <strong>عقيدة الضاحية</strong>، أسس حزب يشار 2025؛ عدد مقاعد الكنيست <strong>120 مقعداً</strong>).</li>
+            <li><strong>الوضع في إثيوبيا:</strong> علاقات متوترة مع جيرانها الستة (إريتريا، جيبوتي، الصومال/أوغادين، كينيا، السودان، وجنوب السودان) وتوتر داخلي (سيطرة تيجراي على مطارات ميكيلي وأكسوم وشيري). مع تحديات باب المندب وترسيم الحدود البحرية.</li>
+            <li><strong>مخطط التقسيم الطائفي لمصر (5 دويلات):</strong> تحت النفوذ اليهودي، نطاق إسرائيل الكبرى، مصر الإسلامية، الدولة المسيحية، ودولة النوبة. والمجابهة بدعم الثقافة الوطنية، قيم المواطنة، الإعلام الوطني، ومكافحة التحريض.</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- 4.2 التهديدات السيبرانية والعولمة -->
+      <article class="card-box bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden" data-sec-id="a4-2">
+        <div class="p-4 flex items-center justify-between gap-3 cursor-pointer acc-header bg-slate-50/70 dark:bg-slate-800/50">
+          <div class="flex items-center gap-2.5">
+            <span class="acc-arrow text-gold-600 font-bold transition-transform">▼</span>
+            <h3 class="font-extrabold text-base sm:text-lg text-navy-900 dark:text-white">2. التهديدات السيبرانية، عطل مايكروسوفت، والعولمة</h3>
+          </div>
+          <button type="button" class="rev-btn no-print px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition" data-sec="a4-2">تمت المراجعة ✓</button>
+        </div>
+        <div class="acc-body p-4 sm:p-5 space-y-3 text-sm leading-relaxed">
+          <ul class="list-disc pr-5 space-y-1.5">
+            <li><strong>أقسام الإنترنت:</strong> <strong>الإنترنت السطحي Surface Web (5%)</strong> مقابل <strong>الإنترنت العميق Deep Web والمظلم Dark Web (95%)</strong>؛ والمظلم جزء من العميق لا يخضع لرقابة وتستخدمه التنظيمات الإرهابية.</li>
+            <li><strong>عطل مايكروسوفت العالمي (13/11/2026):</strong> أربك <strong>74 دولة</strong> و130 ألف أمريكي ومنصات الحكومة اليابانية. الدروس الاستراتيجية: هشاشة البنية التحتية الرقمية، الأخطاء الفنية تضاهي الاختراقات، وضرورة <strong>السيادة الرقمية</strong>.</li>
+            <li><strong>مجابهة التهديدات السيبرانية:</strong> <strong>مستوى الدولة</strong> (هيئات وطنية، تشريعات، تعاون دولي، بنية تحتية) و<strong>مستوى الأفراد</strong> (مضادات فيروسات، تحديث الأنظمة، كلمات مرور قوية، نسخ احتياطي، عدم فتح مواقع مشبوهة، عدم نشر الشائعات).</li>
+            <li><strong>العولمة:</strong> تقليص سيادة الدولة، تحديات أمنية عابرة للحدود، تضرر الاقتصاد المحلي، تقويض الهوية الثقافية؛ وفرصها في فتح الأسواق ونقل التكنولوجيا.</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- 4.3 أجيال الحروب الخمسة والشائعات -->
+      <article class="card-box bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden" data-sec-id="a4-3">
+        <div class="p-4 flex items-center justify-between gap-3 cursor-pointer acc-header bg-slate-50/70 dark:bg-slate-800/50">
+          <div class="flex items-center gap-2.5">
+            <span class="acc-arrow text-gold-600 font-bold transition-transform">▼</span>
+            <h3 class="font-extrabold text-base sm:text-lg text-navy-900 dark:text-white">3. جدول أجيال الحروب الخمسة وإحصاءات الشائعات (2024)</h3>
+          </div>
+          <button type="button" class="rev-btn no-print px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition" data-sec="a4-3">تمت المراجعة ✓</button>
+        </div>
+        <div class="acc-body p-4 sm:p-5 space-y-4 text-sm">
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-navy-900 text-white">
+                <tr>
+                  <th class="p-3 font-bold w-1/5">الجيل</th>
+                  <th class="p-3 font-bold w-1/4">المسمى</th>
+                  <th class="p-3 font-bold">السمات والأدوات</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                <tr><td class="p-2.5 font-bold">الجيل الأول</td><td class="p-2.5 font-semibold">الحرب التقليدية</td><td class="p-2.5">المواجهات المباشرة بين الجيوش النظامية.</td></tr>
+                <tr class="bg-slate-50/60 dark:bg-slate-800/30"><td class="p-2.5 font-bold">الجيل الثاني</td><td class="p-2.5 font-semibold">حرب العصابات</td><td class="p-2.5">القتال غير النظامي وتكتيكات الكر والفر.</td></tr>
+                <tr><td class="p-2.5 font-bold">الجيل الثالث</td><td class="p-2.5 font-semibold">الحرب الوقائية / الاستباقية</td><td class="p-2.5">ضربات استباقية لشل قدرات الخصم قبل هجومه.</td></tr>
+                <tr class="bg-slate-50/60 dark:bg-slate-800/30"><td class="p-2.5 font-bold">الجيل الرابع</td><td class="p-2.5 font-semibold">الحرب غير المتماثلة</td><td class="p-2.5">إضعاف الدول من الداخل وتعدد الفاعلين من غير الدول.</td></tr>
+                <tr class="bg-amber-50/70 dark:bg-amber-950/30"><td class="p-2.5 font-extrabold text-gold-600 dark:text-gold-400">الجيل الخامس (5GW)</td><td class="p-2.5 font-extrabold">حرب المعلومات والإدراك</td><td class="p-2.5">الحرب السيبرانية، الهندسة الاجتماعية والتضليل الإعلامي، الذكاء الاصطناعي والأنظمة المستقلة، العمليات النفسية، تلاشي حدود ساحة المعركة، تعدد الفاعلين، والجمع بين القوة التقليدية وغير التقليدية.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="p-3.5 rounded-xl bg-rose-50/60 dark:bg-rose-950/20 border-r-4 border-rose-500">
+            <strong>إحصاءات الشائعات (المركز الإعلامي لمجلس الوزراء 2024):</strong>
+            تصدّر عام 2024 بنسبة <strong>16.2%</strong> (مقابل 0.8% في 2014). أكثر القطاعات استهدافاً في 2024: <strong>الاقتصاد (19.4%)</strong>، <strong>الصحة (19.4%)</strong>، التعليم (11.3%)، السياحة والآثار (11.3%)، التموين (9.7%)، والزراعة (9.7%).
+          </div>
+        </div>
+      </article>
+
+      <!-- 4.4 المشروعات القومية والتحديات ودور المواطن -->
+      <article class="card-box bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden" data-sec-id="a4-4">
+        <div class="p-4 flex items-center justify-between gap-3 cursor-pointer acc-header bg-slate-50/70 dark:bg-slate-800/50">
+          <div class="flex items-center gap-2.5">
+            <span class="acc-arrow text-gold-600 font-bold transition-transform">▼</span>
+            <h3 class="font-extrabold text-base sm:text-lg text-navy-900 dark:text-white">4. المشروعات القومية، التحديات الاقتصادية والاجتماعية، ودور المواطن</h3>
+          </div>
+          <button type="button" class="rev-btn no-print px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition" data-sec="a4-4">تمت المراجعة ✓</button>
+        </div>
+        <div class="acc-body p-4 sm:p-5 space-y-3 text-sm leading-relaxed">
+          <p><strong>المشروعات القومية الداعمة لصمود الاقتصاد:</strong> استصلاح <strong>4 مليون فدان</strong>، طرق <strong>7000 كم</strong>، الدلتا الجديدة، 8 مطارات، 22 مدينة صناعية، 26 مركزاً سياحياً، 3 محطات كهرباء، محطة الضبعة النووية، العاصمة الجديدة، محور قناة السويس، تنمية سيناء، حياة كريمة، وإطلاق قمر صناعي جديد.</p>
+          <p><strong>التحديات الاقتصادية والاجتماعية والرقمية:</strong> أعباء الدعم وخدمة الدين، الحرب الروسية الأوكرانية، غلق مضيق هرمز، الانفجار السكاني، إدمان الإنترنت والانعزالية، ألعاب الفيديو وأفلام الكرتون الموجهة لتغيير القيم، واستخدام الذكاء الاصطناعي في تزييف الحقائق.</p>
+          <div class="p-3.5 rounded-xl bg-navy-50 dark:bg-navy-950/60 border-r-4 border-navy-900 dark:border-gold-400">
+            <strong>دور المواطن (دورك إيه؟):</strong>
+            <strong>الدين</strong> (التعلم من الأزهر الشريف والكنيسة المصرية)، <strong>التعليم</strong> (التعلم النافع)، <strong>الثقافة</strong> (الاعتزاز بالهوية والقيم)، <strong>العائلة والمجتمع</strong> (نشر التسامح)، <strong>الصحة</strong>، و<strong>العمل</strong> (الإتقان والتطوير).
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- التبويب الخامس: بنك الأرقام السريعة والاختبار الذاتي (Cheat Sheet) -->
+    <!-- ============================================================ -->
+    <section data-axis="cheatsheet" class="section-block space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-gold-500 pb-2">
+        <div>
+          <span class="text-xs font-bold text-gold-600 dark:text-gold-400">مراجعة ليلة الامتحان</span>
+          <h2 class="text-xl sm:text-2xl font-black text-navy-900 dark:text-white">⚡ بنك الأرقام السريعة وبطاقات الاختبار الذاتي</h2>
+        </div>
+      </div>
+
+      <!-- Mini Cheat Sheet Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+        <div class="card-box p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="text-lg font-black text-gold-600 dark:text-gold-400">1648</div>
+          <div class="text-xs font-semibold mt-0.5">معاهدة وستفاليا (سيادة الدول)</div>
+        </div>
+        <div class="card-box p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="text-lg font-black text-gold-600 dark:text-gold-400">1943</div>
+          <div class="text-xs font-semibold mt-0.5">تعريف والتر ليبمان للأمن القومي</div>
+        </div>
+        <div class="card-box p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="text-lg font-black text-gold-600 dark:text-gold-400">43 دولة</div>
+          <div class="text-xs font-semibold mt-0.5">تتبع الحكم الملكي عالمياً</div>
+        </div>
+        <div class="card-box p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="text-lg font-black text-gold-600 dark:text-gold-400">1787 / 1958</div>
+          <div class="text-xs font-semibold mt-0.5">رئاسي أمريكا / مختلط فرنسا</div>
+        </div>
+        <div class="card-box p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="text-lg font-black text-gold-600 dark:text-gold-400">14 / 13 عضواً</div>
+          <div class="text-xs font-semibold mt-0.5">الدفاع الوطني / الأمن القومي</div>
+        </div>
+        <div class="card-box p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="text-lg font-black text-gold-600 dark:text-gold-400">12 / 3 أشهر</div>
+          <div class="text-xs font-semibold mt-0.5">نصاب الدفاع الوطني / دورية الانعقاد</div>
+        </div>
+        <div class="card-box p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="text-lg font-black text-sky-600 dark:text-sky-400">6835 كم</div>
+          <div class="text-xs font-semibold mt-0.5">طول نهر النيل (11 دولة)</div>
+        </div>
+        <div class="card-box p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="text-lg font-black text-sky-600 dark:text-sky-400">1660 / 84</div>
+          <div class="text-xs font-semibold mt-0.5">أمطار الحوض / الإيراد عند أسوان</div>
+        </div>
+        <div class="card-box p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="text-lg font-black text-sky-600 dark:text-sky-400">85% / 15%</div>
+          <div class="text-xs font-semibold mt-0.5">إثيوبيا (83%) / استوائية (أوغندا 36%)</div>
+        </div>
+        <div class="card-box p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="text-lg font-black text-sky-600 dark:text-sky-400">55.5 / 18.5</div>
+          <div class="text-xs font-semibold mt-0.5">حصة مصر / السودان (اتفاقية 1959)</div>
+        </div>
+        <div class="card-box p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="text-lg font-black text-sky-600 dark:text-sky-400">18 مليار م³</div>
+          <div class="text-xs font-semibold mt-0.5">مشروعات استقطاب فواقد جنوب السودان</div>
+        </div>
+        <div class="card-box p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="text-lg font-black text-sky-600 dark:text-sky-400">74 مليار / 4.8$</div>
+          <div class="text-xs font-semibold mt-0.5">سد النهضة: تخزين / تكلفة (6000 ميجاوات)</div>
+        </div>
+        <div class="card-box p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="text-lg font-black text-sky-600 dark:text-sky-400">114 / 59.25</div>
+          <div class="text-xs font-semibold mt-0.5">احتياجات / موارد (21 فجوة + 34 افتراضية)</div>
+        </div>
+        <div class="card-box p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="text-lg font-black text-sky-600 dark:text-sky-400">600 ← 400 م³</div>
+          <div class="text-xs font-semibold mt-0.5">نصيب الفرد حالياً / بحلول 2050</div>
+        </div>
+        <div class="card-box p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="text-lg font-black text-rose-600 dark:text-rose-400">5% / 95%</div>
+          <div class="text-xs font-semibold mt-0.5">الإنترنت السطحي / العميق والمظلم</div>
+        </div>
+        <div class="card-box p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="text-lg font-black text-rose-600 dark:text-rose-400">74 دولة</div>
+          <div class="text-xs font-semibold mt-0.5">تأثرت بعطل مايكروسوفت 13/11/2026</div>
+        </div>
+        <div class="card-box p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="text-lg font-black text-rose-600 dark:text-rose-400">120 مقعداً</div>
+          <div class="text-xs font-semibold mt-0.5">عدد مقاعد الكنيست الإسرائيلي</div>
+        </div>
+        <div class="card-box p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center">
+          <div class="text-lg font-black text-rose-600 dark:text-rose-400">16.2% / 19.4%</div>
+          <div class="text-xs font-semibold mt-0.5">شائعات 2024 / الاقتصاد والصحة</div>
+        </div>
+      </div>
+
+      <!-- Interactive Self-Test Flashcards -->
+      <div class="space-y-3">
+        <h3 class="text-lg font-extrabold text-navy-900 dark:text-white">🧠 اختبار ذاتي سريع (اضغط على البطاقة لإظهار الإجابة)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <button type="button" class="flashcard text-right p-4 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 hover:border-gold-500 transition shadow-sm">
+            <div class="text-xs font-bold text-gold-600 dark:text-gold-400 mb-1">معادلة أمن قومي</div>
+            <div class="font-bold text-sm">عدم توفير الاحتياجات + عدم كفالة الحريات = ؟</div>
+            <div class="flashcard-ans hidden mt-3 pt-2 border-t border-slate-200 dark:border-slate-700 text-sm font-extrabold text-rose-600 dark:text-rose-400">استقرار ظاهري ينهار في أي لحظة.</div>
+          </button>
+
+          <button type="button" class="flashcard text-right p-4 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 hover:border-gold-500 transition shadow-sm">
+            <div class="text-xs font-bold text-gold-600 dark:text-gold-400 mb-1">أنظمة الحكم</div>
+            <div class="font-bold text-sm">ما الدولة الوحيدة في الديمقراطيات الغربية التي تتبع النظام المجلسي؟</div>
+            <div class="flashcard-ans hidden mt-3 pt-2 border-t border-slate-200 dark:border-slate-700 text-sm font-extrabold text-emerald-600 dark:text-emerald-400">سويسرا.</div>
+          </button>
+
+          <button type="button" class="flashcard text-right p-4 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 hover:border-gold-500 transition shadow-sm">
+            <div class="text-xs font-bold text-gold-600 dark:text-gold-400 mb-1">دستور 2014 (مادة 203)</div>
+            <div class="font-bold text-sm">كم عدد أعضاء مجلس الدفاع الوطني؟ وما نصاب انعقاده؟</div>
+            <div class="flashcard-ans hidden mt-3 pt-2 border-t border-slate-200 dark:border-slate-700 text-sm font-extrabold text-emerald-600 dark:text-emerald-400">14 عضواً، ولا يصح الاجتماع إلا بحضور 12 عضواً على الأقل.</div>
+          </button>
+
+          <button type="button" class="flashcard text-right p-4 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 hover:border-gold-500 transition shadow-sm">
+            <div class="text-xs font-bold text-gold-600 dark:text-gold-400 mb-1">الأمن المائي</div>
+            <div class="font-bold text-sm">كم نسبة ما يصل إلى أسوان من إجمالي الأمطار الساقطة على حوض النيل؟</div>
+            <div class="flashcard-ans hidden mt-3 pt-2 border-t border-slate-200 dark:border-slate-700 text-sm font-extrabold text-sky-600 dark:text-sky-400">5% فقط (84 مليار م³ من أصل 1660 مليار م³)، والباقي 95% فواقد.</div>
+          </button>
+
+          <button type="button" class="flashcard text-right p-4 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 hover:border-gold-500 transition shadow-sm">
+            <div class="text-xs font-bold text-gold-600 dark:text-gold-400 mb-1">معادلة أمن قومي</div>
+            <div class="font-bold text-sm">توفير الاحتياجات + عدم كفالة الحريات = ؟</div>
+            <div class="flashcard-ans hidden mt-3 pt-2 border-t border-slate-200 dark:border-slate-700 text-sm font-extrabold text-amber-600 dark:text-amber-400">عدم استقرار يطالب بالحريات.</div>
+          </button>
+
+          <button type="button" class="flashcard text-right p-4 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 hover:border-gold-500 transition shadow-sm">
+            <div class="text-xs font-bold text-gold-600 dark:text-gold-400 mb-1">الشائعات 2024</div>
+            <div class="font-bold text-sm">ما أكثر قطاعين استهدافاً بالشائعات في مصر عام 2024 وبأي نسبة؟</div>
+            <div class="flashcard-ans hidden mt-3 pt-2 border-t border-slate-200 dark:border-slate-700 text-sm font-extrabold text-rose-600 dark:text-rose-400">الاقتصاد والصحة بنسبة 19.4% لكل منهما.</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800 mt-8">
+    كراسة المفاهيم والمراجعة الشاملة — الأمن القومي ومفهوم الدولة والأمن المائي | بالتوفيق في الامتحانات
+  </footer>
+
+  <!-- ================= INTERACTIVE SCRIPT ================= -->
+  <script>
+    (function () {
+      const STORAGE_THEME = 'ns_guide_theme';
+      const STORAGE_REV = 'ns_guide_reviewed';
+
+      // ---------- 1. Dark / Light Mode ----------
+      const htmlEl = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeText = document.getElementById('themeText');
+
+      function applyTheme(mode) {
+        if (mode === 'dark') {
+          htmlEl.classList.add('dark');
+          themeIcon.textContent = '☀️';
+          themeText.textContent = 'الوضع النهاري';
+        } else {
+          htmlEl.classList.remove('dark');
+          themeIcon.textContent = '🌙';
+          themeText.textContent = 'الوضع الليلي';
+        }
+        try { localStorage.setItem(STORAGE_THEME, mode); } catch (e) {}
+      }
+
+      const savedTheme = (() => {
+        try { return localStorage.getItem(STORAGE_THEME); } catch (e) { return null; }
+      })();
+      applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+
+      themeToggle.addEventListener('click', () => {
+        applyTheme(htmlEl.classList.contains('dark') ? 'light' : 'dark');
+      });
+
+      // ---------- 2. Tabs Filtering ----------
+      const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+      const sections = Array.from(document.querySelectorAll('.section-block'));
+
+      function setActiveTab(tabKey) {
+        tabBtns.forEach(btn => {
+          const isTarget = btn.dataset.tab === tabKey;
+          if (isTarget) {
+            btn.className = 'tab-btn active-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition shadow-sm bg-navy-900 text-white border border-navy-900 dark:bg-gold-500 dark:border-gold-500';
+          } else {
+            btn.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-gold-500';
+          }
+        });
+
+        sections.forEach(sec => {
+          if (tabKey === 'all' || sec.dataset.axis === tabKey) {
+            sec.classList.remove('hidden');
+          } else {
+            sec.classList.add('hidden');
+          }
+        });
+      }
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+      });
+
+      // ---------- 3. Accordions ----------
+      const accHeaders = Array.from(document.querySelectorAll('.acc-header'));
+      accHeaders.forEach(header => {
+        header.addEventListener('click', (e) => {
+          if (e.target.closest('.rev-btn')) return; // ignore review button click
+          const body = header.nextElementSibling;
+          const arrow = header.querySelector('.acc-arrow');
+          body.classList.toggle('hidden');
+          arrow.style.transform = body.classList.contains('hidden') ? 'rotate(90deg)' : 'rotate(0deg)';
+        });
+      });
+
+      document.getElementById('expandAllBtn').addEventListener('click', () => {
+        document.querySelectorAll('.acc-body').forEach(b => b.classList.remove('hidden'));
+        document.querySelectorAll('.acc-arrow').forEach(a => a.style.transform = 'rotate(0deg)');
+      });
+
+      document.getElementById('collapseAllBtn').addEventListener('click', () => {
+        document.querySelectorAll('.acc-body').forEach(b => b.classList.add('hidden'));
+        document.querySelectorAll('.acc-arrow').forEach(a => a.style.transform = 'rotate(90deg)');
+      });
+
+      // ---------- 4. Revision Progress Tracker ----------
+      const revBtns = Array.from(document.querySelectorAll('.rev-btn'));
+      const progressBar = document.getElementById('progressBar');
+      const progressText = document.getElementById('progressText');
+
+      let reviewedSet = new Set();
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_REV) || '[]');
+        if (Array.isArray(saved)) reviewedSet = new Set(saved);
+      } catch (e) {}
+
+      function updateProgressUI() {
+        const total = revBtns.length;
+        const done = reviewedSet.size;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        progressBar.style.width = pct + '%';
+        progressText.textContent = `${pct}% (${done} / ${total})`;
+
+        revBtns.forEach(btn => {
+          const id = btn.dataset.sec;
+          if (reviewedSet.has(id)) {
+            btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+            btn.classList.remove('border-slate-300', 'dark:border-slate-600');
+            btn.textContent = 'تمت المراجعة ✓';
+          } else {
+            btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600');
+            btn.classList.add('border-slate-300', 'dark:border-slate-600');
+            btn.textContent = 'تحديد كمُراجع';
+          }
+        });
+        try { localStorage.setItem(STORAGE_REV, JSON.stringify(Array.from(reviewedSet))); } catch (e) {}
+      }
+
+      revBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.sec;
+          if (reviewedSet.has(id)) reviewedSet.delete(id);
+          else reviewedSet.add(id);
+          updateProgressUI();
+        });
+      });
+
+      document.getElementById('resetProgressBtn').addEventListener('click', () => {
+        reviewedSet.clear();
+        updateProgressUI();
+      });
+
+      updateProgressUI();
+
+      // ---------- 5. Flashcards ----------
+      document.querySelectorAll('.flashcard').forEach(card => {
+        card.addEventListener('click', () => {
+          const ans = card.querySelector('.flashcard-ans');
+          ans.classList.toggle('hidden');
+        });
+      });
+
+      // ---------- 6. Live Search with Highlighting ----------
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const searchStatus = document.getElementById('searchStatus');
+      const mainContent = document.getElementById('mainContent');
+
+      function removeHighlights(root) {
+        const marks = root.querySelectorAll('mark.search-hl');
+        marks.forEach(mark => {
+          const parent = mark.parentNode;
+          parent.replaceChild(document.createTextNode(mark.textContent), mark);
+          parent.normalize();
+        });
+      }
+
+      function highlightText(root, query) {
+        if (!query) return 0;
+        const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(escaped, 'gi');
+        let count = 0;
+
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+          acceptNode: (node) => {
+            if (!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+            const tag = node.parentNode && node.parentNode.tagName;
+            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'BUTTON') return NodeFilter.FILTER_REJECT;
+            return regex.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+          }
+        });
+
+        const nodes = [];
+        let current;
+        while ((current = walker.nextNode())) nodes.push(current);
+
+        nodes.forEach(node => {
+          const frag = document.createDocumentFragment();
+          let lastIdx = 0;
+          const text = node.nodeValue;
+          regex.lastIndex = 0;
+          let match;
+          while ((match = regex.exec(text)) !== null) {
+            if (match.index > lastIdx) {
+              frag.appendChild(document.createTextNode(text.slice(lastIdx, match.index)));
+            }
+            const mark = document.createElement('mark');
+            mark.className = 'search-hl';
+            mark.textContent = match[0];
+            frag.appendChild(mark);
+            lastIdx = regex.lastIndex;
+            count++;
+          }
+          if (lastIdx < text.length) {
+            frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+          }
+          node.parentNode.replaceChild(frag, node);
+        });
+
+        return count;
+      }
+
+      function performSearch() {
+        const q = searchInput.value.trim();
+        removeHighlights(mainContent);
+
+        if (!q) {
+          clearSearchBtn.classList.add('hidden');
+          searchStatus.classList.add('hidden');
+          document.querySelectorAll('.card-box').forEach(c => c.classList.remove('hidden'));
+          return;
+        }
+
+        clearSearchBtn.classList.remove('hidden');
+        setActiveTab('all'); // show all sections while searching
+
+        let matchedCards = 0;
+        document.querySelectorAll('.card-box').forEach(card => {
+          const text = card.textContent || '';
+          if (text.toLowerCase().includes(q.toLowerCase())) {
+            card.classList.remove('hidden');
+            const body = card.querySelector('.acc-body');
+            if (body) body.classList.remove('hidden');
+            const arrow = card.querySelector('.acc-arrow');
+            if (arrow) arrow.style.transform = 'rotate(0deg)';
+            matchedCards++;
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+
+        const totalHits = highlightText(mainContent, q);
+        searchStatus.classList.remove('hidden');
+        searchStatus.textContent = totalHits > 0
+          ? `تم العثور على ${totalHits} مطابقة في ${matchedCards} بطاقة/قسم.`
+          : `لا توجد نتائج مطابقة لـ "${q}".`;
+      }
+
+      searchInput.addEventListener('input', performSearch);
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        performSearch();
+        searchInput.focus();
+      });
+    })();
+  </script>
+</body>
+</html>

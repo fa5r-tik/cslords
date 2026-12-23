@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getContent, getYears } from "@/lib/content";
 import { EXAMS } from "@/lib/exams";
+import { SUBJECT_GUIDES } from "@/lib/guides";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +36,26 @@ export async function GET(req: Request) {
     for (const ex of EXAMS) {
       if (norm(ex.title).includes(q) || norm(ex.subject).includes(q) || norm(ex.year).includes(q)) {
         results.push({ kind: "exam", title: ex.subject, subtitle: `${ex.year} • ${ex.models.length} Models`, href: `/exams/${ex.slug}` });
+      }
+    }
+  }
+
+  if (kindFilter === "all" || kindFilter === "file") {
+    for (const g of SUBJECT_GUIDES) {
+      if (
+        norm(g.title).includes(q) ||
+        norm(g.titleAr).includes(q) ||
+        norm(g.description).includes(q) ||
+        norm(g.descriptionAr).includes(q) ||
+        norm(g.subjectSlug).includes(q) ||
+        norm("شرح").includes(q)
+      ) {
+        results.push({
+          kind: "file",
+          title: g.titleAr,
+          subtitle: `${g.subjectSlug.toUpperCase()} • ${g.badgeAr || "Guide"}`,
+          href: g.href,
+        });
       }
     }
   }
