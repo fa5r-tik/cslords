@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import GlobalSearch from "./GlobalSearch";
 import LangToggle from "./LangToggle";
 import Logo from "./Logo";
+import ShareButton from "./ShareButton";
 import type { Lang } from "@/lib/i18n";
 
 const NAV_LINKS = [
@@ -69,6 +70,7 @@ export default function Navbar({ lang }: { lang: Lang }) {
 
         <div className="flex shrink-0 items-center gap-2">
           <GlobalSearch lang={lang} />
+          <ShareButton lang={lang} compact />
           <LangToggle lang={lang} />
           <button
             type="button"

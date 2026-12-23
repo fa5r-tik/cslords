@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import FileList from "@/components/FileList";
 import ResourceTracker from "@/components/ResourceTracker";
+import ShareButton from "@/components/ShareButton";
 import { getContent, getYear, getYears } from "@/lib/content";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
@@ -40,6 +41,9 @@ export default async function FolderPage({ params }: { params: { subject: string
           <Link href={`/s/${s.slug}`} className="hover:underline">{lang === "ar" && s.nameAr ? s.nameAr : s.name}</Link>
           <span className="opacity-50">/</span>
           <span className="font-semibold text-white">{f.name}</span>
+        </div>
+        <div className="ms-auto">
+          <ShareButton path={`/s/${s.slug}/${f.slug}`} title={`${s.name} — ${f.name}`} lang={lang} />
         </div>
         <ResourceTracker id={`fld:${s.slug}:${f.slug}`} kind="folder" title={`${s.name} / ${f.name}`} href={`/s/${s.slug}/${f.slug}`} />
       </nav>

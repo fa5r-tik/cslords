@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { FileItem } from "@/lib/years";
+import ShareButton from "./ShareButton";
 
 const ICON: Record<string, string> = { pdf: "📕", docx: "📘", pptx: "📙", zip: "🗜️", video: "🎬", other: "📄" };
 
@@ -144,6 +145,7 @@ export default function FileList({ files, lang }: { files: FileItem[]; lang: "ar
                   >
                     {isFav ? "★" : "☆"}
                   </button>
+                  <ShareButton path={`/api/go/${file.id}?mode=view`} title={file.name} lang={lang} compact />
                   <a
                     href={`/api/go/${file.id}?mode=view`}
                     target="_blank"
