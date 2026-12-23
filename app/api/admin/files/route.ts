@@ -146,6 +146,15 @@ export async function DELETE(req: Request) {
   const idx = folder.files.findIndex((f) => f.id === b.data.fileId);
   if (idx === -1) return NextResponse.json({ error: "File not found" }, { status: 404 });
 
+  const queued = await maybeQueueApproval(req, s, perms, {
+    action: "files.delete",
+    endpoint: "/api/admin/files",
+    method: "DELETE",
+    payload: b.data,
+    summary: `حذف ملف "${folder.files[idx].name}" من ${sub.name} / ${folder.name}`,
+  });
+  if (queued) return queued;
+
   const [removed] = folder.files.splice(idx, 1);
   await saveContent(c);
   await audit({
@@ -176,6 +185,15 @@ export async function PATCH(req: Request) {
 
   const idx = folder.files.findIndex((f) => f.id === b.data.fileId);
   if (idx === -1) return NextResponse.json({ error: "File not found" }, { status: 404 });
+
+  const queued = await maybeQueueApproval(req, s, perms, {
+    action: "files.update",
+    endpoint: "/api/admin/files",
+    method: "PATCH",
+    payload: b.data,
+    summary: `تعديل ملف "${folder.files[idx].name}"${b.data.name ? ` إلى "${b.data.name}"` : ""}${b.data.direction ? ` (تحريك ${b.data.direction})` : ""} في ${sub.name} / ${folder.name}`,
+  });
+  if (queued) return queued;
 
   const oldName = folder.files[idx].name;
   const details: string[] = [];

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { audit, clientIp, getPermissions, getSession } from "@/lib/auth";
+import { maybeQueueApproval } from "@/lib/approvals";
 import { DEFAULT_YEARS, getContent, saveContent, slugify } from "@/lib/content";
 
 const createSchema = z.object({
@@ -27,6 +28,15 @@ export async function POST(req: Request) {
   if (!perms.canManageYears || !perms.canAdd) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const b = createSchema.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+
+  const queued = await maybeQueueApproval(req, s, perms, {
+    action: "years.add",
+    endpoint: "/api/admin/years",
+    method: "POST",
+    payload: b.data,
+    summary: `إضافة سنة دراسية "${b.data.name}"`,
+  });
+  if (queued) return queued;
 
   const c = await getContent();
   if (!c.years?.length) c.years = [...DEFAULT_YEARS];
@@ -77,6 +87,15 @@ export async function DELETE(req: Request) {
   const idx = c.years.findIndex((y) => y.slug === b.data.year);
   if (idx === -1) return NextResponse.json({ error: "Year not found" }, { status: 404 });
 
+  const queued = await maybeQueueApproval(req, s, perms, {
+    action: "years.delete",
+    endpoint: "/api/admin/years",
+    method: "DELETE",
+    payload: b.data,
+    summary: `حذف سنة دراسية "${c.years[idx].name}"`,
+  });
+  if (queued) return queued;
+
   const [removed] = c.years.splice(idx, 1);
   try {
     await saveContent(c);
@@ -109,6 +128,15 @@ export async function PATCH(req: Request) {
 
   const idx = c.years.findIndex((y) => y.slug === b.data.year);
   if (idx === -1) return NextResponse.json({ error: "Year not found" }, { status: 404 });
+
+  const queued = await maybeQueueApproval(req, s, perms, {
+    action: "years.update",
+    endpoint: "/api/admin/years",
+    method: "PATCH",
+    payload: b.data,
+    summary: `تعديل سنة دراسية "${c.years[idx].name}"`,
+  });
+  if (queued) return queued;
 
   const details: string[] = [];
   let resultIdx = idx;

@@ -63,7 +63,7 @@ export default function AdminPanel({
   const [approvalsList, setApprovalsList] = useState<{ id: string; requestedBy: string; action: string; summary: string; payload?: Record<string, unknown>; status: string; createdAt: string; reviewedBy?: string }[]>([]);
   const [approvalTypeFilter, setApprovalTypeFilter] = useState<"all" | "add" | "edit" | "delete">("all");
   const [approvalStatusFilter, setApprovalStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("all");
-  const [approvalSectionFilter, setApprovalSectionFilter] = useState<"all" | "files" | "announcements">("all");
+  const [approvalSectionFilter, setApprovalSectionFilter] = useState<"all" | "files" | "folders" | "subjects" | "sections" | "years" | "announcements" | "staff" | "requests" | "security">("all");
   const [contentView, setContentView] = useState<"materials" | "categories" | "subjects" | "years">("materials");
   const [mobileNav, setMobileNav] = useState(false);
   const [annList, setAnnList] = useState<{ id: string; title: string; content: string; category: string; priority: string; pinned: boolean; created_at: string }[]>([]);
@@ -234,12 +234,18 @@ export default function AdminPanel({
     const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (r.ok) {
-      setMsg(`Added subject "${d.subject.name}" to ${years.find((y) => y.slug === yearSlug)?.nameAr || yearSlug}.`);
-      setNewSubjectName("");
-      setNewSubjectAr("");
-      setSubjectSlug(d.subject.slug);
-      setFolderSlug(d.subject.folders[0]?.slug || "");
-      router.refresh();
+      if (d?.pendingApproval) {
+        setMsg(d.message);
+        setNewSubjectName("");
+        setNewSubjectAr("");
+      } else {
+        setMsg(`Added subject "${d.subject.name}" to ${years.find((y) => y.slug === yearSlug)?.nameAr || yearSlug}.`);
+        setNewSubjectName("");
+        setNewSubjectAr("");
+        setSubjectSlug(d.subject.slug);
+        setFolderSlug(d.subject.folders[0]?.slug || "");
+        router.refresh();
+      }
     } else {
       setMsg(d.error || "Failed to add subject.");
     }
@@ -258,13 +264,19 @@ export default function AdminPanel({
     const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (r.ok) {
-      setMsg(`Added year "${d.year.nameAr || d.year.name}".`);
-      setNewYearName("");
-      setNewYearAr("");
-      setYearSlug(d.year.slug);
-      setSubjectSlug("");
-      setFolderSlug("");
-      router.refresh();
+      if (d?.pendingApproval) {
+        setMsg(d.message);
+        setNewYearName("");
+        setNewYearAr("");
+      } else {
+        setMsg(`Added year "${d.year.nameAr || d.year.name}".`);
+        setNewYearName("");
+        setNewYearAr("");
+        setYearSlug(d.year.slug);
+        setSubjectSlug("");
+        setFolderSlug("");
+        router.refresh();
+      }
     } else {
       setMsg(d.error || "Failed to add year.");
     }
@@ -277,16 +289,20 @@ export default function AdminPanel({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ year: slug }),
     });
+    const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (r.ok) {
-      setMsg(`Deleted year "${label}".`);
-      if (yearSlug === slug) {
-        const remaining = years.filter((y) => y.slug !== slug);
-        onYearChange(remaining[0]?.slug || "");
+      if (d?.pendingApproval) {
+        setMsg(d.message);
+      } else {
+        setMsg(`Deleted year "${label}".`);
+        if (yearSlug === slug) {
+          const remaining = years.filter((y) => y.slug !== slug);
+          onYearChange(remaining[0]?.slug || "");
+        }
+        router.refresh();
       }
-      router.refresh();
     } else {
-      const d = await r.json().catch(() => ({}));
       setMsg(d.error || "Failed to delete year.");
     }
   }
@@ -302,8 +318,12 @@ export default function AdminPanel({
     const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (r.ok) {
-      setMsg(successMsg);
-      router.refresh();
+      if (d?.pendingApproval) {
+        setMsg(d.message);
+      } else {
+        setMsg(successMsg);
+        router.refresh();
+      }
     } else {
       setMsg(d.error || "Update failed.");
     }
@@ -322,10 +342,16 @@ export default function AdminPanel({
     const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (r.ok) {
-      setMsg(`Added section "${d.section.nameAr || d.section.name}".`);
-      setNewSectionName("");
-      setNewSectionAr("");
-      router.refresh();
+      if (d?.pendingApproval) {
+        setMsg(d.message);
+        setNewSectionName("");
+        setNewSectionAr("");
+      } else {
+        setMsg(`Added section "${d.section.nameAr || d.section.name}".`);
+        setNewSectionName("");
+        setNewSectionAr("");
+        router.refresh();
+      }
     } else {
       setMsg(d.error || "Failed to add section.");
     }
@@ -339,12 +365,16 @@ export default function AdminPanel({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ year: yearSlug, section: slug }),
     });
+    const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (r.ok) {
-      setMsg(`Deleted section "${name}".`);
-      router.refresh();
+      if (d?.pendingApproval) {
+        setMsg(d.message);
+      } else {
+        setMsg(`Deleted section "${name}".`);
+        router.refresh();
+      }
     } else {
-      const d = await r.json().catch(() => ({}));
       setMsg(d.error || "Failed to delete section.");
     }
   }
@@ -361,13 +391,17 @@ export default function AdminPanel({
     const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (r.ok) {
-      setMsg(`Deleted subject "${name}".`);
-      if (subjectSlug === slug) {
-        const remaining = yearSubjects.filter((s) => s.slug !== slug);
-        setSubjectSlug(remaining[0]?.slug || "");
-        setFolderSlug(remaining[0]?.folders[0]?.slug || "");
+      if (d?.pendingApproval) {
+        setMsg(d.message);
+      } else {
+        setMsg(`Deleted subject "${name}".`);
+        if (subjectSlug === slug) {
+          const remaining = yearSubjects.filter((s) => s.slug !== slug);
+          setSubjectSlug(remaining[0]?.slug || "");
+          setFolderSlug(remaining[0]?.folders[0]?.slug || "");
+        }
+        router.refresh();
       }
-      router.refresh();
     } else {
       setMsg(d.error || "Failed to delete subject.");
     }
@@ -386,8 +420,12 @@ export default function AdminPanel({
     const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (r.ok) {
-      setMsg(`Updated banner for "${currentSubject.name}".`);
-      router.refresh();
+      if (d?.pendingApproval) {
+        setMsg(d.message);
+      } else {
+        setMsg(`Updated banner for "${currentSubject.name}".`);
+        router.refresh();
+      }
     } else {
       setMsg(d.error || "Failed to update banner.");
     }
@@ -415,9 +453,14 @@ export default function AdminPanel({
     const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (r.ok) {
-      setMsg(`Added ${d.added?.length || 0} file(s). Rejected ${d.rejected?.length || 0}.`);
-      if (!d.rejected?.length) setFileRows([{ name: "", link: "" }]);
-      router.refresh();
+      if (d?.pendingApproval) {
+        setMsg(d.message);
+        setFileRows([{ name: "", link: "" }]);
+      } else {
+        setMsg(`Added ${d.added?.length || 0} file(s). Rejected ${d.rejected?.length || 0}.`);
+        if (!d.rejected?.length) setFileRows([{ name: "", link: "" }]);
+        router.refresh();
+      }
     } else {
       setMsg(d.error || "Failed to add files.");
     }
@@ -438,10 +481,17 @@ export default function AdminPanel({
     });
     const d = await r.json().catch(() => ({}));
     setBusy(false);
-    setMsg(r.ok ? `Added ${d.added.length}. Rejected ${d.rejected.length}.` : d.error);
     if (r.ok) {
-      if (!d.rejected.length) setLines("");
-      router.refresh();
+      if (d?.pendingApproval) {
+        setMsg(d.message);
+        setLines("");
+      } else {
+        setMsg(`Added ${d.added?.length || 0}. Rejected ${d.rejected?.length || 0}.`);
+        if (!d.rejected?.length) setLines("");
+        router.refresh();
+      }
+    } else {
+      setMsg(d.error || "Failed to add files.");
     }
   }
 
@@ -453,12 +503,16 @@ export default function AdminPanel({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ subject: currentSubject.slug, folder: currentFolder.slug, fileId }),
     });
+    const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (r.ok) {
-      setMsg(`Deleted "${name}".`);
-      router.refresh();
+      if (d?.pendingApproval) {
+        setMsg(d.message);
+      } else {
+        setMsg(`Deleted "${name}".`);
+        router.refresh();
+      }
     } else {
-      const d = await r.json().catch(() => ({}));
       setMsg(d.error || "Failed to delete file.");
     }
   }
@@ -476,10 +530,15 @@ export default function AdminPanel({
     const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (r.ok) {
-      setMsg(`Added category "${d.folder.name}" to ${currentSubject.name}.`);
-      setNewCategory("");
-      setFolderSlug(d.folder.slug);
-      router.refresh();
+      if (d?.pendingApproval) {
+        setMsg(d.message);
+        setNewCategory("");
+      } else {
+        setMsg(`Added category "${d.folder.name}" to ${currentSubject.name}.`);
+        setNewCategory("");
+        setFolderSlug(d.folder.slug);
+        router.refresh();
+      }
     } else {
       setMsg(d.error || "Failed to add category.");
     }
@@ -493,16 +552,20 @@ export default function AdminPanel({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ subject: currentSubject.slug, folder: slug }),
     });
+    const d = await r.json().catch(() => ({}));
     setBusy(false);
     if (r.ok) {
-      setMsg(`Deleted category "${name}" from ${currentSubject.name}.`);
-      if (folderSlug === slug) {
-        const remaining = folders.filter((f) => f.slug !== slug);
-        setFolderSlug(remaining[0]?.slug || "");
+      if (d?.pendingApproval) {
+        setMsg(d.message);
+      } else {
+        setMsg(`Deleted category "${name}" from ${currentSubject.name}.`);
+        if (folderSlug === slug) {
+          const remaining = folders.filter((f) => f.slug !== slug);
+          setFolderSlug(remaining[0]?.slug || "");
+        }
+        router.refresh();
       }
-      router.refresh();
     } else {
-      const d = await r.json().catch(() => ({}));
       setMsg(d.error || "Failed to delete category.");
     }
   }
@@ -722,16 +785,19 @@ export default function AdminPanel({
                     actionUrl: annActionUrl.trim() || undefined,
                   }),
                 });
+                const d = await r.json().catch(() => ({}));
                 setBusy(false);
                 if (r.ok) {
-                  setMsg("Published announcement.");
+                  setMsg(d?.pendingApproval ? d.message : "Published announcement.");
                   setAnnTitle("");
                   setAnnContent("");
                   setAnnActionUrl("");
-                  const res = await fetch("/api/admin/announcements", { cache: "no-store" });
-                  if (res.ok) setAnnList((await res.json()).announcements || []);
+                  if (!d?.pendingApproval) {
+                    const res = await fetch("/api/admin/announcements", { cache: "no-store" });
+                    if (res.ok) setAnnList((await res.json()).announcements || []);
+                  }
                 } else {
-                  setMsg("Failed to publish announcement.");
+                  setMsg(d?.error || "Failed to publish announcement.");
                 }
               }}
               className="flex flex-col gap-3 rounded-xl border border-white/10 bg-[#101827] p-4"
@@ -774,8 +840,14 @@ export default function AdminPanel({
                       <button
                         type="button"
                         onClick={async () => {
-                          await fetch("/api/admin/announcements", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: a.id }) });
-                          setAnnList(annList.filter((x) => x.id !== a.id));
+                          const r = await fetch("/api/admin/announcements", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: a.id }) });
+                          const d = await r.json().catch(() => ({}));
+                          if (r.ok) {
+                            if (d?.pendingApproval) setMsg(d.message);
+                            else setAnnList(annList.filter((x) => x.id !== a.id));
+                          } else {
+                            setMsg(d?.error || "Failed to delete announcement.");
+                          }
                         }}
                         className="text-red-400 hover:text-red-300"
                       >
@@ -808,8 +880,14 @@ export default function AdminPanel({
                       value={reqItem.status}
                       onChange={async (e) => {
                         const status = e.target.value;
-                        await fetch("/api/admin/requests", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: reqItem.id, status }) });
-                        setReqList(reqList.map((x) => (x.id === reqItem.id ? { ...x, status } : x)));
+                        const r = await fetch("/api/admin/requests", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: reqItem.id, status }) });
+                        const d = await r.json().catch(() => ({}));
+                        if (r.ok) {
+                          if (d?.pendingApproval) setMsg(d.message);
+                          else setReqList(reqList.map((x) => (x.id === reqItem.id ? { ...x, status } : x)));
+                        } else {
+                          setMsg(d?.error || "Failed to update request.");
+                        }
                       }}
                       className="rounded bg-black/70 px-2 py-1 text-xs"
                     >
@@ -823,8 +901,14 @@ export default function AdminPanel({
                       <button
                         type="button"
                         onClick={async () => {
-                          await fetch("/api/admin/requests", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: reqItem.id }) });
-                          setReqList(reqList.filter((x) => x.id !== reqItem.id));
+                          const r = await fetch("/api/admin/requests", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: reqItem.id }) });
+                          const d = await r.json().catch(() => ({}));
+                          if (r.ok) {
+                            if (d?.pendingApproval) setMsg(d.message);
+                            else setReqList(reqList.filter((x) => x.id !== reqItem.id));
+                          } else {
+                            setMsg(d?.error || "Failed to delete request.");
+                          }
                         }}
                         className="text-red-400 hover:text-red-300"
                       >
@@ -878,11 +962,20 @@ export default function AdminPanel({
             <select value={approvalSectionFilter} onChange={(e) => setApprovalSectionFilter(e.target.value as any)} className="rounded-lg bg-black/60 px-2.5 py-1.5">
               <option value="all">All Sections (كل الأقسام)</option>
               <option value="files">Files (الملفات)</option>
+              <option value="folders">Folders (الفولدرات)</option>
+              <option value="subjects">Subjects (المواد)</option>
+              <option value="sections">Sections (الأقسام)</option>
+              <option value="years">Years (السنوات)</option>
               <option value="announcements">Announcements (الإعلانات)</option>
+              <option value="staff">Staff (الدكاترة والمعيدين)</option>
+              <option value="requests">Requests (الطلبات)</option>
+              <option value="security">Security (الحظر والأمان)</option>
             </select>
           </div>
           {!approvalsList.filter((ap) => {
-            if (approvalTypeFilter !== "all" && !ap.action.includes(approvalTypeFilter)) return false;
+            if (approvalTypeFilter === "add" && !(ap.action.endsWith(".add") || (ap.action.includes("ban-ip") && !ap.action.includes("unban-ip")))) return false;
+            if (approvalTypeFilter === "edit" && !(ap.action.endsWith(".update") || ap.action.includes("edit"))) return false;
+            if (approvalTypeFilter === "delete" && !(ap.action.endsWith(".delete") || ap.action.includes("unban-ip"))) return false;
             if (approvalStatusFilter !== "all" && ap.status !== approvalStatusFilter) return false;
             if (approvalSectionFilter !== "all" && !ap.action.startsWith(approvalSectionFilter)) return false;
             return true;
@@ -892,7 +985,9 @@ export default function AdminPanel({
             <div className="flex flex-col gap-2">
               {approvalsList
                 .filter((ap) => {
-                  if (approvalTypeFilter !== "all" && !ap.action.includes(approvalTypeFilter)) return false;
+                  if (approvalTypeFilter === "add" && !(ap.action.endsWith(".add") || (ap.action.includes("ban-ip") && !ap.action.includes("unban-ip")))) return false;
+                  if (approvalTypeFilter === "edit" && !(ap.action.endsWith(".update") || ap.action.includes("edit"))) return false;
+                  if (approvalTypeFilter === "delete" && !(ap.action.endsWith(".delete") || ap.action.includes("unban-ip"))) return false;
                   if (approvalStatusFilter !== "all" && ap.status !== approvalStatusFilter) return false;
                   if (approvalSectionFilter !== "all" && !ap.action.startsWith(approvalSectionFilter)) return false;
                   return true;
@@ -1086,10 +1181,10 @@ export default function AdminPanel({
                 const d = await r.json().catch(() => ({}));
                 setBusy(false);
                 if (r.ok) {
-                  setMsg(`Added "${staffName.trim()}".`);
+                  setMsg(d?.pendingApproval ? d.message : `Added "${staffName.trim()}".`);
                   setStaffName("");
                   setStaffEmail("");
-                  router.refresh();
+                  if (!d?.pendingApproval) router.refresh();
                 } else setMsg(d.error || "Failed to add.");
               }}
               className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-black/30 p-4"
@@ -1137,8 +1232,14 @@ export default function AdminPanel({
                         onClick={async () => {
                           setBusy(true);
                           const r = await fetch("/api/admin/staff", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: item.id }) });
+                          const d = await r.json().catch(() => ({}));
                           setBusy(false);
-                          if (r.ok) { setMsg(`Deleted "${item.name}".`); router.refresh(); }
+                          if (r.ok) {
+                            setMsg(d?.pendingApproval ? d.message : `Deleted "${item.name}".`);
+                            if (!d?.pendingApproval) router.refresh();
+                          } else {
+                            setMsg(d?.error || "Failed to delete.");
+                          }
                         }}
                         className="text-xs text-red-400 hover:text-red-300"
                       >

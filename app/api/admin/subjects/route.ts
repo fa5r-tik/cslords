@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { audit, clientIp, getPermissions, getSession, hasScope } from "@/lib/auth";
+import { maybeQueueApproval } from "@/lib/approvals";
 import { getContent, getYears, saveContent, slugify } from "@/lib/content";
 
 const createSchema = z.object({
@@ -39,6 +40,16 @@ export async function POST(req: Request) {
   if (!getYears(c).some((y) => y.slug === b.data.year)) {
     return NextResponse.json({ error: "Invalid year" }, { status: 400 });
   }
+
+  const queued = await maybeQueueApproval(req, s, perms, {
+    action: "subjects.add",
+    endpoint: "/api/admin/subjects",
+    method: "POST",
+    payload: b.data,
+    summary: `إضافة مادة "${b.data.name}" في ${b.data.year}`,
+  });
+  if (queued) return queued;
+
   const baseSlug = slugify(b.data.name) || "subject";
   let slug = baseSlug;
   let counter = 2;
@@ -89,6 +100,15 @@ export async function DELETE(req: Request) {
   if (idx === -1) return NextResponse.json({ error: "Subject not found" }, { status: 404 });
   if (!hasScope(perms, c.subjects[idx].year, c.subjects[idx].slug)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
+  const queued = await maybeQueueApproval(req, s, perms, {
+    action: "subjects.delete",
+    endpoint: "/api/admin/subjects",
+    method: "DELETE",
+    payload: b.data,
+    summary: `حذف مادة "${c.subjects[idx].name}"`,
+  });
+  if (queued) return queued;
+
   const [removed] = c.subjects.splice(idx, 1);
   await saveContent(c);
   await audit({
@@ -129,6 +149,16 @@ export async function PATCH(req: Request) {
 
   const subject = c.subjects[idx];
   if (!hasScope(perms, subject.year, subject.slug)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
+  const queued = await maybeQueueApproval(req, s, perms, {
+    action: "subjects.update",
+    endpoint: "/api/admin/subjects",
+    method: "PATCH",
+    payload: b.data,
+    summary: `تعديل مادة "${subject.name}"`,
+  });
+  if (queued) return queued;
+
   const details: string[] = [];
   if (b.data.image !== undefined && b.data.image !== subject.image) {
     subject.image = b.data.image;

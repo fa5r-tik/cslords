@@ -98,6 +98,15 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Action URL must start with http:// or https://" }, { status: 400 });
   }
 
+  const queued = await maybeQueueApproval(req, s, perms, {
+    action: "announcements.update",
+    endpoint: "/api/admin/announcements",
+    method: "PATCH",
+    payload: b.data,
+    summary: `تعديل إعلان (${b.data.title || b.data.id})`,
+  });
+  if (queued) return queued;
+
   const { id, ...rest } = b.data;
   const r = await fetch(`${process.env.SUPABASE_URL}/rest/v1/announcements?id=eq.${encodeURIComponent(id)}`, {
     method: "PATCH",
@@ -117,6 +126,15 @@ export async function DELETE(req: Request) {
 
   const b = deleteSchema.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+
+  const queued = await maybeQueueApproval(req, s, perms, {
+    action: "announcements.delete",
+    endpoint: "/api/admin/announcements",
+    method: "DELETE",
+    payload: b.data,
+    summary: `حذف إعلان (${b.data.id})`,
+  });
+  if (queued) return queued;
 
   const r = await fetch(`${process.env.SUPABASE_URL}/rest/v1/announcements?id=eq.${encodeURIComponent(b.data.id)}`, {
     method: "DELETE",

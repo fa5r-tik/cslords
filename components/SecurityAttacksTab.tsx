@@ -89,11 +89,15 @@ export default function SecurityAttacksTab({
       if (r.ok) {
         setNotice({
           ok: true,
-          text: isAr ? `تم حظر ${cleanIp} على مستوى الموقع وقاعدة البيانات.` : `Blocked ${cleanIp} across HTTP firewall & login.`,
+          text: d?.pendingApproval
+            ? d.message
+            : isAr
+              ? `تم حظر ${cleanIp} على مستوى الموقع وقاعدة البيانات.`
+              : `Blocked ${cleanIp} across HTTP firewall & login.`,
         });
         setBanIpInput("");
         setBanReasonInput("");
-        await onRefresh?.();
+        if (!d?.pendingApproval) await onRefresh?.();
       } else {
         setNotice({ ok: false, text: d.error || (isAr ? "فشل تنفيذ الحظر." : "Failed to block IP.") });
       }
@@ -115,9 +119,13 @@ export default function SecurityAttacksTab({
       if (r.ok) {
         setNotice({
           ok: true,
-          text: isAr ? `تم فك الحظر عن ${ip}.` : `Unbanned ${ip}.`,
+          text: d?.pendingApproval
+            ? d.message
+            : isAr
+              ? `تم فك الحظر عن ${ip}.`
+              : `Unbanned ${ip}.`,
         });
-        await onRefresh?.();
+        if (!d?.pendingApproval) await onRefresh?.();
       } else {
         setNotice({ ok: false, text: d.error || (isAr ? "فشل فك الحظر." : "Failed to unban IP.") });
       }

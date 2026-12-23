@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { audit, clientIp, getPermissions, getSession, hasScope } from "@/lib/auth";
+import { maybeQueueApproval } from "@/lib/approvals";
 import { DEFAULT_YEARS, getContent, saveContent, slugify } from "@/lib/content";
 
 const createSchema = z.object({
@@ -35,6 +36,15 @@ export async function POST(req: Request) {
   if (!c.years?.length) c.years = [...DEFAULT_YEARS];
   const year = c.years.find((y) => y.slug === b.data.year);
   if (!year) return NextResponse.json({ error: "Year not found" }, { status: 404 });
+
+  const queued = await maybeQueueApproval(req, s, perms, {
+    action: "sections.add",
+    endpoint: "/api/admin/sections",
+    method: "POST",
+    payload: b.data,
+    summary: `إضافة قسم "${b.data.name}" في ${year.name}`,
+  });
+  if (queued) return queued;
 
   if (!year.sections) year.sections = [];
   const baseSlug = slugify(b.data.name) || "section";
@@ -73,6 +83,15 @@ export async function PATCH(req: Request) {
   year.sections.sort((a, b) => a.order - b.order);
   const idx = year.sections.findIndex((sec) => sec.slug === b.data.section);
   if (idx === -1) return NextResponse.json({ error: "Section not found" }, { status: 404 });
+
+  const queued = await maybeQueueApproval(req, s, perms, {
+    action: "sections.update",
+    endpoint: "/api/admin/sections",
+    method: "PATCH",
+    payload: b.data,
+    summary: `تعديل قسم "${year.sections[idx].name}" في ${year.name}`,
+  });
+  if (queued) return queued;
 
   const details: string[] = [];
   let resultIdx = idx;
@@ -124,6 +143,15 @@ export async function DELETE(req: Request) {
 
   const idx = year.sections.findIndex((sec) => sec.slug === b.data.section);
   if (idx === -1) return NextResponse.json({ error: "Section not found" }, { status: 404 });
+
+  const queued = await maybeQueueApproval(req, s, perms, {
+    action: "sections.delete",
+    endpoint: "/api/admin/sections",
+    method: "DELETE",
+    payload: b.data,
+    summary: `حذف قسم "${year.sections[idx].name}" من ${year.name}`,
+  });
+  if (queued) return queued;
 
   const [removed] = year.sections.splice(idx, 1);
   // Unassign section from any subjects that were in it

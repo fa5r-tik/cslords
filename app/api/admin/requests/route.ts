@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { audit, clientIp, getPermissions, getSession } from "@/lib/auth";
+import { maybeQueueApproval } from "@/lib/approvals";
 
 const patchSchema = z.object({
   id: z.string().min(1),
@@ -42,6 +43,15 @@ export async function PATCH(req: Request) {
   const b = patchSchema.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 
+  const queued = await maybeQueueApproval(req, s, perms, {
+    action: "requests.update",
+    endpoint: "/api/admin/requests",
+    method: "PATCH",
+    payload: b.data,
+    summary: `تحديث طلب (${b.data.id})${b.data.status ? ` إلى ${b.data.status}` : ""}`,
+  });
+  if (queued) return queued;
+
   const update: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (b.data.status !== undefined) update.status = b.data.status;
   if (b.data.internalNotes !== undefined) update.internal_notes = b.data.internalNotes;
@@ -64,6 +74,15 @@ export async function DELETE(req: Request) {
 
   const b = deleteSchema.safeParse(await req.json().catch(() => null));
   if (!b.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+
+  const queued = await maybeQueueApproval(req, s, perms, {
+    action: "requests.delete",
+    endpoint: "/api/admin/requests",
+    method: "DELETE",
+    payload: b.data,
+    summary: `حذف طلب (${b.data.id})`,
+  });
+  if (queued) return queued;
 
   const r = await fetch(`${process.env.SUPABASE_URL}/rest/v1/material_requests?id=eq.${encodeURIComponent(b.data.id)}`, {
     method: "DELETE",

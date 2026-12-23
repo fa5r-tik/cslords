@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { audit, clientIp, getPermissions, getSession } from "@/lib/auth";
+import { maybeQueueApproval } from "@/lib/approvals";
 
 export const dynamic = "force-dynamic";
 
@@ -66,6 +67,15 @@ export async function POST(req: Request) {
   const url = process.env.SUPABASE_URL;
   if (!url) return NextResponse.json({ error: "Database not configured" }, { status: 500 });
 
+  const queued = await maybeQueueApproval(req, s, perms, {
+    action: "security.ban-ip",
+    endpoint: "/api/admin/security/blocks",
+    method: "POST",
+    payload: b.data,
+    summary: `حظر IP (${b.data.ip})${b.data.reason ? ` — ${b.data.reason}` : ""}`,
+  });
+  if (queued) return queued;
+
   const expiresAt =
     typeof b.data.durationMinutes === "number"
       ? new Date(Date.now() + b.data.durationMinutes * 60_000).toISOString()
@@ -113,6 +123,15 @@ export async function DELETE(req: Request) {
 
   const url = process.env.SUPABASE_URL;
   if (!url) return NextResponse.json({ error: "Database not configured" }, { status: 500 });
+
+  const queued = await maybeQueueApproval(req, s, perms, {
+    action: "security.unban-ip",
+    endpoint: "/api/admin/security/blocks",
+    method: "DELETE",
+    payload: b.data,
+    summary: `فك حظر IP (${b.data.ip})`,
+  });
+  if (queued) return queued;
 
   const r = await fetch(`${url}/rest/v1/blocked_ips?ip=eq.${encodeURIComponent(b.data.ip)}`, {
     method: "PATCH",

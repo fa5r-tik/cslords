@@ -8,9 +8,18 @@ export default function BulkAdd({ options }: { options: Opt[] }) {
   async function go() {
     const o = options[i];
     const r = await fetch("/api/admin/files", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subject: o.subject, folder: o.folder, lines }) });
-    const d = await r.json();
-    setMsg(r.ok ? `Added ${d.added.length}. Rejected ${d.rejected.length}.` : d.error);
-    if (r.ok && !d.rejected.length) setLines("");
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) {
+      if (d?.pendingApproval) {
+        setMsg(d.message);
+        setLines("");
+      } else {
+        setMsg(`Added ${d.added?.length || 0}. Rejected ${d.rejected?.length || 0}.`);
+        if (!d.rejected?.length) setLines("");
+      }
+    } else {
+      setMsg(d.error || "Failed to add files.");
+    }
   }
   return (
     <div className="flex flex-col gap-3">
